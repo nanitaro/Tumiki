@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tumiki.Tests" />
+  </ItemGroup>
+
+  <!-- NAudio.Vst3 は NuGet ではなく、submodule (external/NAudio) のプロジェクトを参照する -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Vst3\NAudio.Vst3.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tumiki.Core\Tumiki.Core.csproj" />
+    <ProjectReference Include="..\Tumiki.Audio\Tumiki.Audio.csproj" />
+    <ProjectReference Include="..\Tumiki.Vst2\Tumiki.Vst2.csproj" />
+    <ProjectReference Include="..\Tumiki.Clap\Tumiki.Clap.csproj" />
+    <ProjectReference Include="..\Tumiki.Dx\Tumiki.Dx.csproj" />
+    <ProjectReference Include="..\Tumiki.Lv2\Tumiki.Lv2.csproj" />
+    <ProjectReference Include="..\Tumiki.Bridge.Protocol\Tumiki.Bridge.Protocol.csproj" />
+  </ItemGroup>
+
+
+  <Import Project="..\..\build\Strings.targets" />
+  <Import Project="..\..\build\NAudioPatch.targets" />
+
+</Project>

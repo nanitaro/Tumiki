@@ -1,0 +1,135 @@
+diff --git a/config.sub b/config.sub
+--- a/config.sub
++++ b/config.sub
+@@ -1,4 +1,5 @@
+ #! /bin/sh
++# Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice.
+ # Configuration validation subroutine script.
+ #   Copyright 1992-2015 Free Software Foundation, Inc.
+ 
+diff --git a/configure.in b/configure.in
+--- a/configure.in
++++ b/configure.in
+@@ -1,3 +1,4 @@
++dnl Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice.
+ dnl $Id: configure.in,v 1.148 2017/08/15 15:16:31 aleidinger Exp $
+ dnl
+ dnl
+diff --git a/frontend/parse.c b/frontend/parse.c
+--- a/frontend/parse.c
++++ b/frontend/parse.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. */
+ /*
+  *      Command line parsing related functions
+  *
+diff --git a/vc_solution/arch_nasm.props b/vc_solution/arch_nasm.props
+--- a/vc_solution/arch_nasm.props
++++ b/vc_solution/arch_nasm.props
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ImportGroup Label="PropertySheets">
+   </ImportGroup>
+diff --git a/vc_solution/arch_sse2.props b/vc_solution/arch_sse2.props
+--- a/vc_solution/arch_sse2.props
++++ b/vc_solution/arch_sse2.props
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ImportGroup Label="PropertySheets">
+   </ImportGroup>
+diff --git a/vc_solution/arch_x87.props b/vc_solution/arch_x87.props
+--- a/vc_solution/arch_x87.props
++++ b/vc_solution/arch_x87.props
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ImportGroup Label="PropertySheets">
+   </ImportGroup>
+diff --git a/vc_solution/vc11_lame_config.props b/vc_solution/vc11_lame_config.props
+--- a/vc_solution/vc11_lame_config.props
++++ b/vc_solution/vc11_lame_config.props
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ImportGroup Label="PropertySheets">
+   </ImportGroup>
+diff --git a/vc_solution/vc11_lame_lame.vcxproj b/vc_solution/vc11_lame_lame.vcxproj
+--- a/vc_solution/vc11_lame_lame.vcxproj
++++ b/vc_solution/vc11_lame_lame.vcxproj
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup Label="ProjectConfigurations">
+     <ProjectConfiguration Include="Debug|Win32">
+diff --git a/vc_solution/vc11_lame.sln b/vc_solution/vc11_lame.sln
+--- a/vc_solution/vc11_lame.sln
++++ b/vc_solution/vc11_lame.sln
+@@ -1,6 +1,7 @@
+ ﻿
+ Microsoft Visual Studio Solution File, Format Version 12.00
+ # Visual Studio 2012
++# Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice.
+ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "lame", "vc11_lame_lame.vcxproj", "{EEF5B49E-DBD1-4E1B-8B86-C5D64FCBAD38}"
+ 	ProjectSection(ProjectDependencies) = postProject
+ 		{92BD50AA-04D6-4FBF-ACE1-468FAF6778F2} = {92BD50AA-04D6-4FBF-ACE1-468FAF6778F2}
+diff --git a/vc_solution/vc11_libmp3lame_dll.vcxproj b/vc_solution/vc11_libmp3lame_dll.vcxproj
+--- a/vc_solution/vc11_libmp3lame_dll.vcxproj
++++ b/vc_solution/vc11_libmp3lame_dll.vcxproj
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup Label="ProjectConfigurations">
+     <ProjectConfiguration Include="Debug|Win32">
+diff --git a/vc_solution/vc11_libmp3lame.vcxproj b/vc_solution/vc11_libmp3lame.vcxproj
+--- a/vc_solution/vc11_libmp3lame.vcxproj
++++ b/vc_solution/vc11_libmp3lame.vcxproj
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup Label="ProjectConfigurations">
+     <ProjectConfiguration Include="Debug|Win32">
+diff --git a/vc_solution/vc11_mpglib.vcxproj b/vc_solution/vc11_mpglib.vcxproj
+--- a/vc_solution/vc11_mpglib.vcxproj
++++ b/vc_solution/vc11_mpglib.vcxproj
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup Label="ProjectConfigurations">
+     <ProjectConfiguration Include="Debug|Win32">
+diff --git a/vc_solution/vc11_nasm.props b/vc_solution/vc11_nasm.props
+--- a/vc_solution/vc11_nasm.props
++++ b/vc_solution/vc11_nasm.props
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <PropertyGroup
+     Condition="'$(NASMBeforeTargets)' == '' and '$(NASMAfterTargets)' == '' and '$(ConfigurationType)' != 'Makefile'">
+diff --git a/vc_solution/vc11_nasm.targets b/vc_solution/vc11_nasm.targets
+--- a/vc_solution/vc11_nasm.targets
++++ b/vc_solution/vc11_nasm.targets
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+   <ItemGroup>
+     <PropertyPageSchema
+diff --git a/vc_solution/vc11_nasm.xml b/vc_solution/vc11_nasm.xml
+--- a/vc_solution/vc11_nasm.xml
++++ b/vc_solution/vc11_nasm.xml
+@@ -1,4 +1,5 @@
+ ﻿<?xml version="1.0" encoding="utf-8"?>
++<!-- Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg portability/build patches; MSVC project copies inherit this notice. -->
+ <ProjectSchemaDefinitions xmlns="clr-namespace:Microsoft.Build.Framework.XamlTypes;assembly=Microsoft.Build.Framework" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:transformCallback="Microsoft.Cpp.Dev10.ConvertPropertyCallback">
+   <Rule
+     Name="NASM"

@@ -1,0 +1,6 @@
+[submodule "external/vst2sdk"]
+	path = external/vst2sdk
+	url = https://github.com/Xaymar/vst2sdk
+[submodule "external/NAudio"]
+	path = external/NAudio
+	url = https://github.com/naudio/NAudio

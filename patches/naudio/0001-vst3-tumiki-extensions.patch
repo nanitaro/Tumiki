@@ -1,0 +1,2411 @@
+diff --git a/Directory.Build.props b/Directory.Build.props
+index 049b0f8f..cce31194 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -34,6 +34,10 @@
+     <PackageReadmeFile>README.md</PackageReadmeFile>
+     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+ 
++    <!-- Tumiki release builds do not ship NAudio debug symbols. -->
++    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
++    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
++
+     <!-- Strong naming. The .snk lives at the repo root, anchored via
+          $(MSBuildThisFileDirectory) so csprojs at any depth resolve it.
+          Tool/demo projects inherit this; the key is checked into the repo
+diff --git a/RELEASE_NOTES.md b/RELEASE_NOTES.md
+index 670886b1..3c78232c 100644
+--- a/RELEASE_NOTES.md
++++ b/RELEASE_NOTES.md
+@@ -12,6 +12,14 @@ PR list on the GitHub Release. The release workflow embeds this section as
+ the NuGet `PackageReleaseNotes` field, which has a hard 35,000-character
+ limit and fails the release build if exceeded.
+ -->
++- Added `Vst3PluginOptions` and a `Vst3Module.CreatePlugin` overload taking it: `Realtime` runs the plug-in in live (`kRealtime`) rather than offline mode, and `AllowAnyChannelCount` lifts the mono/stereo limit on the main audio buses
++- Added block-relative sample offsets to `Vst3Plugin`'s `Enqueue*` methods (notes, poly pressure, SysEx, controllers, pitch bend, channel pressure, program change, any parameter), plus `EnqueuePolyPressure`
++- Added per-MIDI-channel controller routing to `Vst3Plugin`: `IMidiMapping` is now resolved for every channel, with `SupportsMidiController` and channel-aware `EnqueueControlChange` / `EnqueuePitchBend` / `EnqueueChannelPressure`
++- Added `Vst3Plugin.UnitIdForChannel` and `ProgramChangeParameterForChannel` (via `IUnitInfo::getUnitByBus`) so a multi-timbral instrument's MIDI channel can be tied to its program-change parameter
++- Added MIDI output to `Vst3Plugin`: `HasEventOutput` and `OutputMidiEvents` expose notes, poly pressure and legacy MIDI CC events the plug-in writes to its event output bus
++- Added support for audio-less VST 3 plug-ins (MIDI effects): `IsMidiEffect`, `AcceptsEvents`; event input is now available on every plug-in with an event input bus, not only instruments
++- Added auxiliary audio bus support to `Vst3Plugin`: `InputBuses` / `OutputBuses`, `IsBusActive` / `SetBusActive` (e.g. switch a sidechain on only when connected), and a planar `ProcessPlanar` / `GetInputChannel` / `GetOutputChannel` path that avoids interleaving
++- Changed `Vst3Plugin` to pass a `ProcessContext` (tempo / position) to effects as well as instruments
+ 
+ ### 3.3.0 (19 Oct 2026)
+ 
+diff --git a/src/NAudio.Dmo/DirectSound/DirectSoundOut.cs b/src/NAudio.Dmo/DirectSound/DirectSoundOut.cs
+index 85b2e38b..9315675a 100644
+--- a/src/NAudio.Dmo/DirectSound/DirectSoundOut.cs
++++ b/src/NAudio.Dmo/DirectSound/DirectSoundOut.cs
+@@ -549,6 +549,13 @@ public partial class DirectSoundOut : IWavePlayer
+                         {
+                             if (indexHandle == 0)
+                             {
++                                // Position zero also signals as playback begins. Both halves were
++                                // already primed: refilling here would consume another half-buffer
++                                // and overwrite audio that has not played yet. The first refill is
++                                // due only after the cursor reaches the halfway notification.
++                                if (!firstBufferStarted)
++                                    continue;
++
+                                 // we're at the beginning of the buffer...
+                                 if (firstBufferStarted)
+                                 {
+diff --git a/src/NAudio.Midi/Midi/MidiFile.cs b/src/NAudio.Midi/Midi/MidiFile.cs
+index c303211e..8b9546a6 100644
+--- a/src/NAudio.Midi/Midi/MidiFile.cs
++++ b/src/NAudio.Midi/Midi/MidiFile.cs
+@@ -116,7 +116,10 @@ public class MidiFile
+                 // running status; meta and sysex events leave the running status anchor intact
+                 // (issue #205).
+                 MidiEvent? runningStatus = null;
+-                var outstandingNoteOns = new List<NoteOnEvent>();
++                // Keyed by channel and note so that pairing a note off is O(1); a flat list made crafted
++                // files with many unpaired note ons and note offs take quadratic time to load.
++                var outstandingNoteOns = new Dictionary<int, Queue<NoteOnEvent>>();
++                int outstandingCount = 0;
+                 while (inputStream.Position < startPos + chunkSize)
+                 {
+                     try
+@@ -146,19 +149,32 @@ public class MidiFile
+                         var ne = (NoteEvent)me;
+                         if (ne.Velocity > 0)
+                         {
+-                            outstandingNoteOns.Add((NoteOnEvent)ne);
++                            int key = NoteKey(ne);
++                            if (!outstandingNoteOns.TryGetValue(key, out var pending))
++                            {
++                                pending = new Queue<NoteOnEvent>();
++                                outstandingNoteOns.Add(key, pending);
++                            }
++                            pending.Enqueue((NoteOnEvent)ne);
++                            outstandingCount++;
+                         }
+                         else
+                         {
+                             // don't remove the note offs, even though
+                             // they are annoying
+                             // events[track].Remove(me);
+-                            FindNoteOn(ne, outstandingNoteOns);
++                            if (FindNoteOn(ne, outstandingNoteOns))
++                            {
++                                outstandingCount--;
++                            }
+                         }
+                     }
+                     else if (me.CommandCode == MidiCommandCode.NoteOff)
+                     {
+-                        FindNoteOn((NoteEvent)me, outstandingNoteOns);
++                        if (FindNoteOn((NoteEvent)me, outstandingNoteOns))
++                        {
++                            outstandingCount--;
++                        }
+                     }
+                     else if (me.CommandCode == MidiCommandCode.MetaEvent)
+                     {
+@@ -178,12 +194,12 @@ public class MidiFile
+                         }
+                     }
+                 }
+-                if (outstandingNoteOns.Count > 0)
++                if (outstandingCount > 0)
+                 {
+                     if (strictChecking)
+                     {
+                         throw new FormatException(
+-                            $"Note ons without note offs {outstandingNoteOns.Count} (file format {fileFormat})");
++                            $"Note ons without note offs {outstandingCount} (file format {fileFormat})");
+                     }
+                 }
+                 if (inputStream.Position != startPos + chunkSize)
+@@ -216,26 +232,24 @@ public class MidiFile
+     /// </summary>
+     public int DeltaTicksPerQuarterNote => deltaTicksPerQuarterNote;
+ 
+-    private void FindNoteOn(NoteEvent offEvent, List<NoteOnEvent> outstandingNoteOns)
++    private static int NoteKey(NoteEvent noteEvent) => (noteEvent.Channel << 8) | (noteEvent.NoteNumber & 0xFF);
++
++    /// <summary>
++    /// Pairs a note off with the oldest outstanding note on of the same channel and note.
++    /// Returns true if one was found.
++    /// </summary>
++    private bool FindNoteOn(NoteEvent offEvent, Dictionary<int, Queue<NoteOnEvent>> outstandingNoteOns)
+     {
+-        bool found = false;
+-        foreach (NoteOnEvent noteOnEvent in outstandingNoteOns)
++        if (outstandingNoteOns.TryGetValue(NoteKey(offEvent), out var pending) && pending.Count > 0)
+         {
+-            if ((noteOnEvent.Channel == offEvent.Channel) && (noteOnEvent.NoteNumber == offEvent.NoteNumber))
+-            {
+-                noteOnEvent.OffEvent = offEvent;
+-                outstandingNoteOns.Remove(noteOnEvent);
+-                found = true;
+-                break;
+-            }
++            pending.Dequeue().OffEvent = offEvent;
++            return true;
+         }
+-        if (!found)
++        if (strictChecking)
+         {
+-            if (strictChecking)
+-            {
+-                throw new FormatException($"Got an off without an on {offEvent}");
+-            }
++            throw new FormatException($"Got an off without an on {offEvent}");
+         }
++        return false;
+     }
+ 
+     /// <summary>
+diff --git a/src/NAudio.Midi/Midi/SysexEvent.cs b/src/NAudio.Midi/Midi/SysexEvent.cs
+index a21da4b7..81f3a43b 100644
+--- a/src/NAudio.Midi/Midi/SysexEvent.cs
++++ b/src/NAudio.Midi/Midi/SysexEvent.cs
+@@ -1,7 +1,6 @@
+ ﻿using System;
+ using System.IO;
+ using System.Text;
+-using System.Collections.Generic;
+ 
+ namespace NAudio.Midi;
+ 
+@@ -50,25 +49,23 @@ public class SysexEvent : MidiEvent
+     /// <returns>a new sysex message</returns>
+     public static SysexEvent ReadSysexEvent(BinaryReader br)
+     {
+-        SysexEvent se = new SysexEvent();
+-        //se.length = ReadVarInt(br);
+-        //se.data = br.ReadBytes(se.length);
+-
+-        var sysexData = new List<byte>();
+-        while (true)
++        // Standard MIDI files store sysex as F0 <variable-length size> <data> F7,
++        // where the size counts the data bytes and the terminating F7.
++        int length = ReadVarInt(br);
++        if (length < 0 || length > br.BaseStream.Length - br.BaseStream.Position)
+         {
+-            byte b = br.ReadByte();
+-            if (b == EndByte)
+-            {
+-                break;
+-            }
+-
+-            sysexData.Add(b);
++            throw new FormatException($"Invalid sysex length {length}");
+         }
+ 
+-        se.data = sysexData.ToArray();
++        byte[] bytes = br.ReadBytes(length);
++        if (bytes.Length != length)
++        {
++            throw new EndOfStreamException("Unexpected end of sysex data");
++        }
+ 
+-        return se;
++        // A sysex split into several packets has no F7 in its first part, so keep all bytes then
++        int dataLength = length > 0 && bytes[length - 1] == EndByte ? length - 1 : length;
++        return new SysexEvent { data = bytes.AsSpan(0, dataLength).ToArray() };
+     }
+ 
+     /// <summary>
+@@ -104,9 +101,9 @@ public class SysexEvent : MidiEvent
+     public override void Export(ref long absoluteTime, BinaryWriter writer)
+     {
+         base.Export(ref absoluteTime, writer);
+-        //WriteVarInt(writer,length);
+-        //writer.Write(data, 0, data.Length);
+         var sysexData = data ?? [];
++        // The size counts the data bytes and the terminating F7 (Standard MIDI File format)
++        WriteVarInt(writer, sysexData.Length + 1);
+         writer.Write(sysexData, 0, sysexData.Length);
+         writer.Write(EndByte);
+     }
+diff --git a/src/NAudio.Sampler/MidiChannelState.cs b/src/NAudio.Sampler/MidiChannelState.cs
+index 956406f0..bdd86ee1 100644
+--- a/src/NAudio.Sampler/MidiChannelState.cs
++++ b/src/NAudio.Sampler/MidiChannelState.cs
+@@ -204,4 +204,17 @@ internal sealed class MidiChannelState
+         SustainPedal = false;
+         version++; // the direct controller-array writes above must stamp too
+     }
++
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <summary>Restores power-on channel state, including bank, program and RPN state.</summary>
++    public void Reset()
++    {
++        Bank = BankLsb = Program = 0;
++        rpnMsb = rpnLsb = 127;
++        nrpnSelected = false;
++        bendRangeSemitones = 2;
++        bendRangeCents = 0;
++        PitchBendRangeSemitones = 2;
++        ResetControllers();
++    }
+ }
+diff --git a/src/NAudio.Sampler/SamplerEngine.cs b/src/NAudio.Sampler/SamplerEngine.cs
+index ba18208a..f0d6756a 100644
+--- a/src/NAudio.Sampler/SamplerEngine.cs
++++ b/src/NAudio.Sampler/SamplerEngine.cs
+@@ -410,6 +410,34 @@ public abstract class SamplerEngine : IMidiInstrument
+         }
+     }
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <summary>
++    /// Clears voices, effect tails and all channel/playing state without reloading samples.
++    /// Call on the rendering thread, or while rendering is stopped. Allocates no buffers.
++    /// Engine configuration (master gain and effect parameters) is preserved.
++    /// </summary>
++    /// <param name="restoreInstrumentDefaults">Whether to restore instrument-authored initial controllers (SFZ set_ccN).</param>
++    public void Reset(bool restoreInstrumentDefaults = true)
++    {
++        foreach (var voice in voices) voice.Stop();
++        for (int ch = 0; ch < Channels.Length; ch++)
++        {
++            Channels[ch].Reset();
++            heldNotes[ch].Clear();
++            lastSwitch[ch] = -1;
++        }
++        sustainedNotes.Clear();
++        sustainedScratch.Clear();
++        Array.Clear(mixBuffer);
++        reverbBus.Reset();
++        chorusBus.Reset();
++        startOrder = framesRendered = 0;
++        OnReset(restoreInstrumentDefaults);
++    }
++
++    /// <summary>Restores format-specific playing state without loading or allocating samples.</summary>
++    protected virtual void OnReset(bool restoreInstrumentDefaults) { }
++
+     /// <summary>Stops every sounding voice immediately (with a short fade).</summary>
+     public void AllSoundOff()
+     {
+diff --git a/src/NAudio.Sampler/SamplerRegion.cs b/src/NAudio.Sampler/SamplerRegion.cs
+index de9a591d..01d273b2 100644
+--- a/src/NAudio.Sampler/SamplerRegion.cs
++++ b/src/NAudio.Sampler/SamplerRegion.cs
+@@ -201,6 +201,10 @@ internal sealed class SamplerRegion
+     // otherwise-eligible candidate
+     private int sequenceCounter;
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <summary>Restarts this region's round-robin selection.</summary>
++    public void ResetSequence() => sequenceCounter = 0;
++
+     // The region's sample addressing (sample header + generator offsets) is
+     // immutable after projection, so the SampleSource pair every voice needs
+     // is built once and cached — note-on stays allocation-free in steady
+diff --git a/src/NAudio.Sampler/SamplerVoice.cs b/src/NAudio.Sampler/SamplerVoice.cs
+index ac3dc9e7..f327cea3 100644
+--- a/src/NAudio.Sampler/SamplerVoice.cs
++++ b/src/NAudio.Sampler/SamplerVoice.cs
+@@ -368,6 +368,19 @@ internal sealed class SamplerVoice
+         return true;
+     }
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <summary>Immediately stops this voice, including any steal or de-click tail.</summary>
++    public void Stop()
++    {
++        IsActive = IsHeld = false;
++        Region = null;
++        declicking = false;
++        declickGain = declickL = declickR = 0;
++        stealFadeGain = stealFadeL = stealFadeR = 0;
++        ampEnvelope.Reset();
++        modEnvelope.Reset();
++    }
++
+     /// <summary>Releases the note (note-off): begins the envelope release and the loop tail.</summary>
+     public void Release()
+     {
+diff --git a/src/NAudio.Sampler/SfzSampler.cs b/src/NAudio.Sampler/SfzSampler.cs
+index 03bbbbd5..926c06a5 100644
+--- a/src/NAudio.Sampler/SfzSampler.cs
++++ b/src/NAudio.Sampler/SfzSampler.cs
+@@ -25,6 +25,8 @@ public sealed class SfzSampler : SamplerEngine
+     private readonly IReadOnlyList<SamplerRegion> regions;
+     private readonly int keyswitchLow;   // > keyswitchHigh when the instrument has no keyswitches
+     private readonly int keyswitchHigh;
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    private readonly IReadOnlyList<(int Controller, int Value)>? initialControllers;
+ 
+     /// <summary>
+     /// Creates a sampler for a parsed SFZ instrument, loading its samples via
+@@ -36,6 +38,7 @@ public sealed class SfzSampler : SamplerEngine
+     {
+         if (instrument == null) throw new ArgumentNullException(nameof(instrument));
+         if (loader == null) throw new ArgumentNullException(nameof(loader));
++        initialControllers = instrument.InitialControllerValues;
+ 
+         var playable = new List<SamplerRegion>();
+         int low = int.MaxValue, high = int.MinValue;
+@@ -86,6 +89,20 @@ public sealed class SfzSampler : SamplerEngine
+     /// <summary>The number of playable regions loaded.</summary>
+     public int RegionCount => regions.Count;
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <inheritdoc />
++    protected override void OnReset(bool restoreInstrumentDefaults)
++    {
++        for (int i = 0; i < regions.Count; i++) regions[i].ResetSequence();
++        if (restoreInstrumentDefaults && initialControllers != null)
++            foreach (var channel in Channels)
++                for (int i = 0; i < initialControllers.Count; i++)
++                {
++                    var (controller, value) = initialControllers[i];
++                    channel.SetController(controller, value);
++                }
++    }
++
+     /// <inheritdoc />
+     private protected override IReadOnlyList<SamplerRegion> GetRegionsForNoteOn(int channel, MidiChannelState state) => regions;
+ 
+diff --git a/src/NAudio.Sampler/SoundFontSampler.cs b/src/NAudio.Sampler/SoundFontSampler.cs
+index 08956c9f..f459cccc 100644
+--- a/src/NAudio.Sampler/SoundFontSampler.cs
++++ b/src/NAudio.Sampler/SoundFontSampler.cs
+@@ -22,6 +22,9 @@ public sealed class SoundFontSampler : SamplerEngine
+ {
+     private readonly SoundFont.SoundFont soundFont;
+     private readonly float[] samplePool;
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    // null = legacy channel/bank detection; false/true = explicit melodic/percussion part.
++    private readonly bool?[] channelPercussion = new bool?[16];
+ 
+     // projected, playable regions per preset key (bank<<16 | program)
+     private readonly Dictionary<int, IReadOnlyList<SamplerRegion>?> regionCache = new();
+@@ -82,7 +85,7 @@ public sealed class SoundFontSampler : SamplerEngine
+     /// <summary>
+     /// The MIDI channel (0-based) treated as the GM percussion channel: its
+     /// notes always resolve against the percussion bank (<see cref="PercussionBank"/> = 128),
+-    /// regardless of any bank-select messages — note numbers pick the drum, not
++    /// regardless of any bank-select messages, unless overridden by <see cref="SetChannelPercussion"/> — note numbers pick the drum, not
+     /// a pitch. Defaults to 9 (MIDI channel 10). Set to -1 to disable, e.g. for
+     /// a non-GM SoundFont with no percussion bank.
+     /// </summary>
+@@ -95,24 +98,48 @@ public sealed class SoundFontSampler : SamplerEngine
+     /// on any channel and Yamaha XG uses MSB 127 for its drum kits, so
+     /// honouring those two values lets GS/XG-authored MIDI files play drums
+     /// on channels other than 10. Default true. This is a heuristic on the
+-    /// bank number alone: full GS/XG mode detection via SysEx (GS Reset /
+-    /// XG System On, part-mode messages) remains unsupported. Normal
++    /// bank number alone. A host can override it per channel with <see cref="SetChannelPercussion"/>;
++    /// the sampler itself does not decode GS/XG SysEx. Normal
+     /// variation banks (e.g. CC0 = 8) are unaffected.
+     /// </summary>
+     public bool TreatGsXgDrumBanksAsPercussion { get; set; } = true;
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    /// <summary>
++    /// Sets an explicit part mode on a zero-based MIDI channel: true for percussion,
++    /// false for melodic, or null to restore channel/bank detection. This takes priority
++    /// over PercussionChannel and drum-bank detection. Applies to subsequent notes;
++    /// existing voices, controllers and program selection are preserved.
++    /// Call on the rendering thread, or while rendering is stopped.
++    /// </summary>
++    public void SetChannelPercussion(int channel, bool? percussion)
++    {
++        if ((uint)channel >= 16) throw new ArgumentOutOfRangeException(nameof(channel));
++        channelPercussion[channel] = percussion;
++    }
++
++    /// <summary>Returns the explicit part mode, or null when channel/bank detection is used.</summary>
++    public bool? GetChannelPercussion(int channel)
++    {
++        if ((uint)channel >= 16) throw new ArgumentOutOfRangeException(nameof(channel));
++        return channelPercussion[channel];
++    }
++
++    /// <inheritdoc />
++    protected override void OnReset(bool restoreInstrumentDefaults) => Array.Clear(channelPercussion);
++
+     /// <inheritdoc />
+     private protected override IReadOnlyList<SamplerRegion>? GetRegionsForNoteOn(int channel, MidiChannelState state)
+     {
+-        // GM channel 10 is always percussion: force bank 128 so a stray
+-        // bank-select on the drum track can't drop it onto a melodic preset.
++        // Explicit part mode takes priority. Without an override, GM channel 10
++        // is percussion so a stray bank-select cannot drop it onto a melodic preset.
+         // A GS (CC0 = 120) or XG (CC0 = 127) rhythm-bank selection makes any
+         // other channel percussion too while the heuristic is enabled —
+         // resolving through the same forced-percussion path (and cache key
+         // shape), so the prewarm and cache-collision protections hold.
+-        bool percussion = channel == PercussionChannel ||
++        bool percussion = channelPercussion[channel] ?? (channel == PercussionChannel ||
+             (TreatGsXgDrumBanksAsPercussion &&
+-             (state.Bank == GsRhythmBankMsb || state.Bank == XgRhythmBankMsb));
++             (state.Bank == GsRhythmBankMsb || state.Bank == XgRhythmBankMsb)));
+         int bank = percussion ? PercussionBank : state.Bank;
+ 
+         // the forced-percussion path resolves differently from a melodic lookup,
+diff --git a/src/NAudio.SoundFile/Interop/SndFileInterop.cs b/src/NAudio.SoundFile/Interop/SndFileInterop.cs
+index 99dfc7bf..d6db5783 100644
+--- a/src/NAudio.SoundFile/Interop/SndFileInterop.cs
++++ b/src/NAudio.SoundFile/Interop/SndFileInterop.cs
+@@ -41,6 +41,8 @@ internal static partial class SndFileInterop
+     internal const int SFC_SET_CLIPPING = 0x10C0;
+     internal const int SFC_SET_VBR_ENCODING_QUALITY = 0x1300;
+     internal const int SFC_SET_COMPRESSION_LEVEL = 0x1301;
++    internal const int SFC_GET_BITRATE_MODE = 0x1304;
++    internal const int SFC_SET_BITRATE_MODE = 0x1305;
+ 
+     // sf_set_string / sf_get_string field selectors.
+     internal const int SF_STR_TITLE = 0x01;
+@@ -120,6 +122,12 @@ internal static partial class SndFileInterop
+     [LibraryImport(Library, EntryPoint = "sf_writef_short")]
+     internal static partial long WriteShort(IntPtr sndfile, ReadOnlySpan<short> ptr, long frames);
+ 
++    [LibraryImport(Library, EntryPoint = "sf_writef_int")]
++    internal static partial long WriteInt(IntPtr sndfile, ReadOnlySpan<int> ptr, long frames);
++
++    [LibraryImport(Library, EntryPoint = "sf_current_byterate")]
++    internal static partial int CurrentByteRate(IntPtr sndfile);
++
+     [LibraryImport(Library, EntryPoint = "sf_seek")]
+     internal static partial long Seek(IntPtr sndfile, long frames, int whence);
+ 
+@@ -154,6 +162,9 @@ internal static partial class SndFileInterop
+     [LibraryImport(Library, EntryPoint = "sf_command")]
+     internal static partial int CommandSetDouble(IntPtr sndfile, int command, ref double data, int dataSize);
+ 
++    [LibraryImport(Library, EntryPoint = "sf_command")]
++    internal static partial int CommandSetInt(IntPtr sndfile, int command, ref int data, int dataSize);
++
+     // For boolean/no-data selectors (e.g. SFC_SET_CLIPPING) where the
+     // flag is carried in the dataSize argument and data is NULL.
+     [LibraryImport(Library, EntryPoint = "sf_command")]
+diff --git a/src/NAudio.SoundFile/SoundFileCapabilities.cs b/src/NAudio.SoundFile/SoundFileCapabilities.cs
+index 249ae0ed..abf414cc 100644
+--- a/src/NAudio.SoundFile/SoundFileCapabilities.cs
++++ b/src/NAudio.SoundFile/SoundFileCapabilities.cs
+@@ -52,11 +52,19 @@ public static class SoundFileCapabilities
+     /// <param name="subtype">The sample encoding, or <see cref="SoundFileSubtype.Default"/>.</param>
+     /// <returns><c>true</c> if the combination is supported.</returns>
+     public static bool IsFormatSupported(SoundFileMajorFormat major, SoundFileSubtype subtype = SoundFileSubtype.Default)
++        => IsFormatSupported(major, subtype, 48000, 2);
++
++    /// <summary>指定した Fs・チャンネル数で書き出せるかを調べる。</summary>
++    public static bool IsFormatSupported(SoundFileMajorFormat major, SoundFileSubtype subtype, int sampleRate, int channels)
+     {
++        if (sampleRate <= 0 || channels <= 0) return false;
++        if (major == SoundFileMajorFormat.Opus && sampleRate is not (8000 or 12000 or 16000 or 24000 or 48000)) return false;
++        // sf_format_check は MPEG の Fs 制約を検証しないため、ファイル作成前に補う。
++        if (major == SoundFileMajorFormat.Mp3 && sampleRate is not (8000 or 11025 or 12000 or 16000 or 22050 or 24000 or 32000 or 44100 or 48000)) return false;
+         var info = new SfInfo
+         {
+-            SampleRate = 48000,
+-            Channels = 2,
++            SampleRate = sampleRate,
++            Channels = channels,
+             Format = SoundFileFormatMap.BuildFormat(major, subtype)
+         };
+         return SndFileInterop.FormatCheck(ref info) != 0;
+diff --git a/src/NAudio.SoundFile/SoundFileReader.cs b/src/NAudio.SoundFile/SoundFileReader.cs
+index bd0f3c9d..8f8ddbb0 100644
+--- a/src/NAudio.SoundFile/SoundFileReader.cs
++++ b/src/NAudio.SoundFile/SoundFileReader.cs
+@@ -42,6 +42,7 @@ public sealed class SoundFileReader : WaveStream, ISampleProvider
+         IntPtr raw = SndFileInterop.Open(path, SndFileInterop.SFM_READ, ref info);
+         SoundFileException.ThrowIfOpenFailed(raw, "sf_open");
+         handle = new SafeSndFileHandle(raw);
++        SourceFormat = info.Format;
+         (waveFormat, blockAlign, seekable) = Describe(info);
+         lengthBytes = DetermineLength(raw, info, blockAlign, seekable);
+         Tags = SoundFileTags.ReadFrom(raw);
+@@ -73,6 +74,7 @@ public sealed class SoundFileReader : WaveStream, ISampleProvider
+             SoundFileException.ThrowIfOpenFailed(raw, "sf_open_virtual");
+         }
+         handle = new SafeSndFileHandle(raw);
++        SourceFormat = info.Format;
+         (waveFormat, blockAlign, seekable) = Describe(info);
+         lengthBytes = DetermineLength(raw, info, blockAlign, seekable);
+         Tags = SoundFileTags.ReadFrom(raw);
+@@ -111,6 +113,19 @@ public sealed class SoundFileReader : WaveStream, ISampleProvider
+     /// </summary>
+     public SoundFileTags Tags { get; }
+ 
++    /// <summary>デコード前の libsndfile 形式（コンテナとサブタイプ）。</summary>
++    public int SourceFormat { get; }
++
++    /// <summary>現在位置でのビットレート。可変ビットレートでは推定値となる。取得できなければ 0。</summary>
++    public long CurrentBitRate
++    {
++        get
++        {
++            lock (lockObject)
++                return lengthBytes > 0 ? Math.Max(0L, SndFileInterop.CurrentByteRate(Handle)) * 8 : 0;
++        }
++    }
++
+     /// <inheritdoc />
+     public override WaveFormat WaveFormat => waveFormat;
+ 
+diff --git a/src/NAudio.SoundFile/SoundFileWriter.cs b/src/NAudio.SoundFile/SoundFileWriter.cs
+index 4250db8a..baae4ce6 100644
+--- a/src/NAudio.SoundFile/SoundFileWriter.cs
++++ b/src/NAudio.SoundFile/SoundFileWriter.cs
+@@ -36,6 +36,7 @@ public sealed class SoundFileWriter : Stream
+     private byte[] carry = [];
+     private long bytesWritten;
+     private bool disposed;
++    private readonly bool isMpeg;
+ 
+     // --- Static convenience helpers ----------------------------------
+ 
+@@ -183,6 +184,7 @@ public sealed class SoundFileWriter : Stream
+ 
+     private SoundFileWriter(string path, WaveFormat sourceFormat, int rawFormat, SoundFileWriterOptions? options)
+     {
++        isMpeg = (rawFormat & SndFileInterop.SF_FORMAT_TYPEMASK) == 0x230000;
+         ArgumentNullException.ThrowIfNull(path);
+         (this.sourceFormat, itemType, channels, frameBytes) = Validate(sourceFormat);
+         var info = MakeValidatedInfo(sourceFormat, rawFormat);
+@@ -194,6 +196,7 @@ public sealed class SoundFileWriter : Stream
+ 
+     private SoundFileWriter(Stream outStream, WaveFormat sourceFormat, int rawFormat, SoundFileWriterOptions? options)
+     {
++        isMpeg = (rawFormat & SndFileInterop.SF_FORMAT_TYPEMASK) == 0x230000;
+         ArgumentNullException.ThrowIfNull(outStream);
+         if (!outStream.CanWrite)
+         {
+@@ -249,6 +252,9 @@ public sealed class SoundFileWriter : Stream
+ 
+     private static SfInfo MakeValidatedInfo(WaveFormat format, int rawFormat)
+     {
++        if ((rawFormat & SndFileInterop.SF_FORMAT_TYPEMASK) == 0x230000 &&
++            format.SampleRate is not (8000 or 11025 or 12000 or 16000 or 22050 or 24000 or 32000 or 44100 or 48000))
++            throw new ArgumentException("MP3 の保存 Fs は 8/11.025/12/16/22.05/24/32/44.1/48 kHz に限られます。リサンプリングしてから渡してください。", nameof(format));
+         if (SoundFileFormatMap.IsOpus(rawFormat) &&
+             format.SampleRate is not (8000 or 12000 or 16000 or 24000 or 48000))
+         {
+@@ -310,16 +316,54 @@ public sealed class SoundFileWriter : Stream
+         if (options.Tags is { IsEmpty: false } tags)
+         {
+             foreach (var (selector, value) in tags.NonNull())
+-            {
+-                // Codec may not support a given field; that is not fatal.
+                 SndFileInterop.SetString(h, selector, value);
+-            }
++        }
++        if (options.BitRateMode is { } mode)
++        {
++            // MPEG は圧縮値の初期化後にモードを設定し、その値を再解釈する。
++            int value = (int)mode;
++            if (!Enum.IsDefined(mode) || SndFileInterop.CommandSetInt(h, SndFileInterop.SFC_SET_BITRATE_MODE, ref value, sizeof(int)) != SndFileInterop.SF_TRUE)
++                throw new SoundFileException("指定したビットレートモードを利用できません", 0);
+         }
+     }
+ 
+     /// <summary>The input format the writer was constructed with.</summary>
+     public WaveFormat WaveFormat => sourceFormat;
+ 
++    /// <summary>現在のエンコードモード。非対応形式では null。</summary>
++    public SoundFileBitRateMode? BitRateMode
++    {
++        get
++        {
++            lock (lockObject)
++            {
++                int value = SndFileInterop.Command(Handle, SndFileInterop.SFC_GET_BITRATE_MODE, IntPtr.Zero, 0);
++                return isMpeg && Enum.IsDefined(typeof(SoundFileBitRateMode), value) ? (SoundFileBitRateMode)value : null;
++            }
++        }
++    }
++
++    /// <summary>現在の推定ビットレート。まだ音声を書いていない場合などは 0。</summary>
++    public long CurrentBitRate
++    {
++        get
++        {
++            lock (lockObject)
++            {
++                if (bytesWritten <= 0) return 0;
++                long byterate = Math.Max(0L, SndFileInterop.CurrentByteRate(Handle));
++                if (isMpeg)
++                {
++                    // libsndfile 1.2.2 の MPEG 書き込みでは単位が 1000 倍ずれる。
++                    // VBR の実装は最小値に丸められるため、誤った数値を表示しない。
++                    if (BitRateMode == SoundFileBitRateMode.Variable) return 0;
++                    if (byterate is > 0 and < 1000) byterate *= 1000;
++                }
++                return byterate * 8;
++            }
++        }
++    }
++
+     /// <inheritdoc />
+     public override bool CanRead => false;
+ 
+@@ -433,6 +477,20 @@ public sealed class SoundFileWriter : Stream
+         }
+     }
+ 
++    /// <summary>量子化済みの左詰め整数を渡す。下位ビットの再量子化を避けるために使う。</summary>
++    public void WritePcm32(ReadOnlySpan<int> samples)
++    {
++        if (samples.Length % channels != 0) throw new ArgumentException("完全なフレームを指定してください", nameof(samples));
++        lock (lockObject)
++        {
++            var frames = samples.Length / channels;
++            if (SndFileInterop.WriteInt(Handle, samples, frames) != frames)
++                throw new SoundFileException("整数PCMの書き込みに失敗しました", 0);
++            virtualIo?.ThrowIfFaulted();
++            bytesWritten += (long)frames * channels * sizeof(int);
++        }
++    }
++
+     /// <inheritdoc />
+     public override void Flush()
+     {
+diff --git a/src/NAudio.SoundFile/SoundFileWriterOptions.cs b/src/NAudio.SoundFile/SoundFileWriterOptions.cs
+index 1c69e878..be11b04d 100644
+--- a/src/NAudio.SoundFile/SoundFileWriterOptions.cs
++++ b/src/NAudio.SoundFile/SoundFileWriterOptions.cs
+@@ -1,16 +1,26 @@
+ ﻿namespace NAudio.SoundFile;
+ 
+ /// <summary>
+-/// Optional configuration for a <see cref="SoundFileWriter"/>.
++/// ビットレート制御方式。
+ /// </summary>
+ /// <remarks>
+-/// Compression quality is deliberately not part of the format value:
+-/// libsndfile sets it <em>after</em> the file is opened via
+-/// <c>sf_command</c>, so it lives here rather than on
+-/// <see cref="SoundFileSubtype"/>.
++/// 数値は libsndfile の sndfile.h に合わせる。
+ /// </remarks>
++public enum SoundFileBitRateMode
++{
++    /// <summary>固定ビットレート。</summary>
++    Constant = 0,
++    /// <summary>平均ビットレート指定。</summary>
++    Average = 1,
++    /// <summary>可変ビットレート。</summary>
++    Variable = 2,
++}
++
++/// <summary>ファイルの保存形式と圧縮品質。</summary>
+ public class SoundFileWriterOptions
+ {
++    /// <summary>MP3 などの対応コーデックに指定する制御方式。</summary>
++    public SoundFileBitRateMode? BitRateMode { get; set; }
+     /// <summary>
+     /// The sample encoding stored in the file.
+     /// <see cref="SoundFileSubtype.Default"/> (the default) lets the
+diff --git a/src/NAudio.Vst3/Hosting/Vst3HostEventList.cs b/src/NAudio.Vst3/Hosting/Vst3HostEventList.cs
+index de03a5a9..5dd32395 100644
+--- a/src/NAudio.Vst3/Hosting/Vst3HostEventList.cs
++++ b/src/NAudio.Vst3/Hosting/Vst3HostEventList.cs
+@@ -18,7 +18,15 @@ namespace NAudio.Vst3.Hosting;
+ [GeneratedComClass]
+ internal sealed partial class Vst3HostEventList : IEventList
+ {
+-    private readonly List<Event> _events = new();
++    private readonly List<Event> _events;
++
++    public Vst3HostEventList(int capacity = 0) => _events = new List<Event>(capacity);
++
++    /// <summary>Number of events currently in the list (host-side read of a plug-in's output list).</summary>
++    public int Count => _events.Count;
++
++    /// <summary>Host-side read of event <paramref name="index"/> (used to collect a plug-in's output events).</summary>
++    public Event this[int index] => _events[index];
+ 
+     /// <summary>Empties the list — called by the host at the start of each block.</summary>
+     public void Clear() => _events.Clear();
+diff --git a/src/NAudio.Vst3/Interop/Units/IUnitInfo.cs b/src/NAudio.Vst3/Interop/Units/IUnitInfo.cs
+index 97cebee8..593ed11f 100644
+--- a/src/NAudio.Vst3/Interop/Units/IUnitInfo.cs
++++ b/src/NAudio.Vst3/Interop/Units/IUnitInfo.cs
+@@ -44,6 +44,31 @@ internal partial interface IUnitInfo
+     /// </summary>
+     [PreserveSig]
+     int GetProgramName(int listId, int programIndex, IntPtr name);
++
++    // The slots below are declared (never called, except GetUnitByBus) so GetUnitByBus lands on the right
++    // vtable slot: getProgramInfo, hasProgramPitchNames, getProgramPitchName, getSelectedUnit, selectUnit.
++
++    [PreserveSig]
++    int GetProgramInfo(int listId, int programIndex, IntPtr attributeId, IntPtr attributeValue);
++
++    [PreserveSig]
++    int HasProgramPitchNames(int listId, int programIndex);
++
++    [PreserveSig]
++    int GetProgramPitchName(int listId, int programIndex, short midiPitch, IntPtr name);
++
++    [PreserveSig]
++    int GetSelectedUnit();
++
++    [PreserveSig]
++    int SelectUnit(int unitId);
++
++    /// <summary>
++    /// Finds the unit a bus channel belongs to (<c>getUnitByBus</c>). For a multi-timbral instrument this is
++    /// how a MIDI channel (an event-bus channel) is tied to its unit and so to its program-change parameter.
++    /// </summary>
++    [PreserveSig]
++    int GetUnitByBus(MediaType type, BusDirection dir, int busIndex, int channel, out int unitId);
+ }
+ 
+ /// <summary>Well-known sentinel ids for <see cref="UnitInfo"/> / <see cref="ProgramListInfo"/>.</summary>
+diff --git a/src/NAudio.Vst3/Vst3MidiInstrument.cs b/src/NAudio.Vst3/Vst3MidiInstrument.cs
+index 9aaa3e05..f519fa40 100644
+--- a/src/NAudio.Vst3/Vst3MidiInstrument.cs
++++ b/src/NAudio.Vst3/Vst3MidiInstrument.cs
+@@ -19,7 +19,7 @@ namespace NAudio.Vst3;
+ /// applies an event, then the next <see cref="Read"/> renders forward with it in effect. A host such as
+ /// <see cref="SequencedMidiPlayer"/> splits each audio block at event boundaries, so every dispatched
+ /// event belongs at the start of the following (sub-)block. This adapter therefore translates each MIDI
+-/// event onto <see cref="Vst3Plugin"/>'s offset-0 immediate-event path (<see cref="Vst3Plugin.EnqueueNoteOn"/>
++/// event onto <see cref="Vst3Plugin"/>'s offset-0 immediate-event path (<see cref="Vst3Plugin.EnqueueNoteOn(int, float, int)"/>
+ /// et al.) rather than the wall-clock <c>Send*</c> path, which keeps timing correct under offline
+ /// rendering where there is no real-time clock.
+ /// </para>
+diff --git a/src/NAudio.Vst3/Vst3Module.cs b/src/NAudio.Vst3/Vst3Module.cs
+index 886c2fa1..f89b3901 100644
+--- a/src/NAudio.Vst3/Vst3Module.cs
++++ b/src/NAudio.Vst3/Vst3Module.cs
+@@ -180,10 +180,18 @@ public sealed class Vst3Module : IDisposable
+     /// instance must be disposed before the parent <see cref="Vst3Module"/>.
+     /// </remarks>
+     public Vst3Plugin CreatePlugin(Vst3ClassInfo classInfo, int sampleRate, int maxBlockSize)
++        => CreatePlugin(classInfo, sampleRate, maxBlockSize, new Vst3PluginOptions());
++
++    /// <summary>
++    /// Instantiates a plug-in with explicit <see cref="Vst3PluginOptions"/> (live processing mode, wide
++    /// channel counts). The two-overload shape keeps the original overload's behaviour unchanged.
++    /// </summary>
++    public Vst3Plugin CreatePlugin(Vst3ClassInfo classInfo, int sampleRate, int maxBlockSize, Vst3PluginOptions options)
+     {
+         var factory = _factory ?? throw new ObjectDisposedException(nameof(Vst3Module));
+         ArgumentNullException.ThrowIfNull(classInfo);
+-        return new Vst3Plugin(factory, classInfo, sampleRate, maxBlockSize);
++        ArgumentNullException.ThrowIfNull(options);
++        return new Vst3Plugin(factory, classInfo, sampleRate, maxBlockSize, options);
+     }
+ 
+     /// <inheritdoc/>
+diff --git a/src/NAudio.Vst3/Vst3Plugin.cs b/src/NAudio.Vst3/Vst3Plugin.cs
+index d98c319a..f90961d4 100644
+--- a/src/NAudio.Vst3/Vst3Plugin.cs
++++ b/src/NAudio.Vst3/Vst3Plugin.cs
+@@ -1,8 +1,9 @@
+-﻿using System;
++using System;
+ using System.Collections.Concurrent;
+ using System.Collections.Generic;
+ using System.Diagnostics;
+ using System.IO;
++using System.Linq;
+ using System.Runtime.InteropServices;
+ using System.Runtime.InteropServices.Marshalling;
+ using System.Threading;
+@@ -67,7 +68,8 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     private int _inputBusCount;
+     private int _outputBusCount;
+ 
+-    // Per-channel float* buffers, allocated based on negotiated channel counts.
++    // Per-channel float* buffers, allocated based on negotiated channel counts. These alias bus 0 of
++    // _inBuses / _outBuses (kept so the original interleaved Process path reads unchanged).
+     private float** _inputBuffers;
+     private float** _outputBuffers;
+     private IntPtr* _inputChannelPtrs;
+@@ -75,6 +77,60 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     private AudioBusBuffers* _inputBus;
+     private AudioBusBuffers* _outputBus;
+ 
++    // ---- Local fork additions (Tumiki): options, event buses, per-bus storage, MIDI output ----
++    private readonly Vst3PluginOptions _options;
++    private int _eventInputBusCount;
++    private int _eventOutputBusCount;
++    private bool _acceptsEvents;
++    private bool _eventOutputActive;
++    private Vst3HostEventList? _outputEvents;
++    private IntPtr _outputEventsPtr;
++    private const int MaxOutputMidiEvents = 1024;
++    private readonly Vst3MidiOutEvent[] _outputMidi = new Vst3MidiOutEvent[MaxOutputMidiEvents];
++    private int _outputMidiCount;
++    private BusStorage[] _inBuses = [];
++    private BusStorage[] _outBuses = [];
++    private int[] _inBusChannels = [];
++    private int[] _outBusChannels = [];
++    private bool[] _inBusActive = [];
++    private bool[] _outBusActive = [];
++    // Event-bus channel (MIDI channel 0-15 of each event input bus; index = bus * 16 + channel) -> the unit that owns it,
++    // via IUnitInfo::getUnitByBus; -1 = unknown. Sized for every event input bus when the unit model is built.
++    private int[] _channelUnits = Enumerable.Repeat(-1, 16).ToArray();
++    // IMidiMapping resolved for every event bus and channel: key = (bus << 12) | (channel << 8) | controller.
++    private readonly Dictionary<int, uint> _midiCcByChannel = new();
++    private bool[] _channelHasMapping = new bool[16];
++
++    /// <summary>Per-bus native audio buffers (one float* per channel), allocated once at the negotiated channel count.</summary>
++    private sealed class BusStorage : IDisposable
++    {
++        public readonly int Channels;
++        public float** Data;
++        public IntPtr* Pointers;
++
++        public BusStorage(int channels, int frames)
++        {
++            Channels = channels;
++            Data = (float**)NativeMemory.AllocZeroed((nuint)(Math.Max(1, channels) * sizeof(float*)));
++            Pointers = (IntPtr*)NativeMemory.AllocZeroed((nuint)(Math.Max(1, channels) * sizeof(IntPtr)));
++            for (var c = 0; c < channels; c++)
++            {
++                Data[c] = (float*)NativeMemory.AllocZeroed((nuint)(frames * sizeof(float)));
++                Pointers[c] = (IntPtr)Data[c];
++            }
++        }
++
++        public void Dispose()
++        {
++            if (Data is null) return;
++            for (var c = 0; c < Channels; c++) NativeMemory.Free(Data[c]);
++            NativeMemory.Free(Data);
++            NativeMemory.Free(Pointers);
++            Data = null;
++            Pointers = null;
++        }
++    }
++
+     private Vst3HostParameterChanges? _inputChanges;
+     private IntPtr _inputChangesPtr;
+     private ulong _lastOutputSilenceFlags;
+@@ -115,7 +171,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     // path relies on has no meaning. Drained FIFO each block; controllers route to parameter changes
+     // exactly as the live path does. See EnqueueNoteOn / Vst3MidiInstrument.
+     private readonly ConcurrentQueue<Event> _immediateEvents = new();
+-    private readonly ConcurrentQueue<(uint Id, double Value)> _immediateParamChanges = new();
++    private readonly ConcurrentQueue<(uint Id, double Value, int SampleOffset)> _immediateParamChanges = new();
+ 
+     // SysEx (Data) events carry a pointer to an unmanaged byte buffer that must stay alive until the
+     // process() call that consumes them returns. Buffers are allocated when a SysEx event is built and
+@@ -231,7 +287,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     /// <summary>
+     /// The plug-in's program lists (its factory presets, grouped), or an empty list when the plug-in
+     /// does not implement <c>IUnitInfo</c>. Select a program with <see cref="SendProgramChange"/> /
+-    /// <see cref="EnqueueProgramChange"/>; read the current one via <see cref="CurrentProgram"/>.
++    /// <see cref="EnqueueProgramChange(int)"/>; read the current one via <see cref="CurrentProgram"/>.
+     /// </summary>
+     public IReadOnlyList<Vst3ProgramList> ProgramLists { get; private set; } = Array.Empty<Vst3ProgramList>();
+ 
+@@ -265,11 +321,12 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     /// </summary>
+     public bool HasSeparateController => _hasSeparateController;
+ 
+-    internal Vst3Plugin(IPluginFactory factory, Vst3ClassInfo classInfo, int sampleRate, int maxBlockSize)
++    internal Vst3Plugin(IPluginFactory factory, Vst3ClassInfo classInfo, int sampleRate, int maxBlockSize, Vst3PluginOptions? options = null)
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBlockSize);
+ 
++        _options = options ?? new Vst3PluginOptions();
+         ClassInfo = classInfo;
+         _isInstrument = classInfo.IsInstrument;
+         SampleRate = sampleRate;
+@@ -434,17 +491,23 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // 5. Validate the bus topology. Effects need at least one audio input and one audio output
+         // bus. Instruments (VSTis) have no audio input but must expose an audio output bus and an
+         // event input bus to receive notes.
+-        if (_component.GetBusCount(MediaType.Audio, BusDirection.Output) < 1)
++        // Local fork: a plug-in with no audio at all is allowed as long as it has an event bus — that is
++        // a MIDI effect (arpeggiator, chord generator, MIDI filter): events in, events out, no audio.
++        _eventInputBusCount = _component.GetBusCount(MediaType.Event, BusDirection.Input);
++        _eventOutputBusCount = _component.GetBusCount(MediaType.Event, BusDirection.Output);
++        var hasEventBus = _eventInputBusCount > 0 || _eventOutputBusCount > 0;
++        _acceptsEvents = _eventInputBusCount > 0;
++        if (_component.GetBusCount(MediaType.Audio, BusDirection.Output) < 1 && !hasEventBus)
+         {
+             throw new InvalidOperationException(
+                 $"Class '{ClassInfo.Name}' does not expose an audio output bus.");
+         }
+-        if (!_isInstrument && _component.GetBusCount(MediaType.Audio, BusDirection.Input) < 1)
++        if (!_isInstrument && _component.GetBusCount(MediaType.Audio, BusDirection.Input) < 1 && !hasEventBus)
+         {
+             throw new InvalidOperationException(
+                 $"Effect class '{ClassInfo.Name}' does not expose an audio input bus.");
+         }
+-        if (_isInstrument && _component.GetBusCount(MediaType.Event, BusDirection.Input) < 1)
++        if (_isInstrument && _eventInputBusCount < 1)
+         {
+             throw new InvalidOperationException(
+                 $"Instrument class '{ClassInfo.Name}' does not expose an event input bus.");
+@@ -459,7 +522,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // 7. Setup processing — must happen before ActivateBus per the SDK state machine.
+         var setup = new ProcessSetup
+         {
+-            ProcessMode = (int)ProcessMode.Offline,
++            ProcessMode = (int)(_options.Realtime ? ProcessMode.Realtime : ProcessMode.Offline),
+             SymbolicSampleSize = (int)SymbolicSampleSize.Sample32,
+             MaxSamplesPerBlock = MaxBlockSize,
+             SampleRate = SampleRate,
+@@ -486,11 +549,14 @@ public sealed unsafe class Vst3Plugin : IDisposable
+                     $"ActivateBus(input) failed for class '{ClassInfo.Name}' (HRESULT 0x{actInHr:X8}).");
+             }
+         }
+-        var actOutHr = _component.ActivateBus(MediaType.Audio, BusDirection.Output, 0, 1);
+-        if (actOutHr != TResultCodes.Ok)
++        if (_outputBusCount > 0)
+         {
+-            throw new InvalidOperationException(
+-                $"ActivateBus(output) failed for class '{ClassInfo.Name}' (HRESULT 0x{actOutHr:X8}).");
++            var actOutHr = _component.ActivateBus(MediaType.Audio, BusDirection.Output, 0, 1);
++            if (actOutHr != TResultCodes.Ok)
++            {
++                throw new InvalidOperationException(
++                    $"ActivateBus(output) failed for class '{ClassInfo.Name}' (HRESULT 0x{actOutHr:X8}).");
++            }
+         }
+         for (var i = 1; i < _inputBusCount; i++)
+         {
+@@ -500,16 +566,30 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         {
+             _component.ActivateBus(MediaType.Audio, BusDirection.Output, i, 0);
+         }
++        _inBusActive = new bool[_inputBusCount];
++        _outBusActive = new bool[_outputBusCount];
++        if (_inputBusCount > 0) _inBusActive[0] = true;
++        if (_outputBusCount > 0) _outBusActive[0] = true;
+ 
+-        // 8a. Instruments: activate the event input bus (bus 0) so the plug-in receives notes.
+-        if (_isInstrument)
++        // 8a. Activate the event input bus (bus 0) so the plug-in receives notes — local fork: for every
++        // plug-in that has one (instruments, MIDI-aware effects, MIDI effects), not only instruments —
++        // and the event output bus (bus 0) so a MIDI effect's / instrument's output events are delivered.
++        // Multi-port instruments (e.g. a 64-part synth with four 16-channel ports) expose one event input bus per
++        // port; every bus is activated so MIDI sent to any port reaches the plug-in.
++        for (var i = 0; i < _eventInputBusCount; i++)
+         {
+-            var actEvHr = _component.ActivateBus(MediaType.Event, BusDirection.Input, 0, 1);
+-            _eventInputActive = actEvHr == TResultCodes.Ok;
++            var actEvHr = _component.ActivateBus(MediaType.Event, BusDirection.Input, i, 1);
++            if (i == 0) _eventInputActive = actEvHr == TResultCodes.Ok;
++        }
++        if (_eventOutputBusCount > 0)
++        {
++            var actEvOutHr = _component.ActivateBus(MediaType.Event, BusDirection.Output, 0, 1);
++            _eventOutputActive = actEvOutHr == TResultCodes.Ok;
+         }
+ 
+         // 9. Allocate the per-channel native buffers + pointer arrays + AudioBusBuffers structs.
+         AllocateNativeBuffers();
++        BuildBusInfo();
+ 
+         // 10. Activate and start processing. kNotImplemented is a documented-valid response from
+         // both SetActive and SetProcessing — many plug-ins (iZotope's whole catalogue, for
+@@ -559,11 +639,11 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             Marshal.Release(inputChangesUnk);
+         }
+ 
+-        // 13. Instruments: stand up the host-side IEventList that Process feeds scheduled notes
+-        // through (ProcessData.InputEvents).
+-        if (_isInstrument)
++        // 13. Stand up the host-side IEventList that Process feeds scheduled notes through
++        // (ProcessData.InputEvents) — local fork: for any plug-in with an event input bus.
++        if (_acceptsEvents)
+         {
+-            _inputEvents = new Vst3HostEventList();
++            _inputEvents = new Vst3HostEventList(256);
+             var inputEventsUnk = Vst3ComWrappers.Instance.GetOrCreateComInterfaceForObject(
+                 _inputEvents, CreateComInterfaceFlags.None);
+             try
+@@ -581,6 +661,29 @@ public sealed unsafe class Vst3Plugin : IDisposable
+                 Marshal.Release(inputEventsUnk);
+             }
+         }
++
++        // 14. Local fork: the host-side output IEventList the plug-in writes MIDI-ish events into
++        // (ProcessData.OutputEvents). Pre-sized so the audio thread does not grow it in normal use.
++        if (_eventOutputActive)
++        {
++            _outputEvents = new Vst3HostEventList(MaxOutputMidiEvents);
++            var outputEventsUnk = Vst3ComWrappers.Instance.GetOrCreateComInterfaceForObject(
++                _outputEvents, CreateComInterfaceFlags.None);
++            try
++            {
++                var ielIid = Vst3StandardInterfaceIds.IEventList;
++                var qiOutHr = Marshal.QueryInterface(outputEventsUnk, in ielIid, out _outputEventsPtr);
++                if (qiOutHr != 0 || _outputEventsPtr == IntPtr.Zero)
++                {
++                    throw new InvalidOperationException(
++                        $"Failed to QI host-side output IEventList (HRESULT 0x{qiOutHr:X8}).");
++                }
++            }
++            finally
++            {
++                Marshal.Release(outputEventsUnk);
++            }
++        }
+     }
+ 
+     /// <summary>
+@@ -638,13 +741,23 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         var bus0Out = numOut > 0 ? outArrs[0] : 0;
+         var inCh = ChannelCount(bus0In);
+         var outCh = ChannelCount(bus0Out);
+-        // Instruments legitimately have no audio input (inCh == 0); effects need 1 or 2.
+-        if (inCh is not (0 or 1 or 2) || outCh is not (1 or 2))
++        // Instruments legitimately have no audio input (inCh == 0); effects need 1 or 2. Local fork: a plug-in
++        // with no audio output bus at all (a MIDI effect) has outCh == 0, and AllowAnyChannelCount lifts the
++        // mono/stereo limit on the main buses.
++        var inOk = _options.AllowAnyChannelCount ? inCh <= 64 : inCh is 0 or 1 or 2;
++        var outOk = numOut == 0 ? outCh == 0 : _options.AllowAnyChannelCount ? outCh is >= 1 and <= 64 : outCh is 1 or 2;
++        if (!inOk || !outOk)
+         {
+             throw new InvalidOperationException(
+-                $"Class '{ClassInfo.Name}' negotiated to an unsupported arrangement (in=0x{bus0In:X16}/{inCh}ch, out=0x{bus0Out:X16}/{outCh}ch). Only mono and stereo on bus 0 are supported in this phase.");
++                $"Class '{ClassInfo.Name}' negotiated to an unsupported arrangement (in=0x{bus0In:X16}/{inCh}ch, out=0x{bus0Out:X16}/{outCh}ch). Only mono and stereo on bus 0 are supported unless Vst3PluginOptions.AllowAnyChannelCount is set.");
+         }
+ 
++        // Local fork: remember every bus's negotiated channel count so per-bus buffers can be sized.
++        _inBusChannels = new int[numIn];
++        _outBusChannels = new int[numOut];
++        for (var i = 0; i < numIn; i++) _inBusChannels[i] = ChannelCount(inArrs[i]);
++        for (var i = 0; i < numOut; i++) _outBusChannels[i] = ChannelCount(outArrs[i]);
++
+         _inputArrangement = bus0In;
+         _outputArrangement = bus0Out;
+         _inputChannels = inCh;
+@@ -860,7 +973,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // the controller now, on the caller's thread, so a subsequent read sees it immediately —
+         // and so the audio thread never has to touch the controller. The managed Parameters API is
+         // therefore single-threaded per the VST 3 controller contract: drive it from one thread.
+-        _immediateParamChanges.Enqueue((id, value));
++        _immediateParamChanges.Enqueue((id, value, 0));
+         controller.SetParamNormalized(id, value);
+     }
+ 
+@@ -1212,43 +1325,52 @@ public sealed unsafe class Vst3Plugin : IDisposable
+ 
+     private void AllocateNativeBuffers()
+     {
+-        var blockBytes = (nuint)(MaxBlockSize * sizeof(float));
+-
+-        _inputBuffers = (float**)NativeMemory.AllocZeroed((nuint)(_inputChannels * sizeof(float*)));
+-        _inputChannelPtrs = (IntPtr*)NativeMemory.AllocZeroed((nuint)(_inputChannels * sizeof(IntPtr)));
+-        for (var c = 0; c < _inputChannels; c++)
+-        {
+-            _inputBuffers[c] = (float*)NativeMemory.AllocZeroed(blockBytes);
+-            _inputChannelPtrs[c] = (IntPtr)_inputBuffers[c];
+-        }
+-
+-        _outputBuffers = (float**)NativeMemory.AllocZeroed((nuint)(_outputChannels * sizeof(float*)));
+-        _outputChannelPtrs = (IntPtr*)NativeMemory.AllocZeroed((nuint)(_outputChannels * sizeof(IntPtr)));
+-        for (var c = 0; c < _outputChannels; c++)
+-        {
+-            _outputBuffers[c] = (float*)NativeMemory.AllocZeroed(blockBytes);
+-            _outputChannelPtrs[c] = (IntPtr)_outputBuffers[c];
+-        }
++        // Local fork: every audio bus gets its own native buffers (sized to its negotiated channel count), so an
++        // auxiliary bus can be switched on later (SetBusActive) without reallocating. Bus 0 of each direction is
++        // aliased into the original _inputBuffers / _outputBuffers fields the interleaved Process path uses.
++        _inBuses = new BusStorage[_inputBusCount];
++        for (var b = 0; b < _inputBusCount; b++) _inBuses[b] = new BusStorage(b == 0 ? _inputChannels : _inBusChannels[b], MaxBlockSize);
++        _outBuses = new BusStorage[_outputBusCount];
++        for (var b = 0; b < _outputBusCount; b++) _outBuses[b] = new BusStorage(b == 0 ? _outputChannels : _outBusChannels[b], MaxBlockSize);
+ 
+         // _inputBus / _outputBus are arrays sized to the plug-in's declared bus count, not single
+         // structs. The Process call passes (Inputs, NumInputs) where NumInputs must equal
+-        // getBusCount(). Bus 0 carries the audio we actually feed; the remaining buses we
+-        // deactivated above stay all-zero (NumChannels=0, ChannelBuffers=null, SilenceFlags=0),
+-        // which is the documented shape for an unused bus.
++        // getBusCount(). Active buses carry audio; inactive buses stay all-zero (NumChannels=0,
++        // ChannelBuffers=null, SilenceFlags=0), which is the documented shape for an unused bus.
+         // Instruments have no audio input bus (_inputBusCount == 0); allocate a single zeroed slot
+-        // so Inputs is non-null, but only populate bus 0 when there actually is an input bus.
++        // so Inputs is non-null. A plug-in with no audio output bus (a MIDI effect) gets a single zeroed slot too.
+         _inputBus = (AudioBusBuffers*)NativeMemory.AllocZeroed((nuint)(Math.Max(1, _inputBusCount) * sizeof(AudioBusBuffers)));
++        _outputBus = (AudioBusBuffers*)NativeMemory.AllocZeroed((nuint)(Math.Max(1, _outputBusCount) * sizeof(AudioBusBuffers)));
++        SyncBusBuffers();
+         if (_inputBusCount > 0)
+         {
+-            _inputBus[0].NumChannels = _inputChannels;
+-            _inputBus[0].SilenceFlags = 0;
+-            _inputBus[0].ChannelBuffers = (IntPtr)_inputChannelPtrs;
++            _inputBuffers = _inBuses[0].Data;
++            _inputChannelPtrs = _inBuses[0].Pointers;
++        }
++        if (_outputBusCount > 0)
++        {
++            _outputBuffers = _outBuses[0].Data;
++            _outputChannelPtrs = _outBuses[0].Pointers;
+         }
++    }
+ 
+-        _outputBus = (AudioBusBuffers*)NativeMemory.AllocZeroed((nuint)(_outputBusCount * sizeof(AudioBusBuffers)));
+-        _outputBus[0].NumChannels = _outputChannels;
+-        _outputBus[0].SilenceFlags = 0;
+-        _outputBus[0].ChannelBuffers = (IntPtr)_outputChannelPtrs;
++    /// <summary>Points each AudioBusBuffers entry at its bus storage if the bus is active, or zeroes it if not.</summary>
++    private void SyncBusBuffers()
++    {
++        for (var b = 0; b < _inputBusCount; b++)
++        {
++            var active = _inBusActive[b];
++            _inputBus[b].NumChannels = active ? _inBuses[b].Channels : 0;
++            _inputBus[b].SilenceFlags = 0;
++            _inputBus[b].ChannelBuffers = active ? (IntPtr)_inBuses[b].Pointers : IntPtr.Zero;
++        }
++        for (var b = 0; b < _outputBusCount; b++)
++        {
++            var active = _outBusActive[b];
++            _outputBus[b].NumChannels = active ? _outBuses[b].Channels : 0;
++            _outputBus[b].SilenceFlags = 0;
++            _outputBus[b].ChannelBuffers = active ? (IntPtr)_outBuses[b].Pointers : IntPtr.Zero;
++        }
+     }
+ 
+     /// <summary>
+@@ -1304,12 +1426,48 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             }
+         }
+ 
+-        // Clear output buffers — some plug-ins skip writing during inactivity / silence and we
+-        // don't want stale data leaking through.
++        ProcessPlanarCore(numSamples);
++
++        // Re-interleave per-channel outputs back into the caller's buffer.
+         for (var c = 0; c < _outputChannels; c++)
+         {
+-            new Span<float>(_outputBuffers[c], numSamples).Clear();
++            var src = new ReadOnlySpan<float>(_outputBuffers[c], numSamples);
++            for (var i = 0; i < numSamples; i++)
++            {
++                interleavedOutput[(i * _outputChannels) + c] = src[i];
++            }
+         }
++    }
++
++    /// <summary>
++    /// Processes one block using the plug-in's own per-channel buffers directly (no interleaving): fill the
++    /// inputs through <see cref="GetInputChannel"/>, call this, read the results from
++    /// <see cref="GetOutputChannel"/>. Every active bus is processed — the main buses and any auxiliary
++    /// (sidechain / additional output) bus switched on with <see cref="SetBusActive"/>. Buffers of inactive
++    /// buses are not passed to the plug-in. Output buffers are cleared first, as in the interleaved overload.
++    /// </summary>
++    /// <param name="numSamples">Frames to process; at most <see cref="MaxBlockSize"/>.</param>
++    public void ProcessPlanar(int numSamples)
++    {
++        if (_processor is null)
++        {
++            throw new ObjectDisposedException(nameof(Vst3Plugin));
++        }
++        ArgumentOutOfRangeException.ThrowIfNegative(numSamples);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(numSamples, MaxBlockSize);
++        ProcessPlanarCore(numSamples);
++    }
++
++    private void ProcessPlanarCore(int numSamples)
++    {
++        // Clear output buffers — some plug-ins skip writing during inactivity / silence and we
++        // don't want stale data leaking through. (Local fork: every output bus, not only bus 0.)
++        for (var b = 0; b < _outBuses.Length; b++)
++        {
++            var bus = _outBuses[b];
++            for (var c = 0; c < bus.Channels; c++) new Span<float>(bus.Data[c], numSamples).Clear();
++        }
++        _outputMidiCount = 0;
+ 
+         // Snapshot the block-start clock: producer-side Send* methods read this under _clockLock
+         // to compute target sample positions for sample-accurate event/CC timing.
+@@ -1334,7 +1492,8 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             // controller changes both land at the start of this block, in arrival order.
+             while (_immediateParamChanges.TryDequeue(out var immediate))
+             {
+-                _inputChanges.AcquireQueue(immediate.Id).Append(0, immediate.Value);
++                // Local fork: the change carries its own sample offset (0 for the original Enqueue* overloads).
++                _inputChanges.AcquireQueue(immediate.Id).Append(Math.Clamp(immediate.SampleOffset, 0, Math.Max(0, numSamples - 1)), immediate.Value);
+             }
+             DispatchPendingParamChanges(blockEnd, numSamples);
+             inputChangesPtr = _inputChangesPtr;
+@@ -1344,15 +1503,18 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // (converting absolute sample times to block-relative offsets) and supply a process context.
+         // Effects skip all of this — InputEvents / ProcessContext stay null, exactly as before.
+         var inputEventsPtr = IntPtr.Zero;
+-        ProcessContext ctx = default;
+-        if (_isInstrument && _inputEvents is not null)
++        // Local fork: every plug-in gets a ProcessContext (tempo / position) — tempo-synced effects need it —
++        // and every plug-in with an event input bus gets events, not only instruments.
++        ProcessContext ctx = BuildProcessContext(_samplePosition);
++        if (_acceptsEvents && _inputEvents is not null)
+         {
+             _inputEvents.Clear();
+-            // Segment-driven notes (Enqueue*) fire at offset 0 of this block, added ahead of any
+-            // scheduled/live events so the event list leads with offset 0.
++            // Segment-driven events (Enqueue*) fire at their block-relative offset (0 unless one was given),
++            // added ahead of any scheduled/live events. The host queues them in time order, which is what
++            // the VST 3 event list requires.
+             while (_immediateEvents.TryDequeue(out var immediate))
+             {
+-                immediate.SampleOffset = 0;
++                immediate.SampleOffset = Math.Clamp(immediate.SampleOffset, 0, Math.Max(0, numSamples - 1));
+                 EmitInputEvent(immediate);
+             }
+             if (!_scheduleSorted)
+@@ -1376,12 +1538,18 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             DrainLiveEventsIntoPending();
+             DispatchPendingLiveEvents(blockEnd, numSamples);
+             inputEventsPtr = _inputEventsPtr;
+-            ctx = BuildProcessContext(_samplePosition);
++        }
++
++        var outputEventsPtr = IntPtr.Zero;
++        if (_outputEvents is not null)
++        {
++            _outputEvents.Clear();
++            outputEventsPtr = _outputEventsPtr;
+         }
+ 
+         var data = new ProcessData
+         {
+-            ProcessMode = (int)ProcessMode.Offline,
++            ProcessMode = (int)(_options.Realtime ? ProcessMode.Realtime : ProcessMode.Offline),
+             SymbolicSampleSize = (int)SymbolicSampleSize.Sample32,
+             NumSamples = numSamples,
+             NumInputs = _inputBusCount,
+@@ -1391,11 +1559,11 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             InputParameterChanges = inputChangesPtr,
+             OutputParameterChanges = IntPtr.Zero,
+             InputEvents = inputEventsPtr,
+-            OutputEvents = IntPtr.Zero,
+-            ProcessContext = _isInstrument ? (IntPtr)(&ctx) : IntPtr.Zero,
++            OutputEvents = outputEventsPtr,
++            ProcessContext = (IntPtr)(&ctx),
+         };
+ 
+-        var hr = _processor.Process(ref data);
++        var hr = (_processor ?? throw new ObjectDisposedException(nameof(Vst3Plugin))).Process(ref data);
+         // The plug-in has read any SysEx (Data) event bytes synchronously during process(); free their
+         // unmanaged buffers now, whether or not the call succeeded.
+         if (_sysexBuffersThisBlock.Count > 0) FreeSysExBuffers();
+@@ -1409,17 +1577,10 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // channel N silent. Surfaced via LastOutputSilenceFlags as a diagnostic only — the tail
+         // detector in Vst3EffectSampleProvider gates purely on output RMS, not this flag, because
+         // some plug-ins never set it.
+-        _lastOutputSilenceFlags = _outputBus[0].SilenceFlags;
++        if (_outputBusCount > 0) _lastOutputSilenceFlags = _outputBus[0].SilenceFlags;
+ 
+-        // Re-interleave per-channel outputs back into the caller's buffer.
+-        for (var c = 0; c < _outputChannels; c++)
+-        {
+-            var src = new ReadOnlySpan<float>(_outputBuffers[c], numSamples);
+-            for (var i = 0; i < numSamples; i++)
+-            {
+-                interleavedOutput[(i * _outputChannels) + c] = src[i];
+-            }
+-        }
++        // Local fork: collect the MIDI the plug-in wrote to its event output list.
++        if (_outputEvents is not null) CollectOutputMidi(numSamples);
+ 
+         // Advance the instrument event clock (unused by effects, which never schedule events).
+         _samplePosition += numSamples;
+@@ -1431,6 +1592,25 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     /// </summary>
+     public bool IsInstrument => _isInstrument;
+ 
++    /// <summary>
++    /// <c>true</c> when the plug-in has an event input bus, so notes, poly pressure and SysEx can be sent to it
++    /// (an instrument, a MIDI-aware effect, or a MIDI effect).
++    /// </summary>
++    public bool AcceptsEvents => _acceptsEvents;
++
++    /// <summary>
++    /// <c>true</c> when the plug-in has an event output bus (it can produce notes / MIDI: an arpeggiator, a
++    /// chord generator, an instrument that echoes its input). Read the result of each block from
++    /// <see cref="OutputMidiEvents"/>.
++    /// </summary>
++    public bool HasEventOutput => _eventOutputActive;
++
++    /// <summary>
++    /// <c>true</c> when the plug-in has event buses but no audio output bus — a MIDI effect. Such a plug-in is
++    /// driven entirely through events; <see cref="OutputChannelCount"/> is 0.
++    /// </summary>
++    public bool IsMidiEffect => _outputBusCount == 0 && (_eventInputBusCount > 0 || _eventOutputBusCount > 0);
++
+     /// <summary>
+     /// Bitfield of the most recent block's per-channel output-silence flags as set by the plug-in
+     /// (bit <c>N</c> = output channel <c>N</c> is silent). VST 3 plug-ins write this on the output
+@@ -1514,7 +1694,8 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         // target = 0 → drain logic computes a negative offset and clamps to 0 (fire immediately).
+         foreach (var key in _activeNotes.Keys)
+         {
+-            _liveEvents.Enqueue((0, BuildNoteEvent(EventType.NoteOff, key >> 8, key & 0xFF, 0f)));
++            // key = bus << 16 | channel << 8 | pitch
++            _liveEvents.Enqueue((0, BuildNoteEvent(EventType.NoteOff, (key >> 8) & 0xFF, key & 0xFF, 0f, key >> 16)));
+         }
+         _activeNotes.Clear();
+     }
+@@ -1547,7 +1728,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+ 
+     /// <summary>
+     /// <c>true</c> when the plug-in exposes a program-change parameter (one flagged
+-    /// <c>IsProgramChange</c>), i.e. <see cref="SendProgramChange"/> / <see cref="EnqueueProgramChange"/>
++    /// <c>IsProgramChange</c>), i.e. <see cref="SendProgramChange"/> / <see cref="EnqueueProgramChange(int)"/>
+     /// can select a program.
+     /// </summary>
+     public bool SupportsProgramChange => _hasProgramChange;
+@@ -1605,7 +1786,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         _immediateEvents.Enqueue(BuildNoteEvent(EventType.NoteOn, channel, pitch, velocity));
+     }
+ 
+-    /// <summary>Queues a note-off to fire at offset 0 of the next block. See <see cref="EnqueueNoteOn"/>.</summary>
++    /// <summary>Queues a note-off to fire at offset 0 of the next block. See <see cref="EnqueueNoteOn(int, float, int)"/>.</summary>
+     public void EnqueueNoteOff(int pitch, float velocity = 0f, int channel = 0)
+     {
+         EnsureInstrument();
+@@ -1616,28 +1797,28 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     /// <summary>
+     /// Routes a MIDI control change to its assigned parameter, to fire at offset 0 of the next block.
+     /// The segment-driven counterpart to <see cref="SendControlChange"/>; returns <c>false</c> if the
+-    /// plug-in doesn't map that CC. See <see cref="EnqueueNoteOn"/>.
++    /// plug-in doesn't map that CC. See <see cref="EnqueueNoteOn(int, float, int)"/>.
+     /// </summary>
+     public bool EnqueueControlChange(int controllerNumber, double normalizedValue)
+         => RouteControllerImmediate((short)controllerNumber, normalizedValue);
+ 
+-    /// <summary>Routes pitch-bend at offset 0 of the next block. See <see cref="EnqueueControlChange"/>.</summary>
++    /// <summary>Routes pitch-bend at offset 0 of the next block. See <see cref="EnqueueControlChange(int, double)"/>.</summary>
+     public bool EnqueuePitchBend(double normalizedValue)
+         => RouteControllerImmediate(Vst3ControllerNumbers.PitchBend, normalizedValue);
+ 
+-    /// <summary>Routes channel pressure / aftertouch at offset 0 of the next block. See <see cref="EnqueueControlChange"/>.</summary>
++    /// <summary>Routes channel pressure / aftertouch at offset 0 of the next block. See <see cref="EnqueueControlChange(int, double)"/>.</summary>
+     public bool EnqueueChannelPressure(double normalizedValue)
+         => RouteControllerImmediate(Vst3ControllerNumbers.AfterTouch, normalizedValue);
+ 
+     /// <summary>
+     /// Selects a program by MIDI program number, to take effect at offset 0 of the next block — the
+     /// segment-driven counterpart to <see cref="SendProgramChange"/>. Returns <c>false</c> if the plug-in
+-    /// has no program-change parameter. See <see cref="EnqueueNoteOn"/>.
++    /// has no program-change parameter. See <see cref="EnqueueNoteOn(int, float, int)"/>.
+     /// </summary>
+     public bool EnqueueProgramChange(int program)
+     {
+         if (!_hasProgramChange) return false;
+-        _immediateParamChanges.Enqueue((_programChangeParamId, NormalizedProgram(program)));
++        _immediateParamChanges.Enqueue((_programChangeParamId, NormalizedProgram(program), 0));
+         return true;
+     }
+ 
+@@ -1659,7 +1840,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     /// <summary>
+     /// Queues a System Exclusive message to fire at offset 0 of the next block — the segment-driven
+     /// counterpart to <see cref="SendSysEx"/>. <paramref name="data"/> is the raw SysEx message
+-    /// (<c>F0</c>…<c>F7</c>), copied; empty messages are ignored. See <see cref="EnqueueNoteOn"/>.
++    /// (<c>F0</c>…<c>F7</c>), copied; empty messages are ignored. See <see cref="EnqueueNoteOn(int, float, int)"/>.
+     /// </summary>
+     public void EnqueueSysEx(ReadOnlySpan<byte> data)
+     {
+@@ -1671,13 +1852,13 @@ public sealed unsafe class Vst3Plugin : IDisposable
+     // Builds a VST 3 DataEvent (type kMidiSysEx) over a freshly-allocated unmanaged copy of the bytes.
+     // The buffer is owned by the host until the process() call that consumes the event returns, then
+     // freed by FreeSysExBuffers (or DrainQueuedSysExBuffers on dispose if never dispatched).
+-    private static unsafe Event BuildDataEvent(ReadOnlySpan<byte> data)
++    private static unsafe Event BuildDataEvent(ReadOnlySpan<byte> data, int bus = 0)
+     {
+         var buffer = Marshal.AllocHGlobal(data.Length);
+         data.CopyTo(new Span<byte>((void*)buffer, data.Length));
+         var ev = new Event
+         {
+-            BusIndex = 0,
++            BusIndex = bus,
+             SampleOffset = 0,
+             PpqPosition = 0,
+             Flags = (ushort)EventFlags.IsLive,
+@@ -1738,7 +1919,7 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             return false;
+         }
+         var clamped = normalizedValue < 0 ? 0 : normalizedValue > 1 ? 1 : normalizedValue;
+-        _immediateParamChanges.Enqueue((paramId, clamped));
++        _immediateParamChanges.Enqueue((paramId, clamped, 0));
+         return true;
+     }
+ 
+@@ -1752,6 +1933,351 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         return value < 0 ? 0 : value > 1 ? 1 : value;
+     }
+ 
++    // =====================================================================================
++    // Local fork additions (Tumiki): block-relative sample offsets, per-channel controllers,
++    // poly pressure, MIDI output, auxiliary buses and a planar (non-interleaved) process path.
++    // Everything below is additive — the original overloads above behave exactly as before.
++    // =====================================================================================
++
++    /// <summary>
++    /// Queues a note-on at <paramref name="sampleOffset"/> samples into the next <see cref="Process"/> block
++    /// (clamped to the block). Events must be queued in time order, which a sorted MIDI block already is.
++    /// </summary>
++    public void EnqueueNoteOn(int pitch, float velocity, int channel, int sampleOffset, int bus = 0)
++    {
++        EnsureInstrument();
++        _activeNotes[(bus << 16) | (channel << 8) | (pitch & 0xFF)] = 1;
++        var ev = BuildNoteEvent(EventType.NoteOn, channel, pitch, velocity, bus);
++        ev.SampleOffset = Math.Max(0, sampleOffset);
++        _immediateEvents.Enqueue(ev);
++    }
++
++    /// <summary>Queues a note-off at <paramref name="sampleOffset"/> samples into the next block. See the note-on overload.</summary>
++    public void EnqueueNoteOff(int pitch, float velocity, int channel, int sampleOffset, int bus = 0)
++    {
++        EnsureInstrument();
++        _activeNotes.TryRemove((bus << 16) | (channel << 8) | (pitch & 0xFF), out _);
++        var ev = BuildNoteEvent(EventType.NoteOff, channel, pitch, velocity, bus);
++        ev.SampleOffset = Math.Max(0, sampleOffset);
++        _immediateEvents.Enqueue(ev);
++    }
++
++    /// <summary>
++    /// Queues polyphonic key pressure (MIDI poly aftertouch) for one note, at <paramref name="sampleOffset"/>
++    /// samples into the next block. <paramref name="pressure"/> is normalised [0, 1].
++    /// </summary>
++    public void EnqueuePolyPressure(int pitch, float pressure, int channel = 0, int sampleOffset = 0, int bus = 0)
++    {
++        EnsureInstrument();
++        var ev = new Event
++        {
++            BusIndex = bus,
++            SampleOffset = Math.Max(0, sampleOffset),
++            PpqPosition = 0,
++            Flags = (ushort)EventFlags.IsLive,
++            Type = (ushort)EventType.PolyPressure,
++        };
++        *(PolyPressureEvent*)ev.UnionData = new PolyPressureEvent
++        {
++            Channel = (short)channel,
++            Pitch = (short)pitch,
++            Pressure = Math.Clamp(pressure, 0f, 1f),
++            NoteId = -1,
++        };
++        _immediateEvents.Enqueue(ev);
++    }
++
++    /// <summary>Queues a SysEx message at <paramref name="sampleOffset"/> samples into the next block.</summary>
++    public void EnqueueSysEx(ReadOnlySpan<byte> data, int sampleOffset, int bus = 0)
++    {
++        EnsureInstrument();
++        if (data.Length == 0) return;
++        var ev = BuildDataEvent(data, bus);
++        ev.SampleOffset = Math.Max(0, sampleOffset);
++        _immediateEvents.Enqueue(ev);
++    }
++
++    /// <summary>
++    /// Routes a MIDI control change on a specific MIDI channel (0-15) to the parameter that channel's
++    /// <c>IMidiMapping</c> assigns, at <paramref name="sampleOffset"/> samples into the next block. If the plug-in
++    /// maps no controller at all on that channel it falls back to the channel-0 assignment (an omni mapping).
++    /// Returns <c>false</c> when the controller is unmapped.
++    /// </summary>
++    public bool EnqueueControlChange(int channel, int controllerNumber, double normalizedValue, int sampleOffset, int bus = 0)
++        => EnqueueMappedController(channel, (short)controllerNumber, normalizedValue, sampleOffset, bus);
++
++    /// <summary>Channel-aware pitch bend (0 = full down, 0.5 = centre, 1 = full up) at a sample offset. See <see cref="EnqueueControlChange(int, int, double, int, int)"/>.</summary>
++    public bool EnqueuePitchBend(int channel, double normalizedValue, int sampleOffset, int bus = 0)
++        => EnqueueMappedController(channel, Vst3ControllerNumbers.PitchBend, normalizedValue, sampleOffset, bus);
++
++    /// <summary>Channel-aware channel pressure at a sample offset. See <see cref="EnqueueControlChange(int, int, double, int, int)"/>.</summary>
++    public bool EnqueueChannelPressure(int channel, double normalizedValue, int sampleOffset, int bus = 0)
++        => EnqueueMappedController(channel, Vst3ControllerNumbers.AfterTouch, normalizedValue, sampleOffset, bus);
++
++    private bool EnqueueMappedController(int channel, short controller, double normalizedValue, int sampleOffset, int bus = 0)
++    {
++        if (!TryResolveController(channel, controller, out var id, bus)) return false;
++        var clamped = normalizedValue < 0 ? 0 : normalizedValue > 1 ? 1 : normalizedValue;
++        _immediateParamChanges.Enqueue((id, clamped, Math.Max(0, sampleOffset)));
++        return true;
++    }
++
++    private bool TryResolveController(int channel, short controller, out uint id, int bus = 0)
++    {
++        channel &= 15;
++        var slot = bus * 16 + channel;
++        if ((uint)slot < (uint)_channelHasMapping.Length && _channelHasMapping[slot])
++            return _midiCcByChannel.TryGetValue((bus << 12) | (channel << 8) | (ushort)controller, out id);
++        // Only the first port falls back to the omni (channel-0) assignment; other ports map only what they declare.
++        if (bus == 0) return _midiCcToParam.TryGetValue(controller, out id);
++        id = 0;
++        return false;
++    }
++
++    /// <summary>Whether the plug-in maps this controller on this MIDI channel (so a CC sent there reaches a parameter).</summary>
++    public bool SupportsMidiController(int channel, int controllerNumber, int bus = 0) => TryResolveController(channel, (short)controllerNumber, out _, bus);
++
++    /// <summary>Selects a program at a sample offset (the offset counterpart of <see cref="EnqueueProgramChange(int)"/>).</summary>
++    public bool EnqueueProgramChange(int program, int sampleOffset)
++    {
++        if (!_hasProgramChange) return false;
++        _immediateParamChanges.Enqueue((_programChangeParamId, NormalizedProgram(program), Math.Max(0, sampleOffset)));
++        return true;
++    }
++
++    /// <summary>
++    /// Queues a normalised write to any parameter at a sample offset in the next block (the plug-in's DSP sees it
++    /// through <c>IParameterChanges</c>; the controller mirror is updated by the caller if needed).
++    /// </summary>
++    public void EnqueueParameterChange(uint parameterId, double normalizedValue, int sampleOffset)
++    {
++        var clamped = normalizedValue < 0 ? 0 : normalizedValue > 1 ? 1 : normalizedValue;
++        _immediateParamChanges.Enqueue((parameterId, clamped, Math.Max(0, sampleOffset)));
++    }
++
++    /// <summary>
++    /// The unit that owns a MIDI channel (0-15) on the plug-in's event input bus, from
++    /// <c>IUnitInfo::getUnitByBus</c>; -1 when the plug-in does not say. For a multi-timbral instrument this is the
++    /// authoritative link from a MIDI channel to that channel's program-change parameter.
++    /// </summary>
++    public int UnitIdForChannel(int channel, int bus = 0) =>
++        (uint)channel < 16u && (uint)(bus * 16 + channel) < (uint)_channelUnits.Length ? _channelUnits[bus * 16 + channel] : -1;
++
++    /// <summary>
++    /// The program-change parameter of the unit that owns a MIDI channel (0-15), or <c>null</c> when the plug-in
++    /// does not tie a program list to that channel's unit. Drive it through <see cref="Vst3Parameter.NormalizedValue"/>.
++    /// </summary>
++    public Vst3Parameter? ProgramChangeParameterForChannel(int channel, int bus = 0)
++    {
++        var unit = UnitIdForChannel(channel, bus);
++        if (unit < 0) return null;
++        foreach (var p in Parameters)
++        {
++            if (p.IsProgramChange && p.UnitId == unit) return p;
++        }
++        return null;
++    }
++
++    // ---- MIDI output ----
++
++    /// <summary>
++    /// MIDI the plug-in produced in the most recent <see cref="Process"/> / <see cref="ProcessPlanar"/> call, through
++    /// its event output bus (note on / off, poly pressure) and legacy MIDI CC output (CC, channel pressure, pitch bend,
++    /// program change). Empty when <see cref="HasEventOutput"/> is false. Valid until the next block is processed.
++    /// </summary>
++    public ReadOnlySpan<Vst3MidiOutEvent> OutputMidiEvents => _outputMidi.AsSpan(0, _outputMidiCount);
++
++    private void CollectOutputMidi(int numSamples)
++    {
++        var list = _outputEvents!;
++        var count = list.Count;
++        for (var i = 0; i < count && _outputMidiCount < MaxOutputMidiEvents; i++)
++        {
++            var e = list[i];
++            var offset = Math.Clamp(e.SampleOffset, 0, Math.Max(0, numSamples - 1));
++            var type = (EventType)e.Type;
++            if (type == EventType.NoteOn)
++            {
++                var n = *(NoteOnEvent*)e.UnionData;
++                var velocity = (byte)Math.Clamp((int)MathF.Round(n.Velocity * 127f), 1, 127);
++                _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0x90 | (n.Channel & 15)), (byte)(n.Pitch & 0x7F), velocity);
++            }
++            else if (type == EventType.NoteOff)
++            {
++                var n = *(NoteOffEvent*)e.UnionData;
++                var velocity = (byte)Math.Clamp((int)MathF.Round(n.Velocity * 127f), 0, 127);
++                _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0x80 | (n.Channel & 15)), (byte)(n.Pitch & 0x7F), velocity);
++            }
++            else if (type == EventType.PolyPressure)
++            {
++                var p = *(PolyPressureEvent*)e.UnionData;
++                var pressure = (byte)Math.Clamp((int)MathF.Round(p.Pressure * 127f), 0, 127);
++                _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xA0 | (p.Channel & 15)), (byte)(p.Pitch & 0x7F), pressure);
++            }
++            else if (type == EventType.LegacyMIDICCOut)
++            {
++                var cc = *(LegacyMIDICCOutEvent*)e.UnionData;
++                var channel = cc.Channel & 15;
++                var value = (byte)(cc.Value & 0x7F);
++                var value2 = (byte)(cc.Value2 & 0x7F);
++                // controlNumber: 0-127 = CC, 128 = channel pressure, 129 = pitch bend (value = LSB, value2 = MSB),
++                // 130 = poly pressure (value = note, value2 = pressure), 131 = program change.
++                if (cc.ControlNumber < 128)
++                {
++                    _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xB0 | channel), cc.ControlNumber, value);
++                }
++                else if (cc.ControlNumber == 128)
++                {
++                    _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xD0 | channel), value, 0);
++                }
++                else if (cc.ControlNumber == 129)
++                {
++                    _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xE0 | channel), value, value2);
++                }
++                else if (cc.ControlNumber == 130)
++                {
++                    _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xA0 | channel), value, value2);
++                }
++                else if (cc.ControlNumber == 131)
++                {
++                    _outputMidi[_outputMidiCount++] = new Vst3MidiOutEvent(offset, (byte)(0xC0 | channel), value, 0);
++                }
++            }
++        }
++    }
++
++    // ---- Audio buses ----
++
++    /// <summary>The plug-in's audio input buses (bus 0 is normally the main input; later buses are sidechains).</summary>
++    public IReadOnlyList<Vst3BusInfo> InputBuses { get; private set; } = Array.Empty<Vst3BusInfo>();
++
++    /// <summary>
++    /// The plug-in's event input buses (MIDI ports). A multi-port instrument has several; events are addressed to one
++    /// by the <c>bus</c> argument of the <c>Enqueue*</c> methods. Empty when the plug-in has no event input.
++    /// </summary>
++    public IReadOnlyList<Vst3EventBusInfo> EventInputBuses { get; private set; } = Array.Empty<Vst3EventBusInfo>();
++
++    /// <summary>The plug-in's audio output buses (bus 0 is normally the main output; later buses are additional outputs).</summary>
++    public IReadOnlyList<Vst3BusInfo> OutputBuses { get; private set; } = Array.Empty<Vst3BusInfo>();
++
++    /// <summary>Whether an audio bus is currently switched on. Only bus 0 of each direction is on after creation.</summary>
++    public bool IsBusActive(bool input, int busIndex)
++    {
++        var active = input ? _inBusActive : _outBusActive;
++        return (uint)busIndex < (uint)active.Length && active[busIndex];
++    }
++
++    /// <summary>
++    /// Switches an audio bus on or off — e.g. switch a sidechain input on only when something is connected to it,
++    /// because many effects treat an active-but-silent sidechain as "use the external key". This stops processing,
++    /// re-activates the component and restarts, so call it from a control thread while the audio thread is not
++    /// inside <see cref="Process"/> / <see cref="ProcessPlanar"/> (hosts hold their audio callback off around it).
++    /// </summary>
++    public void SetBusActive(bool input, int busIndex, bool active)
++    {
++        if (_component is null || _processor is null) throw new ObjectDisposedException(nameof(Vst3Plugin));
++        var flags = input ? _inBusActive : _outBusActive;
++        if ((uint)busIndex >= (uint)flags.Length) throw new ArgumentOutOfRangeException(nameof(busIndex));
++        if (flags[busIndex] == active) return;
++
++        _processor.SetProcessing(0);
++        _component.SetActive(0);
++        var hr = _component.ActivateBus(MediaType.Audio, input ? BusDirection.Input : BusDirection.Output, busIndex, active ? (byte)1 : (byte)0);
++        var activeHr = _component.SetActive(1);
++        var processingHr = _processor.SetProcessing(1);
++        if (hr == TResultCodes.Ok) flags[busIndex] = active;
++        SyncBusBuffers();
++        if (activeHr != TResultCodes.Ok && activeHr != TResultCodes.NotImplemented)
++        {
++            throw new InvalidOperationException($"SetActive(true) failed after switching a bus (HRESULT 0x{activeHr:X8}).");
++        }
++        if (processingHr != TResultCodes.Ok && processingHr != TResultCodes.NotImplemented)
++        {
++            throw new InvalidOperationException($"SetProcessing(true) failed after switching a bus (HRESULT 0x{processingHr:X8}).");
++        }
++    }
++
++    /// <summary>
++    /// Resets the plug-in's processing state: drops every queued event, forgets the sounding notes, and
++    /// re-activates the component (setActive(false) → setActive(true)), which the SDK defines as the point where
++    /// a processor clears voices, delay lines and reverb tails. Use it when the host stops its engine, so that
++    /// voices whose note-off never arrived do not resume when processing starts again. Parameter values are kept.
++    /// Call it from a control thread while the audio thread is not inside <see cref="Process"/> / <see cref="ProcessPlanar"/>.
++    /// </summary>
++    public void Reset()
++    {
++        if (_component is null || _processor is null) throw new ObjectDisposedException(nameof(Vst3Plugin));
++        FreeSysExBuffers();
++        DrainQueuedSysExBuffers();
++        _activeNotes.Clear();
++
++        _processor.SetProcessing(0);
++        _component.SetActive(0);
++        var activeHr = _component.SetActive(1);
++        var processingHr = _processor.SetProcessing(1);
++        if (activeHr != TResultCodes.Ok && activeHr != TResultCodes.NotImplemented)
++        {
++            throw new InvalidOperationException($"SetActive(true) failed after a reset (HRESULT 0x{activeHr:X8}).");
++        }
++        if (processingHr != TResultCodes.Ok && processingHr != TResultCodes.NotImplemented)
++        {
++            throw new InvalidOperationException($"SetProcessing(true) failed after a reset (HRESULT 0x{processingHr:X8}).");
++        }
++    }
++
++    /// <summary>Number of audio input buses the plug-in declares.</summary>
++    public int InputBusCount => _inputBusCount;
++
++    /// <summary>Number of audio output buses the plug-in declares.</summary>
++    public int OutputBusCount => _outputBusCount;
++
++    /// <summary>
++    /// The native input buffer of one channel of one bus, <see cref="MaxBlockSize"/> samples long (fill the first
++    /// <c>numSamples</c> before <see cref="ProcessPlanar"/>). Valid until the plug-in is disposed.
++    /// </summary>
++    public Span<float> GetInputChannel(int busIndex, int channel)
++    {
++        if ((uint)busIndex >= (uint)_inBuses.Length) throw new ArgumentOutOfRangeException(nameof(busIndex));
++        var bus = _inBuses[busIndex];
++        if ((uint)channel >= (uint)bus.Channels) throw new ArgumentOutOfRangeException(nameof(channel));
++        return new Span<float>(bus.Data[channel], MaxBlockSize);
++    }
++
++    /// <summary>The native output buffer of one channel of one bus, as produced by the last <see cref="ProcessPlanar"/>.</summary>
++    public Span<float> GetOutputChannel(int busIndex, int channel)
++    {
++        if ((uint)busIndex >= (uint)_outBuses.Length) throw new ArgumentOutOfRangeException(nameof(busIndex));
++        var bus = _outBuses[busIndex];
++        if ((uint)channel >= (uint)bus.Channels) throw new ArgumentOutOfRangeException(nameof(channel));
++        return new Span<float>(bus.Data[channel], MaxBlockSize);
++    }
++
++    private void BuildBusInfo()
++    {
++        var inputs = new List<Vst3BusInfo>(_inputBusCount);
++        for (var i = 0; i < _inputBusCount; i++)
++        {
++            if (_component!.GetBusInfo(MediaType.Audio, BusDirection.Input, i, out var info) != TResultCodes.Ok) continue;
++            inputs.Add(new Vst3BusInfo(i, ReadFixedUtf16(info.Name, 128), _inBuses[i].Channels, info.BusType == BusType.Aux, (info.Flags & (uint)BusFlags.DefaultActive) != 0));
++        }
++        var outputs = new List<Vst3BusInfo>(_outputBusCount);
++        for (var i = 0; i < _outputBusCount; i++)
++        {
++            if (_component!.GetBusInfo(MediaType.Audio, BusDirection.Output, i, out var info) != TResultCodes.Ok) continue;
++            outputs.Add(new Vst3BusInfo(i, ReadFixedUtf16(info.Name, 128), _outBuses[i].Channels, info.BusType == BusType.Aux, (info.Flags & (uint)BusFlags.DefaultActive) != 0));
++        }
++        InputBuses = inputs;
++        OutputBuses = outputs;
++
++        var eventInputs = new List<Vst3EventBusInfo>(_eventInputBusCount);
++        for (var i = 0; i < _eventInputBusCount; i++)
++        {
++            if (_component!.GetBusInfo(MediaType.Event, BusDirection.Input, i, out var info) != TResultCodes.Ok) continue;
++            eventInputs.Add(new Vst3EventBusInfo(i, ReadFixedUtf16(info.Name, 128), info.ChannelCount));
++        }
++        EventInputBuses = eventInputs;
++    }
++
+     // Resolve the program-change target once: the first parameter flagged IsProgramChange (the root
+     // unit's program list in the common case). Absent on most synths, present on multi-program ones.
+     private void CacheProgramChangeParameter()
+@@ -1901,13 +2427,21 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         {
+             mapping = (IMidiMapping)Vst3ComWrappers.Instance.GetOrCreateObjectForComInstance(
+                 _midiMappingPtr, CreateObjectFlags.UniqueInstance);
+-            // Resolve the common controllers on bus 0 / channel 0. Per-channel resolution is a later
+-            // refinement — most instruments map identically across channels.
+-            for (short controller = 0; controller <= Vst3ControllerNumbers.PitchBend; controller++)
++            // Resolve every controller on every event input bus (MIDI port), for every MIDI channel (local fork: the original
++            // resolved bus 0 / channel 0 only). Bus 0 channel 0 also fills _midiCcToParam, which the original single-channel API uses.
++            var busCount = Math.Max(1, _eventInputBusCount);
++            _channelHasMapping = new bool[busCount * 16];
++            for (var bus = 0; bus < busCount; bus++)
+             {
+-                if (mapping.GetMidiControllerAssignment(0, 0, controller, out var paramId) == TResultCodes.Ok)
++                for (short channel = 0; channel < 16; channel++)
+                 {
+-                    _midiCcToParam[controller] = paramId;
++                    for (short controller = 0; controller <= Vst3ControllerNumbers.PitchBend; controller++)
++                    {
++                        if (mapping.GetMidiControllerAssignment(bus, channel, controller, out var paramId) != TResultCodes.Ok) continue;
++                        _midiCcByChannel[(bus << 12) | (channel << 8) | (ushort)controller] = paramId;
++                        _channelHasMapping[bus * 16 + channel] = true;
++                        if (bus == 0 && channel == 0) _midiCcToParam[controller] = paramId;
++                    }
+                 }
+             }
+         }
+@@ -1968,6 +2502,23 @@ public sealed unsafe class Vst3Plugin : IDisposable
+             }
+ 
+             ActiveProgramList = ResolveActiveProgramList();
++
++            // Local fork: which unit owns each MIDI channel of the event input bus (getUnitByBus). A multi-timbral
++            // instrument exposes one program-change parameter per unit, so this ties MIDI channel -> program parameter.
++            if (_eventInputBusCount > 0)
++            {
++                _channelUnits = Enumerable.Repeat(-1, _eventInputBusCount * 16).ToArray();
++                for (var bus = 0; bus < _eventInputBusCount; bus++)
++                {
++                    for (var channel = 0; channel < 16; channel++)
++                    {
++                        if (unitInfo.GetUnitByBus(MediaType.Event, BusDirection.Input, bus, channel, out var unitId) == TResultCodes.Ok)
++                        {
++                            _channelUnits[bus * 16 + channel] = unitId;
++                        }
++                    }
++                }
++            }
+         }
+         catch
+         {
+@@ -2047,18 +2598,20 @@ public sealed unsafe class Vst3Plugin : IDisposable
+ 
+     private void EnsureInstrument()
+     {
+-        if (!_isInstrument)
++        // Local fork: note/event input is available on any plug-in with an event input bus (instruments,
++        // MIDI-aware effects, MIDI effects), not only on instruments.
++        if (!_acceptsEvents)
+         {
+             throw new InvalidOperationException(
+-                $"'{ClassInfo.Name}' is not an instrument; note input is unavailable.");
++                $"'{ClassInfo.Name}' has no event input bus; note input is unavailable.");
+         }
+     }
+ 
+-    private static Event BuildNoteEvent(EventType type, int channel, int pitch, float velocity)
++    private static Event BuildNoteEvent(EventType type, int channel, int pitch, float velocity, int bus = 0)
+     {
+         var ev = new Event
+         {
+-            BusIndex = 0,
++            BusIndex = bus,
+             SampleOffset = 0,
+             PpqPosition = 0,
+             Flags = (ushort)EventFlags.IsLive,
+@@ -2212,10 +2765,16 @@ public sealed unsafe class Vst3Plugin : IDisposable
+ 
+         FreeIfNonNull(ref _inputBus);
+         FreeIfNonNull(ref _outputBus);
+-        FreeIfNonNull(ref _inputChannelPtrs);
+-        FreeIfNonNull(ref _outputChannelPtrs);
+-        FreePerChannelBuffers(ref _inputBuffers, _inputChannels);
+-        FreePerChannelBuffers(ref _outputBuffers, _outputChannels);
++        // Local fork: the per-channel buffers belong to the per-bus storage (the original single-bus fields
++        // alias bus 0), so release them through it and just clear the aliases.
++        foreach (var bus in _inBuses) bus.Dispose();
++        foreach (var bus in _outBuses) bus.Dispose();
++        _inBuses = [];
++        _outBuses = [];
++        _inputChannelPtrs = null;
++        _outputChannelPtrs = null;
++        _inputBuffers = null;
++        _outputBuffers = null;
+ 
+         if (_inputChangesPtr != IntPtr.Zero)
+         {
+@@ -2232,6 +2791,13 @@ public sealed unsafe class Vst3Plugin : IDisposable
+         }
+         _inputEvents = null;
+ 
++        if (_outputEventsPtr != IntPtr.Zero)
++        {
++            Marshal.Release(_outputEventsPtr);
++            _outputEventsPtr = IntPtr.Zero;
++        }
++        _outputEvents = null;
++
+         if (_midiMappingPtr != IntPtr.Zero)
+         {
+             Marshal.Release(_midiMappingPtr);
+diff --git a/src/NAudio.Vst3/Vst3PluginOptions.cs b/src/NAudio.Vst3/Vst3PluginOptions.cs
+new file mode 100644
+index 00000000..750f1657
+--- /dev/null
++++ b/src/NAudio.Vst3/Vst3PluginOptions.cs
+@@ -0,0 +1,44 @@
++namespace NAudio.Vst3;
++
++/// <summary>
++/// Optional behaviour for <see cref="Vst3Module.CreatePlugin(Vst3ClassInfo, int, int, Vst3PluginOptions)"/>.
++/// The defaults match the original two-argument overload exactly.
++/// </summary>
++public sealed record Vst3PluginOptions
++{
++    /// <summary>
++    /// Tell the plug-in it is being used live (<c>kRealtime</c>) instead of offline (<c>kOffline</c>, the
++    /// default). Plug-ins that switch to a higher-quality / higher-latency algorithm when rendering offline
++    /// (oversampling, linear-phase) then behave as they do in a DAW's live playback.
++    /// </summary>
++    public bool Realtime { get; init; }
++
++    /// <summary>
++    /// Accept any channel count on the main audio buses (surround, wide multi-channel) instead of only
++    /// mono and stereo. Use <see cref="Vst3Plugin.ProcessPlanar"/> / <see cref="Vst3Plugin.GetInputChannel"/>
++    /// to move audio in and out; the interleaved <c>Process</c> overload also works for any count.
++    /// </summary>
++    public bool AllowAnyChannelCount { get; init; }
++}
++
++/// <summary>Describes one audio bus of a plug-in (see <see cref="Vst3Plugin.InputBuses"/> / <see cref="Vst3Plugin.OutputBuses"/>).</summary>
++/// <param name="Index">Bus index within its direction.</param>
++/// <param name="Name">The bus name the plug-in reports (e.g. "Sidechain").</param>
++/// <param name="ChannelCount">Channels on this bus under the negotiated speaker arrangement.</param>
++/// <param name="IsAux">An auxiliary bus (sidechain input, additional output); bus 0 is normally the main bus.</param>
++/// <param name="DefaultActive">Whether the plug-in asks for this bus to be on by default.</param>
++public sealed record Vst3BusInfo(int Index, string Name, int ChannelCount, bool IsAux, bool DefaultActive);
++
++/// <summary>Describes one event input bus (a MIDI port) of a plug-in (see <see cref="Vst3Plugin.EventInputBuses"/>).</summary>
++/// <remarks>A multi-port instrument has several, each with its own 16 MIDI channels.</remarks>
++/// <param name="Index">The bus index, passed as the <c>bus</c> argument of the <c>Enqueue*</c> methods.</param>
++/// <param name="Name">The bus name the plug-in reports (e.g. <c>MIDI In A (Part 1-16)</c>).</param>
++/// <param name="ChannelCount">The number of MIDI channels on the bus (normally 16).</param>
++public sealed record Vst3EventBusInfo(int Index, string Name, int ChannelCount);
++
++/// <summary>A MIDI message the plug-in produced through its event output bus or legacy CC output.</summary>
++/// <param name="SampleOffset">Offset in samples from the start of the block that produced it.</param>
++/// <param name="Status">MIDI status byte (e.g. 0x90 | channel).</param>
++/// <param name="Data1">First data byte (note number, controller number, ...).</param>
++/// <param name="Data2">Second data byte (velocity, value, ...); 0 when the message has only one.</param>
++public readonly record struct Vst3MidiOutEvent(int SampleOffset, byte Status, byte Data1, byte Data2);
+diff --git a/src/NAudio.Vst3/Vst3ProgramList.cs b/src/NAudio.Vst3/Vst3ProgramList.cs
+index 095aef64..112a02f7 100644
+--- a/src/NAudio.Vst3/Vst3ProgramList.cs
++++ b/src/NAudio.Vst3/Vst3ProgramList.cs
+@@ -9,7 +9,7 @@ namespace NAudio.Vst3;
+ /// </summary>
+ /// <remarks>
+ /// To switch to a program by index, drive the plug-in's program-change parameter with
+-/// <see cref="Vst3Plugin.SendProgramChange"/> (live) or <see cref="Vst3Plugin.EnqueueProgramChange"/>
++/// <see cref="Vst3Plugin.SendProgramChange"/> (live) or <see cref="Vst3Plugin.EnqueueProgramChange(int)"/>
+ /// (segment-driven) — VST 3 has no program-change <i>event</i>; selection is a parameter change.
+ /// </remarks>
+ public sealed class Vst3ProgramList
+diff --git a/src/NAudio.Wasapi/MediaFoundationReader.cs b/src/NAudio.Wasapi/MediaFoundationReader.cs
+index e4072a68..8f88ef1a 100644
+--- a/src/NAudio.Wasapi/MediaFoundationReader.cs
++++ b/src/NAudio.Wasapi/MediaFoundationReader.cs
+@@ -19,6 +19,22 @@ namespace NAudio.Wave;
+ /// </summary>
+ public class MediaFoundationReader : WaveStream
+ {
++    /// <summary>PCM へデコードする前の最初の音声ストリームの形式を調べる。</summary>
++    public static (Guid SubType, int SampleRate, int BitsPerSample, long BitRate) GetSourceAudioFormat(string path)
++    {
++        MediaFoundationApi.Startup();
++        var reader = MediaFoundationApi.CreateSourceReaderFromUrl(path);
++        try
++        {
++            MediaFoundationException.ThrowIfFailed(reader.GetNativeMediaType(MediaFoundationInterop.MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, out var ptr));
++            var rcw = (IMFMediaType)ComActivation.ComWrappers.GetOrCreateObjectForComInstance(ptr, CreateObjectFlags.UniqueInstance);
++            using var type = new MediaType(ptr, rcw);
++            return (type.SubType, type.SampleRate, type.TryGetUInt32(MediaFoundationAttributes.MF_MT_AUDIO_BITS_PER_SAMPLE, 0),
++                (long)type.TryGetUInt32(MediaFoundationAttributes.MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 0) * 8);
++        }
++        finally { ((ComObject)(object)reader).FinalRelease(); }
++    }
++
+     // waveFormat and settings are set by Init, which every constructor (including a derived class's) calls
+     private WaveFormat waveFormat = null!;
+     private long length;
+diff --git a/src/NAudio.Wasapi/WasapiPlayer.cs b/src/NAudio.Wasapi/WasapiPlayer.cs
+index 79cc8b7a..efada902 100644
+--- a/src/NAudio.Wasapi/WasapiPlayer.cs
++++ b/src/NAudio.Wasapi/WasapiPlayer.cs
+@@ -46,6 +46,13 @@ public class WasapiPlayer : IWavePlayer, IWavePosition, IWaveLatency, IAsyncDisp
+     /// </summary>
+     public event EventHandler<StoppedEventArgs>? PlaybackStopped;
+ 
++    /// <summary>
++    /// Raised on the playback thread when an exclusive event-driven stream receives no
++    /// notification for three buffer periods. The value is the time since the last
++    /// notification (or Start). No buffer is written on timeout; event mode is retained.
++    /// </summary>
++    public event Action<TimeSpan>? EventSyncTimedOut;
++
+     /// <summary>
+     /// Current playback state.
+     /// </summary>
+@@ -72,6 +79,9 @@ public class WasapiPlayer : IWavePlayer, IWavePosition, IWaveLatency, IAsyncDisp
+     /// </summary>
+     public int LatencyMilliseconds => latencyMilliseconds;
+ 
++    /// <summary>The actual endpoint buffer capacity in frames, available after Init.</summary>
++    public int BufferSizeFrames => Client.BufferSize;
++
+     /// <summary>
+     /// When low latency was requested via <see cref="WasapiPlayerBuilder.WithLowLatency"/> but could
+     /// not be honoured, a short human-readable explanation of why (e.g. a sample-rate mismatch that
+@@ -779,13 +789,26 @@ public class WasapiPlayer : IWavePlayer, IWavePosition, IWaveLatency, IAsyncDisp
+                 : null;
+ 
+             Client.Start();
++            var lastNotification = System.Diagnostics.Stopwatch.GetTimestamp();
+ 
+             var reachedEndOfStream = false;
+             while (playbackState != PlaybackState.Stopped)
+             {
+                 if (waitHandles != null)
+                 {
+-                    WaitHandle.WaitAny(waitHandles, 3 * latencyMilliseconds, false);
++                    var result = WaitHandle.WaitAny(waitHandles, 3 * latencyMilliseconds, false);
++                    if (result == 1 || playbackState == PlaybackState.Stopped)
++                        break;
++                    if (result == WaitHandle.WaitTimeout && shareMode == AudioClientShareMode.Exclusive)
++                    {
++                        if (playbackState == PlaybackState.Playing)
++                            EventSyncTimedOut?.Invoke(System.Diagnostics.Stopwatch.GetElapsedTime(lastNotification));
++                        else if (playbackState != PlaybackState.Playing)
++                            lastNotification = System.Diagnostics.Stopwatch.GetTimestamp();
++                        // Exclusive ping-pong buffers must never be refilled without a notification.
++                        continue;
++                    }
++                    lastNotification = System.Diagnostics.Stopwatch.GetTimestamp();
+                 }
+                 else
+                 {
+diff --git a/src/NAudio.Wasapi/WasapiRecorder.cs b/src/NAudio.Wasapi/WasapiRecorder.cs
+index 0e6475a5..9c7fce49 100644
+--- a/src/NAudio.Wasapi/WasapiRecorder.cs
++++ b/src/NAudio.Wasapi/WasapiRecorder.cs
+@@ -1,4 +1,5 @@
+ ﻿using NAudio.CoreAudioApi;
++using NAudio.CoreAudioApi.Interfaces;
+ using System;
+ using System.Collections.Generic;
+ using System.Runtime.CompilerServices;
+@@ -489,7 +490,26 @@ public class WasapiRecorder : IDisposable, IAsyncDisposable, IWaveLatency
+         else if (useRawMode)
+             Client.SetClientProperties(AudioStreamCategory.Other, AudioClientStreamOptions.Raw);
+ 
+-        Client.Initialize(shareMode, flags, bufferDuration, 0, waveFormat, Guid.Empty);
++        long periodicity = shareMode == AudioClientShareMode.Exclusive && isUsingEventSync
++            ? Math.Max(Client.MinimumDevicePeriod, bufferDuration)
++            : 0;
++        if (periodicity != 0) bufferDuration = periodicity;
++        try
++        {
++            Client.Initialize(shareMode, flags, bufferDuration, periodicity, waveFormat, Guid.Empty);
++        }
++        catch (COMException ex) when (shareMode == AudioClientShareMode.Exclusive && isUsingEventSync &&
++            ex.ErrorCode == AudioClientErrorCode.BufferSizeNotAligned)
++        {
++            long alignedDuration = (long)(10000000.0 / waveFormat.SampleRate * Client.BufferSize + 0.5);
++            Client.Dispose();
++            audioClient = RecreateAudioClient();
++            if (useCommunicationsMode)
++                Client.SetClientProperties(AudioStreamCategory.Communications);
++            else if (useRawMode)
++                Client.SetClientProperties(AudioStreamCategory.Other, AudioClientStreamOptions.Raw);
++            Client.Initialize(shareMode, flags, alignedDuration, alignedDuration, waveFormat, Guid.Empty);
++        }
+ 
+         if (isUsingEventSync)
+         {
+diff --git a/src/NAudio.WinMM/Midi/MidiIn.cs b/src/NAudio.WinMM/Midi/MidiIn.cs
+index b6519487..d3285a84 100644
+--- a/src/NAudio.WinMM/Midi/MidiIn.cs
++++ b/src/NAudio.WinMM/Midi/MidiIn.cs
+@@ -1,4 +1,4 @@
+-﻿using System;
++using System;
+ using System.Runtime.InteropServices;
+ 
+ namespace NAudio.Midi;
+@@ -41,6 +41,16 @@ public class MidiIn : IMidiInput
+     /// </summary>
+     public event EventHandler<MidiInSysexMessageEventArgs>? SysexMessageReceived;
+ 
++    /// <summary>
++    /// Size in bytes of each sysex receive buffer. A longer sysex message arrives in several pieces. Must be set before <see cref="Start"/>.
++    /// </summary>
++    public int SysexBufferSize { get; set; } = DefaultSysexBufferSize;
++
++    /// <summary>
++    /// Number of sysex receive buffers. More buffers keep back-to-back sysex messages from being lost. Must be set before <see cref="Start"/>.
++    /// </summary>
++    public int SysexBufferCount { get; set; } = DefaultSysexBufferCount;
++
+     /// <summary>
+     /// Gets the number of MIDI input devices available in the system
+     /// </summary>
+@@ -117,15 +127,17 @@ public class MidiIn : IMidiInput
+     {
+         if (SysexBufferHeaders.Length > 0) return;
+ 
+-        SysexBufferHeaders = new IntPtr[DefaultSysexBufferCount];
++        var bufferSize = Math.Max(256, SysexBufferSize);
++        var bufferCount = Math.Max(1, SysexBufferCount);
++        SysexBufferHeaders = new IntPtr[bufferCount];
+         var hdrSize = Marshal.SizeOf<MidiInterop.MIDIHDR>();
+-        for (var i = 0; i < DefaultSysexBufferCount; i++)
++        for (var i = 0; i < bufferCount; i++)
+         {
+             var hdr = new MidiInterop.MIDIHDR();
+ 
+-            hdr.dwBufferLength = DefaultSysexBufferSize;
++            hdr.dwBufferLength = bufferSize;
+             hdr.dwBytesRecorded = 0;
+-            hdr.lpData = Marshal.AllocHGlobal(DefaultSysexBufferSize);
++            hdr.lpData = Marshal.AllocHGlobal(bufferSize);
+             hdr.dwFlags = 0;
+ 
+             var lpHeader = Marshal.AllocHGlobal(hdrSize);
+diff --git a/tests/NAudio.Core.Tests/Midi/MidiEventTests.cs b/tests/NAudio.Core.Tests/Midi/MidiEventTests.cs
+index db82dcb7..4dea4280 100644
+--- a/tests/NAudio.Core.Tests/Midi/MidiEventTests.cs
++++ b/tests/NAudio.Core.Tests/Midi/MidiEventTests.cs
+@@ -264,7 +264,7 @@ public class MidiEventTests
+     [Test]
+     public void ReadNextEventParsesSysexEvent()
+     {
+-        var bytes = new byte[] { 0x00, 0xF0, 0x01, 0x02, 0xF7 };
++        var bytes = new byte[] { 0x00, 0xF0, 0x03, 0x01, 0x02, 0xF7 };
+         using var ms = new MemoryStream(bytes);
+         using var br = new BinaryReader(ms);
+         var midiEvent = MidiEvent.ReadNextEvent(br, null);
+diff --git a/tests/NAudio.Core.Tests/Midi/SysexEventTests.cs b/tests/NAudio.Core.Tests/Midi/SysexEventTests.cs
+index 5f3a4370..761a14b6 100644
+--- a/tests/NAudio.Core.Tests/Midi/SysexEventTests.cs
++++ b/tests/NAudio.Core.Tests/Midi/SysexEventTests.cs
+@@ -40,21 +40,58 @@ public class SysexEventTests
+     }
+ 
+     [Test]
+-    public void ReadSysexEvent_ReadsDataUntilF7Terminator()
++    public void ReadSysexEvent_ReadsLengthPrefixedDataAndDropsF7Terminator()
+     {
+-        using var ms = new MemoryStream(new byte[] { 0x01, 0x02, 0x03, 0xF7 });
++        using var ms = new MemoryStream(new byte[] { 0x04, 0x01, 0x02, 0x03, 0xF7, 0x00 });
+         using var br = new BinaryReader(ms);
+         var sysex = SysexEvent.ReadSysexEvent(br);
+ 
+         var data = GetData(sysex);
+         Assert.That(data, Is.EqualTo(new byte[] { 0x01, 0x02, 0x03 }));
+-        Assert.That(ms.Position, Is.EqualTo(4));
++        Assert.That(ms.Position, Is.EqualTo(5));
++    }
++
++    [Test]
++    public void ReadSysexEvent_KeepsAllBytesWhenPacketHasNoF7()
++    {
++        using var ms = new MemoryStream(new byte[] { 0x02, 0x01, 0x02 });
++        using var br = new BinaryReader(ms);
++        var sysex = SysexEvent.ReadSysexEvent(br);
++
++        Assert.That(GetData(sysex), Is.EqualTo(new byte[] { 0x01, 0x02 }));
++    }
++
++    [Test]
++    public void ReadSysexEvent_ReadsMultiByteLength()
++    {
++        var payload = new byte[200];
++        for (int i = 0; i < payload.Length; i++) payload[i] = (byte)(i & 0x7F);
++        var bytes = new byte[2 + payload.Length + 1];
++        bytes[0] = 0x81; // 201 = 0x81 0x49
++        bytes[1] = 0x49;
++        Array.Copy(payload, 0, bytes, 2, payload.Length);
++        bytes[bytes.Length - 1] = 0xF7;
++
++        using var ms = new MemoryStream(bytes);
++        using var br = new BinaryReader(ms);
++        var sysex = SysexEvent.ReadSysexEvent(br);
++
++        Assert.That(GetData(sysex), Is.EqualTo(payload));
++    }
++
++    [Test]
++    public void ReadSysexEvent_RejectsLengthBeyondStream()
++    {
++        using var ms = new MemoryStream(new byte[] { 0x10, 0x01, 0xF7 });
++        using var br = new BinaryReader(ms);
++
++        Assert.Throws<FormatException>(() => SysexEvent.ReadSysexEvent(br));
+     }
+ 
+     [Test]
+     public void ReadNextEvent_ParsesSysexEventAndAssignsBaseFields()
+     {
+-        using var ms = new MemoryStream(new byte[] { 0x05, 0xF0, 0x10, 0x20, 0xF7 });
++        using var ms = new MemoryStream(new byte[] { 0x05, 0xF0, 0x03, 0x10, 0x20, 0xF7 });
+         using var br = new BinaryReader(ms);
+         var midiEvent = MidiEvent.ReadNextEvent(br, null);
+ 
+@@ -77,7 +114,7 @@ public class SysexEventTests
+         sysex.Export(ref absoluteTime, writer);
+ 
+         Assert.That(absoluteTime, Is.EqualTo(10));
+-        Assert.That(ms.ToArray(), Is.EqualTo(new byte[] { 0x0A, 0xF0, 0x01, 0x02, 0xF7 }));
++        Assert.That(ms.ToArray(), Is.EqualTo(new byte[] { 0x0A, 0xF0, 0x03, 0x01, 0x02, 0xF7 }));
+     }
+ 
+     [Test]
+@@ -158,10 +195,11 @@ public class SysexEventTests
+ 
+     private static SysexEvent ReadViaMidiEvent(byte[] data)
+     {
+-        var bytes = new byte[2 + data.Length + 1];
++        var bytes = new byte[3 + data.Length + 1];
+         bytes[0] = 0x00;
+         bytes[1] = 0xF0;
+-        Array.Copy(data, 0, bytes, 2, data.Length);
++        bytes[2] = (byte)(data.Length + 1); // the tests use short payloads, so the length fits in one byte
++        Array.Copy(data, 0, bytes, 3, data.Length);
+         bytes[bytes.Length - 1] = 0xF7;
+ 
+         using var ms = new MemoryStream(bytes);
+diff --git a/tests/NAudio.Sampler.Tests/SamplerResetTests.cs b/tests/NAudio.Sampler.Tests/SamplerResetTests.cs
+new file mode 100644
+index 00000000..35af3bcd
+--- /dev/null
++++ b/tests/NAudio.Sampler.Tests/SamplerResetTests.cs
+@@ -0,0 +1,113 @@
++// Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++using System;
++using NAudio.Dsp;
++using NAudio.Midi;
++using NAudio.Sfz;
++using NUnit.Framework;
++
++namespace NAudio.Sampler.Tests;
++
++[TestFixture]
++[Category("UnitTest")]
++public class SamplerResetTests
++{
++    private static SingleSampleSampler Create()
++    {
++        var data = new float[44100];
++        Array.Fill(data, 0.5f);
++        return new SingleSampleSampler(new SingleSampleInstrument(data, 44100)
++        {
++            LoopMode = LoopMode.Continuous,
++        }, maxVoices: 2);
++    }
++
++    private static void Cc(SamplerEngine engine, int channel, int controller, int value) =>
++        engine.ProcessMidiEvent(new ControlChangeEvent(0, channel + 1, (MidiController)controller, value));
++
++    [Test]
++    public void ResetRestoresAllChannelsIncludingBankProgramBendAndRpnSelection()
++    {
++        var engine = Create();
++        engine.MasterGain = 0.4f;
++        for (int ch = 0; ch < 16; ch++)
++        {
++            Cc(engine, ch, 0, 8); Cc(engine, ch, 32, 5);
++            engine.ProcessMidiEvent(new PatchChangeEvent(0, ch + 1, 40));
++            Cc(engine, ch, 101, 0); Cc(engine, ch, 100, 0);
++            Cc(engine, ch, 6, 12); Cc(engine, ch, 38, 50);
++            Cc(engine, ch, 7, 0); Cc(engine, ch, 10, 0); Cc(engine, ch, 64, 127);
++            engine.ProcessMidiEvent(new PitchWheelChangeEvent(0, ch + 1, 16383));
++            engine.ProcessMidiEvent(new ChannelAfterTouchEvent(0, ch + 1, 80));
++        }
++        engine.Reset();
++        for (int ch = 0; ch < 16; ch++)
++        {
++            var state = engine.Channels[ch];
++            Assert.That(state.Bank, Is.Zero); Assert.That(state.BankLsb, Is.Zero); Assert.That(state.Program, Is.Zero);
++            Assert.That(state.PitchBend, Is.EqualTo(8192)); Assert.That(state.PitchBendRangeSemitones, Is.EqualTo(2));
++            Assert.That(state.ChannelPressure, Is.Zero); Assert.That(state.SustainPedal, Is.False);
++            Assert.That(state.Controller(7), Is.EqualTo(127)); Assert.That(state.Controller(10), Is.EqualTo(64));
++            Cc(engine, ch, 6, 24); // RPN は null に戻っているため、範囲は変わらない
++            Assert.That(state.PitchBendRangeSemitones, Is.EqualTo(2));
++            Cc(engine, ch, 99, 0); Cc(engine, ch, 98, 0);
++        }
++        engine.Reset();
++        Cc(engine, 0, 101, 0); Cc(engine, 0, 100, 0); Cc(engine, 0, 6, 5);
++        Assert.That(engine.Channels[0].PitchBendRangeSemitones, Is.EqualTo(5)); // NRPN 選択も残らない
++        Assert.That(engine.MasterGain, Is.EqualTo(0.4f));
++    }
++
++    [Test]
++    public void ResetStopsVoicesImmediatelyAndDoesNotAllocateOrReloadSamples()
++    {
++        var engine = Create();
++        var buffer = new float[512];
++        engine.NoteOn(0, 60, 100); engine.Read(buffer);
++        engine.NoteOn(0, 64, 100); engine.Read(buffer);
++        engine.NoteOn(0, 67, 100); // voice-steal tail
++        Cc(engine, 0, 64, 127); engine.NoteOff(0, 67);
++        engine.Reset();
++        Assert.That(engine.ActiveVoiceCount, Is.Zero);
++        Assert.That(engine.IsReverbBusIdle, Is.True);
++        Assert.That(engine.IsChorusBusIdle, Is.True);
++        engine.Read(buffer);
++        Assert.That(buffer, Is.All.Zero);
++        engine.Reset();
++        long before = GC.GetAllocatedBytesForCurrentThread();
++        for (int i = 0; i < 100; i++) engine.Reset();
++        Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
++        engine.NoteOn(0, 60, 100);
++        Assert.That(engine.ActiveVoiceCount, Is.EqualTo(1));
++    }
++
++    [Test]
++    public void SfzResetRestoresInitialControllersOnlyWhenRequestedAndDoesNotAllocate()
++    {
++        var engine = new SfzSampler(SfzParser.Parse("<control> set_cc7=80 set_cc1=32\n<region> sample=test"), new SampleLoader());
++        engine.Reset(false);
++        foreach (var state in engine.Channels)
++        {
++            Assert.That(state.Controller(7), Is.EqualTo(127));
++            Assert.That(state.Controller(1), Is.Zero);
++        }
++        engine.Reset();
++        foreach (var state in engine.Channels)
++        {
++            Assert.That(state.Controller(7), Is.EqualTo(80));
++            Assert.That(state.Controller(1), Is.EqualTo(32));
++        }
++        long before = GC.GetAllocatedBytesForCurrentThread();
++        for (int i = 0; i < 100; i++) engine.Reset();
++        Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
++    }
++
++    private sealed class SampleLoader : ISfzSampleLoader
++    {
++        public bool TryLoad(string path, out float[] left, out float[] right, out int sampleRate, out SampleLoop? embeddedLoop)
++        {
++            left = new float[256]; Array.Fill(left, 0.5f);
++            right = null; sampleRate = 44100; embeddedLoop = null;
++            return true;
++        }
++    }
++}
+diff --git a/tests/NAudio.Sampler.Tests/SoundFontSamplerTests.cs b/tests/NAudio.Sampler.Tests/SoundFontSamplerTests.cs
+index 4c3b5c6e..f0df5fef 100644
+--- a/tests/NAudio.Sampler.Tests/SoundFontSamplerTests.cs
++++ b/tests/NAudio.Sampler.Tests/SoundFontSamplerTests.cs
+@@ -10,6 +10,61 @@ public class SoundFontSamplerTests
+ {
+     private const int SampleRate = 44100;
+ 
++    // Tumiki extension (MIT), Copyright (C) 2026 nanitaro.
++    [Test]
++    public void ExplicitNormalPartOverridesDefaultPercussionChannelAndDrumBankDetection()
++    {
++        var sampler = NewSampler(BuildConstantInstrument());
++        sampler.ProcessMidiEvent(new NAudio.Midi.ControlChangeEvent(0, 10, MidiController.BankSelect, 127));
++        sampler.SetChannelPercussion(9, false);
++        sampler.NoteOn(9, 60, 100);
++        Assert.That(Peak(Render(sampler, 256)), Is.GreaterThan(0));
++        Assert.That(sampler.GetChannelPercussion(9), Is.False);
++        sampler.Reset();
++        Assert.That(sampler.GetChannelPercussion(9), Is.Null);
++        sampler.NoteOn(9, 60, 100);
++        Assert.That(sampler.ActiveVoiceCount, Is.Zero); // bank128 はないので、既定の ch10 は無音
++    }
++
++    [Test]
++    public void ExplicitDrumPartsAreIndependentAndResetClearsAllOverrides()
++    {
++        var sampler = NewSampler(BuildPercussionOnlyFont());
++        sampler.TreatGsXgDrumBanksAsPercussion = false;
++        sampler.SetChannelPercussion(0, true);
++        sampler.SetChannelPercussion(1, true);
++        sampler.ProcessMidiEvent(new PatchChangeEvent(0, 1, 8));
++        sampler.ProcessMidiEvent(new PatchChangeEvent(0, 2, 16));
++        sampler.NoteOn(0, 60, 100); sampler.NoteOn(1, 60, 100);
++        Assert.That(sampler.ActiveVoiceCount, Is.EqualTo(2));
++        Assert.That(sampler.Channels[0].Program, Is.EqualTo(8));
++        Assert.That(sampler.Channels[1].Program, Is.EqualTo(16));
++        sampler.SetChannelPercussion(0, null);
++        Assert.That(sampler.GetChannelPercussion(1), Is.True);
++        Assert.That(sampler.ActiveVoiceCount, Is.EqualTo(2)); // 切り替えで既存の声を消さない
++        sampler.Reset(false);
++        for (int ch = 0; ch < 16; ch++) Assert.That(sampler.GetChannelPercussion(ch), Is.Null);
++        Assert.That(sampler.TreatGsXgDrumBanksAsPercussion, Is.False);
++        sampler.NoteOn(1, 60, 100);
++        Assert.That(sampler.ActiveVoiceCount, Is.Zero);
++    }
++
++    [Test]
++    public void PartModeAccessValidatesChannelsAndDoesNotAllocate()
++    {
++        var sampler = NewSampler(BuildConstantInstrument());
++        Assert.Throws<ArgumentOutOfRangeException>(() => sampler.SetChannelPercussion(-1, true));
++        Assert.Throws<ArgumentOutOfRangeException>(() => sampler.GetChannelPercussion(16));
++        sampler.SetChannelPercussion(0, true);
++        long before = GC.GetAllocatedBytesForCurrentThread();
++        for (int i = 0; i < 100; i++)
++        {
++            sampler.SetChannelPercussion(0, false);
++            sampler.SetChannelPercussion(0, true);
++        }
++        Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
++    }
++
+     // A short, fully-sustaining looped instrument: a constant-amplitude
+     // "DC" sample looped forever with an instant attack and full sustain,
+     // so the rendered output is a predictable non-zero constant while held.

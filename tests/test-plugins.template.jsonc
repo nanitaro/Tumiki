@@ -1,0 +1,86 @@
+// テストで使う実際のプラグインの一覧 (テンプレート)。
+//
+// 使い方:
+//   1. このファイルを同じフォルダに test-plugins.jsonc という名前で写す (test-plugins.jsonc は git の管理外)。
+//   2. 手元にあるプラグインの "path" を、自分の環境の置き場所に直す。
+//      無いプラグインは、項目を消すか、そのままにしておけばよい (そのプラグインを使うテストは飛ばす)。
+//   別の場所のファイルを使うときは、環境変数 TUMIKI_TEST_PLUGINS にそのファイルの絶対パスを入れる。
+//
+// テストに使うプラグインを足したら、このテンプレートと手元の test-plugins.jsonc の両方に項目を足し、入手元をコメントで添える。
+// キーは「名前.形式」、32bit 版は後ろに ".32" を付ける。テストのコードはキーで引く (TestPlugins.Path("TdrNova.Vst3") など)。
+// path にはファイル (VST2 / CLAP / DX の .dll / .clap) か、フォルダ (VST3 の .vst3、LV2 の .lv2 のバンドル) を書く。%LOCALAPPDATA% などの環境変数も使える。
+// 下の path は、各形式の標準のインストール先 (Common Files の VST3 / CLAP / LV2 フォルダ、Program Files など) を想定した例。違う場所に置いたときは書き換える。
+{
+  // ---- VST3 ----
+
+  // TDR Nova (VST3、64bit) — https://www.tokyodawn.net/tdr-nova/
+  // 2.2.0 にはビューを作ってすぐ捨てると落ちる不具合がある。2.2.3 以降を使う。
+  "TdrNova.Vst3": { "name": "TDR Nova", "path": "C:\\Program Files\\Common Files\\VST3\\TDR Nova.vst3" },
+
+  // S-MU2000 (VST3、64bit。複数の MIDI ポートを持つ音源) — https://github.com/tarboh/S-MU2000
+  "SMu2000.Vst3": { "name": "S-MU2000", "path": "C:\\Program Files\\Common Files\\VST3\\S-MU2000.vst3" },
+
+  // KV-Element-FX (VST3、64bit。補助バスが 16 本) — https://kushview.net/element/
+  "KvElementFx.Vst3": { "name": "KV-Element-FX", "path": "C:\\Program Files\\Common Files\\VST3\\KV-Element-FX.vst3" },
+
+  // ConvologyXT (VST3、32bit。ブリッジのテスト) — https://www.impulserecord.com/convology-xt/
+  "ConvologyXT.Vst3.32": { "name": "Convology XT (32bit)", "path": "C:\\Program Files (x86)\\Common Files\\VST3\\ConvologyXT.vst3" },
+
+  // ---- VST2 ----
+
+  // BitShiftGain (airwindows。VST2、64bit と 32bit) — https://www.airwindows.com/bitshiftgain/
+  "BitShiftGain.Vst2": { "name": "BitShiftGain (64bit)", "path": "C:\\Program Files\\Steinberg\\VstPlugins\\airwindows\\BitShiftGain64.dll" },
+  "BitShiftGain.Vst2.32": { "name": "BitShiftGain (32bit)", "path": "C:\\Program Files (x86)\\Steinberg\\VstPlugins\\BitShiftGain32.dll" },
+
+  // SOUND Canvas VA (Roland。VST2、64bit) — 販売終了。紹介ページ: https://www.roland.com/global/products/rc_sound_canvas_va/
+  "SoundCanvasVA.Vst2": { "name": "SOUND Canvas VA", "path": "C:\\Program Files\\Steinberg\\VstPlugins\\Roland VS\\SOUND Canvas VA.dll" },
+
+  // ConvologyXT (VST2、64bit) — https://www.impulserecord.com/convology-xt/
+  "ConvologyXT.Vst2": { "name": "Convology XT", "path": "C:\\Program Files\\Steinberg\\VstPlugins\\ConvologyXT_64.dll" },
+
+  // KV-Element / KV-Element-FX (VST2、64bit。補助バスが 16 本、MIDI 出力も名乗る) — https://kushview.net/element/
+  "KvElement.Vst2": { "name": "KV-Element", "path": "C:\\Program Files\\Steinberg\\VstPlugins\\KV-Element.dll" },
+  "KvElementFx.Vst2": { "name": "KV-Element-FX", "path": "C:\\Program Files\\Steinberg\\VstPlugins\\KV-Element-FX.dll" },
+
+  // Channel Tools (Cakewalk。VST2、64bit) — Cakewalk に付属: https://www.cakewalk.com/
+  "ChannelTools.Vst2": { "name": "Channel Tools", "path": "C:\\Program Files\\Cakewalk\\VstPlugins\\Channel Tools\\Channel Tools.dll" },
+
+  // Hyper Canvas (EDIROL。VST2、32bit。読み込み中に標準出力へ書くもの) — 販売終了 (入手元なし)
+  "HyperCanvas.Vst2.32": { "name": "Hyper Canvas", "path": "C:\\Program Files (x86)\\Steinberg\\VSTplugins\\Hyper Canvas.dll" },
+
+  // ---- CLAP ----
+
+  // S-MU2000 の CLAP 版 (中に音源と FX。ROM は .clap の隣の roms フォルダを見る) — https://github.com/tarboh/S-MU2000
+  "SMu2000.Clap": { "name": "S-MU2000 (CLAP)", "path": "C:\\Program Files\\Common Files\\CLAP\\S-MU2000.clap" },
+
+  // Surge XT (CLAP。preset-discovery と preset-load を持つ) — https://surge-synthesizer.github.io/
+  // 日本語を含まないパスに置く (日本語のパスの確認は、テストが日本語のフォルダへ写して行う)。
+  "SurgeXT.Clap": { "name": "Surge XT", "path": "C:\\Program Files\\Common Files\\CLAP\\Surge Synth Team\\Surge XT.clap" },
+
+  // ---- LV2 (path はバンドルのフォルダ。64bit 版は Common Files\LV2、32bit 版は Common Files (x86)\LV2) ----
+
+  // dpl (x42 Digital Peak Limiter) — https://x42-plugins.com/x42/x42-limiter
+  "Dpl.Lv2": { "name": "x42 dpl (64bit)", "path": "C:\\Program Files\\Common Files\\LV2\\dpl.lv2" },
+  "Dpl.Lv2.32": { "name": "x42 dpl (32bit)", "path": "C:\\Program Files (x86)\\Common Files\\LV2\\dpl.lv2" },
+
+  // midifilter (x42 MIDI Filter Collection) — https://x42-plugins.com/x42/x42-midifilter
+  "MidiFilter.Lv2": { "name": "x42 midifilter (64bit)", "path": "C:\\Program Files\\Common Files\\LV2\\midifilter.lv2" },
+  "MidiFilter.Lv2.32": { "name": "x42 midifilter (32bit)", "path": "C:\\Program Files (x86)\\Common Files\\LV2\\midifilter.lv2" },
+
+  // ADLplug / OPNplug 1.0.2 (64bit、JUCE 製) — https://github.com/jpcima/ADLplug/releases
+  "ADLplug.Lv2": { "name": "ADLplug", "path": "C:\\Program Files\\Common Files\\LV2\\ADLplug.lv2" },
+  "OPNplug.Lv2": { "name": "OPNplug", "path": "C:\\Program Files\\Common Files\\LV2\\OPNplug.lv2" },
+
+  // ---- DirectX (path は登録 (InprocServer32) に書かれた DLL と同じにする) ----
+
+  // Para-Q / Tempo Delay (DX、64bit)、Groove Player (DXi、64bit) — Cakewalk に付属: https://www.cakewalk.com/
+  "ParaQ.Dx": { "name": "Cakewalk Para-Q", "path": "C:\\Program Files\\Cakewalk\\Shared Plugins\\paraq.dll" },
+  "TempoDelay.Dx": { "name": "Cakewalk Tempo Delay", "path": "C:\\Program Files\\Cakewalk\\Shared Plugins\\tempodelay.dll" },
+  "GroovePlayer.Dxi": { "name": "Cakewalk Groove Player", "path": "C:\\Program Files\\Cakewalk\\Shared DXi\\Groove Player\\GroovePlayer.dll" },
+
+  // Synth1 DXi (32bit) — https://daichilab.sakura.ne.jp/softsynth/
+  "Synth1.Dxi.32": { "name": "Synth1 DXi", "path": "C:\\Program Files (x86)\\Synth1\\S1DXi.dll" },
+
+  // EDIROL Hyper Canvas DXi (32bit) — 販売終了 (入手元なし)
+  "HyperCanvas.Dxi.32": { "name": "EDIROL Hyper Canvas DXi", "path": "C:\\Program Files (x86)\\EDIROL\\Hyper Canvas DXi\\HQGM2.dll" },
+}

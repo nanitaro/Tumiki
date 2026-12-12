@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- Tumiki のバージョン。リリース時はここを更新する。 -->
+    <Version>0.3.2</Version>
+    <Authors>nanitaro</Authors>
+    <Copyright>Copyright (C) 2026 nanitaro</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- 画面は日本語と英語だけ。依存パッケージのほかの言語のサテライト (xx\*.resources.dll) を出力に混ぜない -->
+    <SatelliteResourceLanguages>ja;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+</Project>

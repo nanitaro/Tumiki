@@ -1,0 +1,797 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 画面の文言の英語版。キーは Strings.resx (日本語) と同じものをすべて持つ (LocalizationTests が見張る) -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Menu_File" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu_File_New" xml:space="preserve"><value>_New</value></data>
+  <data name="Menu_File_Open" xml:space="preserve"><value>_Open...</value></data>
+  <data name="Menu_File_Save" xml:space="preserve"><value>_Save</value></data>
+  <data name="Menu_File_SaveAs" xml:space="preserve"><value>Save _As...</value></data>
+  <data name="Menu_File_Recent" xml:space="preserve"><value>_Recent Files</value></data>
+  <data name="Menu_File_ClearRecent" xml:space="preserve"><value>_Clear Recent Files</value></data>
+  <data name="Menu_File_OpenLastOnStartup" xml:space="preserve"><value>Open _Last Project on Startup</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="Menu_Edit_Undo" xml:space="preserve"><value>_Undo</value></data>
+  <data name="Menu_Edit_UndoWithLabel" xml:space="preserve"><value>_Undo: {0}</value></data>
+  <data name="Menu_Edit_Redo" xml:space="preserve"><value>_Redo</value></data>
+  <data name="Menu_Edit_RedoWithLabel" xml:space="preserve"><value>_Redo: {0}</value></data>
+  <data name="Menu_Edit_QuickAdd" xml:space="preserve"><value>Search and Add Node or Plugin (_K)...</value></data>
+  <data name="Menu_Edit_Copy" xml:space="preserve"><value>_Copy</value></data>
+  <data name="Menu_Edit_Paste" xml:space="preserve"><value>_Paste</value></data>
+  <data name="Menu_Edit_Duplicate" xml:space="preserve"><value>Dup_licate</value></data>
+  <data name="Menu_Edit_Group" xml:space="preserve"><value>_Group Selected Nodes into Subgraph</value></data>
+  <data name="Menu_Edit_Ungroup" xml:space="preserve"><value>_Ungroup Subgraph</value></data>
+  <data name="Menu_Edit_DeleteSelected" xml:space="preserve"><value>_Delete Selected Nodes</value></data>
+  <data name="Menu_Edit_BypassSelected" xml:space="preserve"><value>_Bypass Selected Nodes</value></data>
+  <data name="Menu_Edit_MuteSelected" xml:space="preserve"><value>_Mute Selected Nodes</value></data>
+  <data name="Menu_Audio" xml:space="preserve"><value>_Audio</value></data>
+  <data name="Menu_Audio_ToggleEngine" xml:space="preserve"><value>Start / Stop Engine</value></data>
+  <data name="Menu_Audio_Panic" xml:space="preserve"><value>_Panic (Stop All Sounds)</value></data>
+  <data name="Menu_Audio_Settings" xml:space="preserve"><value>Audio _Settings...</value></data>
+  <data name="Menu_Audio_MidiSync" xml:space="preserve"><value>MIDI S_ync...</value></data>
+  <data name="Menu_Audio_Setlist" xml:space="preserve"><value>Set_list...</value></data>
+  <data name="Menu_Audio_Performance" xml:space="preserve"><value>Per_formance View...</value></data>
+  <data name="Menu_Options" xml:space="preserve"><value>_Options</value></data>
+  <data name="Menu_Options_SearchPaths" xml:space="preserve"><value>_Plugin Search Folders...</value></data>
+  <data name="Menu_Options_BlockedPlugins" xml:space="preserve"><value>_Blocked Plugins...</value></data>
+  <data name="Menu_Options_ExternalControl" xml:space="preserve"><value>E_xternal Control (OSC / MIDI)...</value></data>
+  <data name="Menu_Options_Language" xml:space="preserve"><value>La_nguage / 言語</value></data>
+  <data name="Menu_Options_LanguageAuto" xml:space="preserve"><value>_Automatic (Follow OS)</value></data>
+  <data name="Menu_Options_Log" xml:space="preserve"><value>Write Lo_g</value></data>
+  <data name="Menu_Options_LogToolTip" xml:space="preserve"><value>Writes startup and shutdown, plugin loading, bridge crashes, engine start and stop, saving and loading, and unhandled exceptions to UserData\logs</value></data>
+  <data name="Menu_Options_OpenLogFolder" xml:space="preserve"><value>Open Log _Folder</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>_Help</value></data>
+  <data name="Menu_Help_Manual" xml:space="preserve"><value>_Manual</value></data>
+  <data name="Menu_Help_Version" xml:space="preserve"><value>_Version...</value></data>
+  <data name="Message_LanguageRestart" xml:space="preserve"><value>The display language will change after restarting Tumiki</value></data>
+  <data name="Message_LogFolderFailed" xml:space="preserve"><value>Could not open the log folder: {0}</value></data>
+  <data name="Library_ViewAll" xml:space="preserve"><value>All</value></data>
+  <data name="Library_ViewFavorites" xml:space="preserve"><value>★ Favorites</value></data>
+  <data name="Library_ViewRecent" xml:space="preserve"><value>Recently Used</value></data>
+  <data name="Library_CategoryAll" xml:space="preserve"><value>Category</value></data>
+  <data name="Library_Count" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Library_NoFavoriteNodes" xml:space="preserve"><value>No favorite nodes. Click a star to add one.</value></data>
+  <data name="Library_NoRecentNodes" xml:space="preserve"><value>No recently used nodes.</value></data>
+  <data name="Library_KindAll" xml:space="preserve"><value>All Types</value></data>
+  <data name="Library_FormatAll" xml:space="preserve"><value>All Formats</value></data>
+  <data name="Library_VendorAll" xml:space="preserve"><value>Vendor</value></data>
+  <data name="Library_TagAll" xml:space="preserve"><value>Tag</value></data>
+  <data name="Library_EditTagsTitle" xml:space="preserve"><value>Edit Tags</value></data>
+  <data name="Library_EditTagsPrompt" xml:space="preserve"><value>Enter tags separated by commas (e.g. reverb, plate). Leave empty to remove the tags.</value></data>
+  <data name="Library_NoPlugins" xml:space="preserve"><value>No plugins found. Click &quot;Scan&quot;.</value></data>
+  <data name="Library_Scanning" xml:space="preserve"><value>Scanning...</value></data>
+  <data name="Library_ScanningItem" xml:space="preserve"><value>Scanning {0}</value></data>
+  <data name="Library_ScanFailed" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="Library_Plugin32Bit" xml:space="preserve"><value>{0} is a 32-bit plugin. It runs in a separate process.</value></data>
+  <data name="Library_FailedPluginsTitle" xml:space="preserve"><value>Plugins That Could Not Be Loaded ({0})</value></data>
+  <data name="QuickAdd_PortAudio" xml:space="preserve"><value>audio</value></data>
+  <data name="QuickAdd_PortMidi" xml:space="preserve"><value>MIDI</value></data>
+  <data name="QuickAdd_ConnectHint" xml:space="preserve"><value>Nodes that can connect to &quot;{1}&quot; ({2}) of {0}</value></data>
+  <data name="Common_Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Common_Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Common_Device" xml:space="preserve"><value>Device</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Common_File" xml:space="preserve"><value>File</value></data>
+  <data name="Common_SaveTo" xml:space="preserve"><value>Save To</value></data>
+  <data name="Common_TargetChannels" xml:space="preserve"><value>Target Channels</value></data>
+  <data name="Common_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Common_RefreshList" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common_OpenEditor" xml:space="preserve"><value>Open Editor</value></data>
+  <data name="Common_OpenGenericEditor" xml:space="preserve"><value>Open Generic Editor</value></data>
+  <data name="Common_Favorite" xml:space="preserve"><value>Favorite</value></data>
+  <data name="Common_ReplacePlugin" xml:space="preserve"><value>Replace with Another Plugin...</value></data>
+  <data name="Common_Program" xml:space="preserve"><value>Program</value></data>
+  <data name="Common_Loop" xml:space="preserve"><value>Loop</value></data>
+  <data name="Common_PlayWhileEngine" xml:space="preserve"><value>Play while the engine runs</value></data>
+  <data name="Common_PlayWhileTransport" xml:space="preserve"><value>Play only while transport plays</value></data>
+  <data name="Common_PlayModeHelp" xml:space="preserve"><value>While the engine runs: plays from the start each time the engine starts, regardless of the transport. / While the transport is playing: follows the transport position.</value></data>
+  <data name="Common_RecordWhileEngine" xml:space="preserve"><value>Record while the engine runs</value></data>
+  <data name="Common_RecordWhileTransport" xml:space="preserve"><value>Record only while transport plays</value></data>
+  <data name="Common_RecordTriggerHelp" xml:space="preserve"><value>Choose one. If both are cleared, nothing is recorded.</value></data>
+  <data name="Common_GainFormat" xml:space="preserve"><value>Gain: {0:F1} dB</value></data>
+  <data name="Common_VolumeFormat" xml:space="preserve"><value>Volume: {0:F1} dB</value></data>
+  <data name="Common_Gain" xml:space="preserve"><value>Gain</value></data>
+  <data name="Settings_AudioIo_FormatToolTip" xml:space="preserve"><value>Sample format exchanged with the device API (internal processing is 32-bit float)</value></data>
+  <data name="Settings_AudioIo_Api" xml:space="preserve"><value>Sound API</value></data>
+  <data name="Settings_AudioIo_FirstChannel" xml:space="preserve"><value>First Channel (1-)</value></data>
+  <data name="Settings_AudioIo_CaptureTarget" xml:space="preserve"><value>Capture Target</value></data>
+  <data name="Settings_AudioIo_Window" xml:space="preserve"><value>Window</value></data>
+  <data name="Settings_AudioIo_ExeName" xml:space="preserve"><value>Executable Name (e.g. chrome.exe)</value></data>
+  <data name="Settings_AudioIo_LoopbackHelp" xml:space="preserve"><value>While the target is not running, the input stays silent and connects automatically when it appears. Tumiki&apos;s own sound (and its plugin bridges) is not captured.</value></data>
+  <data name="Settings_MidiIo_Channels" xml:space="preserve"><value>Receive Channels</value></data>
+  <data name="Settings_MidiIo_Timing" xml:space="preserve"><value>Timing</value></data>
+  <data name="Settings_Plugin_RestartBridge" xml:space="preserve"><value>Restart Bridge</value></data>
+  <data name="Settings_Plugin_Bridge" xml:space="preserve"><value>Run in a separate process (a crash does not affect Tumiki)</value></data>
+  <data name="Settings_Plugin_SavePreset" xml:space="preserve"><value>Save Preset...</value></data>
+  <data name="Settings_Plugin_LoadPreset" xml:space="preserve"><value>Load Preset...</value></data>
+  <data name="Settings_Plugin_UserPresets" xml:space="preserve"><value>User Presets</value></data>
+  <data name="Settings_Plugin_PresetLoad" xml:space="preserve"><value>Load</value></data>
+  <data name="Settings_Plugin_PresetSave" xml:space="preserve"><value>Save...</value></data>
+  <data name="Settings_Plugin_PresetSaveToolTip" xml:space="preserve"><value>Saves the current state under a name</value></data>
+  <data name="Settings_Plugin_Parameters" xml:space="preserve"><value>Parameters</value></data>
+  <data name="Settings_Plugin_ParameterFilterToolTip" xml:space="preserve"><value>Filter by name</value></data>
+  <data name="Settings_Plugin_ProgramChange" xml:space="preserve"><value>Program Change</value></data>
+  <data name="Settings_Plugin_ProgramMethod" xml:space="preserve"><value>Switching Method</value></data>
+  <data name="Settings_Plugin_BankSelect" xml:space="preserve"><value>Bank Select (CC0 / CC32)</value></data>
+  <data name="Settings_Plugin_SilenceBeforeSwitch" xml:space="preserve"><value>Silence the channel before switching</value></data>
+  <data name="Settings_Plugin_ProgramMap" xml:space="preserve"><value>Program Map</value></data>
+  <data name="Settings_Plugin_ProgramMapHelp" xml:space="preserve"><value>Loads registered states or files on program change.</value></data>
+  <data name="Settings_Plugin_MapChannel" xml:space="preserve"><value>Ch (0=all)</value></data>
+  <data name="Settings_Plugin_MapMsb" xml:space="preserve"><value>MSB (-1=any)</value></data>
+  <data name="Settings_Plugin_MapLsb" xml:space="preserve"><value>LSB (-1=any)</value></data>
+  <data name="Settings_Plugin_MapName" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="Settings_Plugin_MapAssignState" xml:space="preserve"><value>Assign Current State</value></data>
+  <data name="Settings_Plugin_MapAssignFile" xml:space="preserve"><value>Assign Preset File...</value></data>
+  <data name="Settings_Plugin_MidiLearn" xml:space="preserve"><value>MIDI Learn</value></data>
+  <data name="Settings_Plugin_MidiLearnHelp" xml:space="preserve"><value>Select a parameter, click &quot;Learn&quot;, then move the MIDI knob or slider (CC) you want to assign.</value></data>
+  <data name="Settings_Plugin_Learn" xml:space="preserve"><value>Learn</value></data>
+  <data name="Settings_Plugin_CancelLearn" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Settings_MidiMonitor_Title" xml:space="preserve"><value>MIDI Monitor</value></data>
+  <data name="Settings_MidiMonitor_Help" xml:space="preserve"><value>Shows the state of 16 channels and the MIDI messages that pass through. Messages are passed to the output unchanged.</value></data>
+  <data name="Settings_MidiMonitor_Open16" xml:space="preserve"><value>Open 16-Channel Monitor</value></data>
+  <data name="Settings_MidiMonitor_ShowLog" xml:space="preserve"><value>Show Log</value></data>
+  <data name="Settings_TestTone_Title" xml:space="preserve"><value>Test Tone</value></data>
+  <data name="Settings_TestTone_FrequencyFormat" xml:space="preserve"><value>Frequency: {0:F0} Hz</value></data>
+  <data name="Settings_TestTone_LevelFormat" xml:space="preserve"><value>Level: {0:F1} dB</value></data>
+  <data name="Settings_Analyzer_Title" xml:space="preserve"><value>Analyzer</value></data>
+  <data name="Settings_Analyzer_View" xml:space="preserve"><value>View</value></data>
+  <data name="Settings_Analyzer_FftLength" xml:space="preserve"><value>FFT Length (longer is finer but slower to respond)</value></data>
+  <data name="Settings_Analyzer_SmoothingFormat" xml:space="preserve"><value>Smoothing: {0:F2}</value></data>
+  <data name="Settings_Analyzer_ScopeFormat" xml:space="preserve"><value>Time Span: {0:F0} ms</value></data>
+  <data name="Settings_Keyboard_Title" xml:space="preserve"><value>On-screen Keyboard</value></data>
+  <data name="Settings_Keyboard_Help" xml:space="preserve"><value>Click the keys with the mouse to play. After clicking the keyboard, you can also play with the PC keyboard (the Z-M and Q-U rows).</value></data>
+  <data name="Settings_Keyboard_OctaveDown" xml:space="preserve"><value>Octave down</value></data>
+  <data name="Settings_Keyboard_OctaveUp" xml:space="preserve"><value>Octave up</value></data>
+  <data name="Settings_Keyboard_VelocityFormat" xml:space="preserve"><value>Velocity: {0}</value></data>
+  <data name="Settings_MidiReset_Title" xml:space="preserve"><value>MIDI Reset</value></data>
+  <data name="Settings_MidiReset_Help" xml:space="preserve"><value>Sends the system exclusive message for the selected reset to the following instrument when you click Send. Incoming MIDI is passed through unchanged.</value></data>
+  <data name="Settings_MidiReset_Kind" xml:space="preserve"><value>Reset Type</value></data>
+  <data name="Settings_MidiReset_DeviceId" xml:space="preserve"><value>Device ID (hex, 00-7F)</value></data>
+  <data name="Settings_MidiReset_DefaultId" xml:space="preserve"><value>Restore Default</value></data>
+  <data name="Settings_MidiReset_DefaultIdToolTip" xml:space="preserve"><value>7F (all devices) for GM / GM2, 10 for the others</value></data>
+  <data name="Settings_MidiReset_PreviewFormat" xml:space="preserve"><value>Data to Send: {0}</value></data>
+  <data name="Settings_MidiReset_Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Settings_Transpose_Title" xml:space="preserve"><value>MIDI Transpose</value></data>
+  <data name="Settings_Transpose_Help" xml:space="preserve"><value>Shifts note pitch in semitones.</value></data>
+  <data name="Settings_Transpose_AmountFormat" xml:space="preserve"><value>Shift: {0:+0;-0;0} semitones</value></data>
+  <data name="Settings_Transpose_KeepDrums" xml:space="preserve"><value>Do not transpose drum channels</value></data>
+  <data name="Settings_Transpose_DrumChannels" xml:space="preserve"><value>Drum Channels</value></data>
+  <data name="Settings_Transpose_DrumHelp" xml:space="preserve"><value>Decided in this order: explicit GS / XG part settings (latest wins), bank select (CC0 of 120 / 127), then the drum channels.</value></data>
+  <data name="Settings_Velocity_Title" xml:space="preserve"><value>MIDI Velocity</value></data>
+  <data name="Settings_Velocity_Help" xml:space="preserve"><value>Changes note-on velocity with a curve, a fixed value, or a range.</value></data>
+  <data name="Settings_Velocity_FixedFormat" xml:space="preserve"><value>Fixed Velocity: {0} (0 = not fixed)</value></data>
+  <data name="Settings_Velocity_MinFormat" xml:space="preserve"><value>Minimum: {0}</value></data>
+  <data name="Settings_Velocity_MaxFormat" xml:space="preserve"><value>Maximum: {0}</value></data>
+  <data name="Settings_Split_Title" xml:space="preserve"><value>MIDI Keyboard Split</value></data>
+  <data name="Settings_Split_Help" xml:space="preserve"><value>Splits notes by pitch into two outputs, &quot;Low&quot; and &quot;High&quot;. Everything other than notes (CC, pitch bend, etc.) is sent to both.</value></data>
+  <data name="Settings_Cc_Title" xml:space="preserve"><value>MIDI CC Remap</value></data>
+  <data name="Settings_Cc_Help" xml:space="preserve"><value>Changes one control change (CC) to another number, or discards it.</value></data>
+  <data name="Settings_Cc_SourceFormat" xml:space="preserve"><value>Source CC Number: {0}</value></data>
+  <data name="Settings_Cc_Discard" xml:space="preserve"><value>Discard this CC</value></data>
+  <data name="Settings_Cc_TargetFormat" xml:space="preserve"><value>Target CC Number: {0}</value></data>
+  <data name="Settings_Cc_OutMinFormat" xml:space="preserve"><value>Output at Value 0: {0}</value></data>
+  <data name="Settings_Cc_OutMaxFormat" xml:space="preserve"><value>Output at Value 127: {0} (smaller inverts)</value></data>
+  <data name="Settings_Cc_PassOthers" xml:space="preserve"><value>Pass other CCs (when off, other CCs are discarded; notes etc. still pass)</value></data>
+  <data name="Settings_Arp_Title" xml:space="preserve"><value>MIDI Arpeggiator</value></data>
+  <data name="Settings_Arp_Help" xml:space="preserve"><value>Plays the held notes one at a time at the tempo above (also while the transport is stopped).</value></data>
+  <data name="Settings_Arp_Rate" xml:space="preserve"><value>Note Length</value></data>
+  <data name="Settings_Arp_Pattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="Settings_Arp_Octaves" xml:space="preserve"><value>Range (Octaves)</value></data>
+  <data name="Settings_Arp_GateFormat" xml:space="preserve"><value>Gate (Note Length): {0:F0} %</value></data>
+  <data name="Settings_Arp_Latch" xml:space="preserve"><value>Latch (hold after releasing keys)</value></data>
+  <data name="Settings_Metronome_Title" xml:space="preserve"><value>Metronome</value></data>
+  <data name="Settings_Metronome_Help" xml:space="preserve"><value>Clicks on each beat while playing, following the tempo and time signature above. MIDI output is a wood block on channel 10 (76 on the downbeat / 77 otherwise).</value></data>
+  <data name="Settings_Metronome_Accent" xml:space="preserve"><value>Accent the downbeat</value></data>
+  <data name="Settings_Metronome_WhileStopped" xml:space="preserve"><value>Also click while stopped</value></data>
+  <data name="Settings_Mixer_Title" xml:space="preserve"><value>Mixer</value></data>
+  <data name="Settings_Mixer_Inputs" xml:space="preserve"><value>Number of Inputs (1-16)</value></data>
+  <data name="Settings_Mixer_Channels" xml:space="preserve"><value>Channels (1-8)</value></data>
+  <data name="Settings_Mixer_MasterFormat" xml:space="preserve"><value>Master: {0:F1} dB</value></data>
+  <data name="Settings_Delay_Title" xml:space="preserve"><value>Timing Offset</value></data>
+  <data name="Settings_Delay_Help" xml:space="preserve"><value>Delays audio and MIDI by the same amount. Not included in latency compensation (parallel paths are not delayed). Up to 10 seconds.</value></data>
+  <data name="Settings_Delay_AudioChannels" xml:space="preserve"><value>Audio Channels (1-32)</value></data>
+  <data name="Settings_Delay_MidiPorts" xml:space="preserve"><value>MIDI Ports (0-16)</value></data>
+  <data name="Settings_Delay_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Settings_Delay_UnitSamples" xml:space="preserve"><value>Samples</value></data>
+  <data name="Settings_Delay_Ms" xml:space="preserve"><value>Delay (ms)</value></data>
+  <data name="Settings_Delay_Samples" xml:space="preserve"><value>Delay (samples)</value></data>
+  <data name="Settings_ChannelFilter_Title" xml:space="preserve"><value>MIDI Channel Filter</value></data>
+  <data name="Settings_ChannelFilter_Channels" xml:space="preserve"><value>Channels to Pass (multiple)</value></data>
+  <data name="Settings_ChannelFilter_SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="Settings_ChannelFilter_ClearAll" xml:space="preserve"><value>Clear All</value></data>
+  <data name="Settings_ChannelFilter_PassSystem" xml:space="preserve"><value>Pass messages without a channel (SysEx, clock, etc.)</value></data>
+  <data name="Settings_ChannelFilter_Help" xml:space="preserve"><value>Channel numbers are not changed. Clearing a channel while playing silences it.</value></data>
+  <data name="Settings_Channel_Title" xml:space="preserve"><value>MIDI Channel Remap</value></data>
+  <data name="Settings_Channel_Source" xml:space="preserve"><value>Source Channel</value></data>
+  <data name="Settings_Channel_Target" xml:space="preserve"><value>Destination Channel</value></data>
+  <data name="Settings_Channel_PassOthers" xml:space="preserve"><value>Pass other channels unchanged (when off, they are discarded)</value></data>
+  <data name="Settings_LevelMeter_Title" xml:space="preserve"><value>Level Meter</value></data>
+  <data name="Settings_LevelMeter_ScaleToolTip" xml:space="preserve"><value>-60 to 0 dBFS (red above 0 dBFS)</value></data>
+  <data name="Settings_SoundFont_Title" xml:space="preserve"><value>SoundFont Player</value></data>
+  <data name="Settings_SoundFont_File" xml:space="preserve"><value>Sound File (SF2 / SFZ / WAV)</value></data>
+  <data name="Settings_SoundFont_FileHelp" xml:space="preserve"><value>The sound file is referenced, not embedded. Keep SFZ samples in their original folder layout.</value></data>
+  <data name="Settings_SoundFont_Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Settings_SoundFont_Initialize" xml:space="preserve"><value>Initialize</value></data>
+  <data name="Settings_SoundFont_InitializeToolTip" xml:space="preserve"><value>Stops all notes and reverb tails and returns to the state at load time, including the initial programs and drum settings. The sound file is not reloaded.</value></data>
+  <data name="Settings_SoundFont_VoicesToolTip" xml:space="preserve"><value>Voices in use, including releasing ones. Some programs use several voices per note.</value></data>
+  <data name="Settings_SoundFont_MaxVoices" xml:space="preserve"><value>Maximum Polyphony (1-1024)</value></data>
+  <data name="Settings_SoundFont_RootKey" xml:space="preserve"><value>Root Key (0-127 / middle C = 60)</value></data>
+  <data name="Settings_SoundFont_DrumChannel" xml:space="preserve"><value>Default Drum Channel</value></data>
+  <data name="Settings_SoundFont_DrumChannelToolTip" xml:space="preserve"><value>Channels assigned by GS / XG SysEx follow that assignment. The &quot;Initialize&quot; button returns to this setting.</value></data>
+  <data name="Settings_SoundFont_DrumBank" xml:space="preserve"><value>Recognize GS / XG drum banks</value></data>
+  <data name="Settings_SoundFont_DrumBankToolTip" xml:space="preserve"><value>Explicit normal / drum part settings by SysEx always take priority, regardless of this option.</value></data>
+  <data name="Settings_SoundFont_InitialPrograms" xml:space="preserve"><value>Initial Programs</value></data>
+  <data name="Settings_SoundFont_ProgramRange" xml:space="preserve"><value>Bank and program are 0-127</value></data>
+  <data name="Settings_SoundFont_ProgramHelp" xml:space="preserve"><value>Switches when MIDI bank / program changes are received.</value></data>
+  <data name="Settings_SoundFont_Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="Settings_FilePlayer_Title" xml:space="preserve"><value>File Player</value></data>
+  <data name="Settings_Loudness_Title" xml:space="preserve"><value>Loudness Meter</value></data>
+  <data name="Settings_Loudness_Help" xml:space="preserve"><value>ITU-R BS.1770 / EBU R128 loudness. Measures the stereo input and passes it to the output unchanged. Measurement restarts when the engine starts.</value></data>
+  <data name="Settings_Loudness_ShortTerm" xml:space="preserve"><value>Short-term (3 s)</value></data>
+  <data name="Settings_Loudness_FollowTransport" xml:space="preserve"><value>Measure only while transport plays</value></data>
+  <data name="Settings_Loudness_Note" xml:space="preserve"><value>Integrated and LRA appear 0.4 s and 3 s after measuring starts. &quot;—&quot; means not measured yet (or silence).</value></data>
+  <data name="Settings_Effect_Help" xml:space="preserve"><value>A stereo effect. Knob changes apply immediately (bypass is in the node&apos;s right-click menu).</value></data>
+  <data name="Settings_Comment_Title" xml:space="preserve"><value>Comment / Frame</value></data>
+  <data name="Settings_Comment_Help" xml:space="preserve"><value>A frame for notes about the wiring. It does not affect the sound. Drag the edges to resize; drag the header to move it together with the nodes inside. Rename the header with F2.</value></data>
+  <data name="Settings_Comment_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Settings_Comment_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Settings_Comment_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Settings_Comment_Height" xml:space="preserve"><value>Height</value></data>
+  <data name="Settings_Blocked_CrashedHelp" xml:space="preserve"><value>Not loaded because Tumiki exited while loading this plugin last time (no sound passes; connections and the previous state are kept).</value></data>
+  <data name="Settings_Blocked_Unblock" xml:space="preserve"><value>Unblock and Load</value></data>
+  <data name="Settings_Blocked_CrashedAdvice" xml:space="preserve"><value>If it still crashes when reloaded, reinstall the plugin or try another format (VST3 / VST2 / CLAP / DirectX / LV2).</value></data>
+  <data name="Settings_Blocked_UnverifiedHelp" xml:space="preserve"><value>Not loaded because this plugin was not found by a scan (no sound passes; connections and the saved state are kept).</value></data>
+  <data name="Settings_Blocked_UnverifiedWarning" xml:space="preserve"><value>Plugins run code with your user rights. In projects received from others, do not load files from unknown locations (network shares, the Downloads folder, etc.).</value></data>
+  <data name="Settings_Blocked_Trust" xml:space="preserve"><value>Trust and Load</value></data>
+  <data name="Settings_Blocked_UnverifiedAdvice" xml:space="preserve"><value>If you installed the plugin yourself, add its location to &quot;Plugin Search Folders&quot; and scan again; it will then load.</value></data>
+  <data name="Settings_MidiFilePlayer_Title" xml:space="preserve"><value>MIDI File Player</value></data>
+  <data name="Settings_MidiFilePlayer_Help" xml:space="preserve"><value>Outputs the contents of a standard MIDI file (.mid) as MIDI. Playback advances by beat position, so it normally uses the tempo shown above.</value></data>
+  <data name="Settings_MidiFilePlayer_FollowTempoToolTip" xml:space="preserve"><value>Applies the file&apos;s tempo changes to the tempo above. Only one node can do this; the one selected last wins. While an external MIDI clock is received, the external clock takes priority.</value></data>
+  <data name="Settings_MidiFilePlayer_FollowTempo" xml:space="preserve"><value>Follow the file&apos;s tempo (one node only; external clock takes priority)</value></data>
+  <data name="Settings_MidiFileRecorder_Title" xml:space="preserve"><value>MIDI File Recorder</value></data>
+  <data name="Settings_MidiFileRecorder_Help" xml:space="preserve"><value>Writes the file when recording is turned off (or the engine stops). Existing files are not overwritten; a number is added to the name.</value></data>
+  <data name="Settings_MidiFileRecorder_Resolution" xml:space="preserve"><value>Resolution (ticks per quarter note)</value></data>
+  <data name="Settings_MidiFileRecorder_ResolutionToolTip" xml:space="preserve"><value>Low resolutions (such as 96) round off fine timing. Takes effect from the next recording.</value></data>
+  <data name="Settings_MidiFileRecorder_ResolutionNote" xml:space="preserve"><value>Low values round off fine timing (from the next recording).</value></data>
+  <data name="Settings_FileRecorder_Title" xml:space="preserve"><value>File Recorder</value></data>
+  <data name="Settings_FileRecorder_RecordingFormat" xml:space="preserve"><value>Recording: {0}</value></data>
+  <data name="Settings_FileRecorder_Help" xml:space="preserve"><value>Existing files are not overwritten; each take goes to a new file with a number added to the name.</value></data>
+  <data name="Settings_FileRecorder_Format" xml:space="preserve"><value>File Format</value></data>
+  <data name="Settings_FileRecorder_FlacLevel" xml:space="preserve"><value>Compression Level</value></data>
+  <data name="Settings_FileRecorder_VorbisQuality" xml:space="preserve"><value>Vorbis Quality</value></data>
+  <data name="Settings_FileRecorder_Mp3Mode" xml:space="preserve"><value>Encoding Mode</value></data>
+  <data name="Settings_FileRecorder_SampleRate" xml:space="preserve"><value>Sample Rate</value></data>
+  <data name="Settings_FileRecorder_BitDepth" xml:space="preserve"><value>Bit Depth</value></data>
+  <data name="Settings_FileRecorder_BitRate" xml:space="preserve"><value>Bit Rate</value></data>
+  <data name="Settings_FileRecorder_Mp3Vbr" xml:space="preserve"><value>MP3 VBR Quality</value></data>
+  <data name="Settings_FileRecorder_Dither" xml:space="preserve"><value>Dithering</value></data>
+  <data name="Settings_FileRecorder_MuteDither" xml:space="preserve"><value>Stop dither during silence</value></data>
+  <data name="Main_EngineStart" xml:space="preserve"><value>▶ Start Engine</value></data>
+  <data name="Main_EngineStop" xml:space="preserve"><value>■ Stop Engine</value></data>
+  <data name="Main_Panic" xml:space="preserve"><value>Panic</value></data>
+  <data name="Main_PanicToolTip" xml:space="preserve"><value>Stops all sound (Ctrl+Shift+P). Resets instrument plugins and sends All Notes Off etc. on all channels of the MIDI outputs</value></data>
+  <data name="Main_NodesTab" xml:space="preserve"><value>Nodes</value></data>
+  <data name="Main_NodesHelp" xml:space="preserve"><value>Double-click or use the button below to add (Ctrl+K also searches plugins)</value></data>
+  <data name="Main_NodeSearchToolTip" xml:space="preserve"><value>Search by name, category, or alias (separate words with spaces to match all of them)</value></data>
+  <data name="Main_AddSelectedNode" xml:space="preserve"><value>Add Selected Node</value></data>
+  <data name="Main_PluginsTab" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Main_PluginSearchToolTip" xml:space="preserve"><value>Search by name, vendor, or tag (separate words with spaces to match all of them)</value></data>
+  <data name="Main_AddSelectedPlugin" xml:space="preserve"><value>Add Selected Plugin</value></data>
+  <data name="Main_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Main_ShowFailedPlugins" xml:space="preserve"><value>Show Failed Plugins...</value></data>
+  <data name="Main_ToggleFavorite" xml:space="preserve"><value>Toggle _Favorite</value></data>
+  <data name="Main_EditTags" xml:space="preserve"><value>Edit _Tags...</value></data>
+  <data name="Main_TagsFormat" xml:space="preserve"><value>Tags: {0}</value></data>
+  <data name="Main_NodeSettings" xml:space="preserve"><value>Node Settings</value></data>
+  <data name="Main_NodeSettingsHelp" xml:space="preserve"><value>Select a node to show its settings here.</value></data>
+  <data name="Main_DeleteNode" xml:space="preserve"><value>Delete Node (Delete)</value></data>
+  <data name="Main_CanvasHelp" xml:space="preserve"><value>Drag from port to port to connect / Alt+click a port to disconnect it / right-click a connection to delete it / right-drag to pan / mouse wheel to zoom</value></data>
+  <data name="Main_Patch" xml:space="preserve"><value>Patch</value></data>
+  <data name="Main_PatchToolTip" xml:space="preserve"><value>Switching replaces the whole graph with that patch</value></data>
+  <data name="Main_PatchNameToolTip" xml:space="preserve"><value>Patch name</value></data>
+  <data name="Main_PatchAdd" xml:space="preserve"><value>+ Copy as New</value></data>
+  <data name="Main_PatchAddToolTip" xml:space="preserve"><value>Copies the current graph and adds it as a new patch</value></data>
+  <data name="Main_Setlist" xml:space="preserve"><value>Setlist...</value></data>
+  <data name="Main_SetlistToolTip" xml:space="preserve"><value>Opens a window that lists patches in song order and switches them with large buttons or keys</value></data>
+  <data name="Main_MidiPatchSwitch" xml:space="preserve"><value>MIDI Switch...</value></data>
+  <data name="Main_MidiPatchSwitchToolTip" xml:space="preserve"><value>Settings for switching patches by MIDI program change, and the switching fade length</value></data>
+  <data name="Main_PlayToolTip" xml:space="preserve"><value>Passes tempo and position to plugins as playing</value></data>
+  <data name="Main_RewindToolTip" xml:space="preserve"><value>Return to start</value></data>
+  <data name="Main_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Main_TempoLockedToolTip" xml:space="preserve"><value>Following an external MIDI clock (Audio → MIDI Sync) or the tempo of a MIDI file player</value></data>
+  <data name="Main_TimeSignature" xml:space="preserve"><value>Time Signature</value></data>
+  <data name="Main_Position" xml:space="preserve"><value>Position (bar : beat)</value></data>
+  <data name="Main_NodeMenuOpenEditor" xml:space="preserve"><value>Open _Editor</value></data>
+  <data name="Main_NodeMenuOpenGenericEditor" xml:space="preserve"><value>Open _Generic Editor</value></data>
+  <data name="Main_NodeMenuBypass" xml:space="preserve"><value>_Bypass</value></data>
+  <data name="Main_NodeMenuUnbypass" xml:space="preserve"><value>Un_bypass</value></data>
+  <data name="Main_NodeMenuMute" xml:space="preserve"><value>_Mute</value></data>
+  <data name="Main_NodeMenuUnmute" xml:space="preserve"><value>Un_mute</value></data>
+  <data name="Main_NodeMenuRename" xml:space="preserve"><value>_Rename...</value></data>
+  <data name="Main_NodeMenuReplace" xml:space="preserve"><value>Re_place with Another Plugin...</value></data>
+  <data name="Main_NodeMenuDelete" xml:space="preserve"><value>_Delete</value></data>
+  <data name="Main_DeleteConnection" xml:space="preserve"><value>Delete Connection</value></data>
+  <data name="Main_MasterOutToolTip" xml:space="preserve"><value>Master output (goes to the master device in Audio Settings)</value></data>
+  <data name="Main_MasterInToolTip" xml:space="preserve"><value>Master input (uses the inputs of the master device&apos;s ASIO driver; silent if the master is not ASIO)</value></data>
+  <data name="Main_QuickAddTitle" xml:space="preserve"><value>Search and add nodes or plugins (↑↓ to select, Enter to add, Esc to close)</value></data>
+  <data name="Main_QuickAddSearchToolTip" xml:space="preserve"><value>Search by name, vendor, tag, or type (separate words with spaces to match all of them)</value></data>
+  <data name="Common_None" xml:space="preserve"><value>(none)</value></data>
+  <data name="Common_NotFoundSuffix" xml:space="preserve"><value>{0} (not found)</value></data>
+  <data name="Common_All" xml:space="preserve"><value>All</value></data>
+  <data name="Common_Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Common_NotApplicable" xml:space="preserve"><value>N/A</value></data>
+  <data name="Common_FollowMaster" xml:space="preserve"><value>Follow Master Device</value></data>
+  <data name="Common_On" xml:space="preserve"><value>On</value></data>
+  <data name="Common_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Common_EngineStoppedCannotSend" xml:space="preserve"><value>Cannot send because the engine is stopped.</value></data>
+  <data name="Common_SavedFile" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="Common_SaveFailed" xml:space="preserve"><value>Could not save: {0}</value></data>
+  <data name="Common_LoadedFile" xml:space="preserve"><value>Loaded: {0}</value></data>
+  <data name="Common_LoadFailed" xml:space="preserve"><value>Could not load: {0}</value></data>
+  <data name="Common_DeleteFailed" xml:space="preserve"><value>Could not delete: {0}</value></data>
+  <data name="Common_CannotLoad" xml:space="preserve"><value>Cannot load: {0}</value></data>
+  <data name="Common_AllFilesFilter" xml:space="preserve"><value>All Files</value></data>
+  <data name="Settings_Analyzer_ViewSpectrum" xml:space="preserve"><value>Spectrum</value></data>
+  <data name="Settings_Analyzer_ViewScope" xml:space="preserve"><value>Waveform (oscilloscope)</value></data>
+  <data name="Settings_AudioIo_MasterOutput" xml:space="preserve"><value>Master Output</value></data>
+  <data name="Settings_AudioIo_MasterInput" xml:space="preserve"><value>Master Input</value></data>
+  <data name="Settings_AudioIo_MasterOutputHelp" xml:space="preserve"><value>While on, output goes to the master device in Audio Settings (the sound API and device are also those of Audio Settings)</value></data>
+  <data name="Settings_AudioIo_MasterInputHelp" xml:space="preserve"><value>While on, the inputs of the master device&apos;s ASIO driver are used (the sound API and device are also those of Audio Settings). They are exchanged in the same callback as the master, so the latency is the lowest</value></data>
+  <data name="Settings_AudioIo_HeaderOutput" xml:space="preserve"><value>Audio Output</value></data>
+  <data name="Settings_AudioIo_HeaderInput" xml:space="preserve"><value>Audio Input</value></data>
+  <data name="Settings_AudioIo_TargetExcludeSelf" xml:space="preserve"><value>All sound except Tumiki</value></data>
+  <data name="Settings_AudioIo_TargetWindow" xml:space="preserve"><value>A window (that process and its child processes)</value></data>
+  <data name="Settings_AudioIo_TargetExecutable" xml:space="preserve"><value>An executable name (that process and its child processes)</value></data>
+  <data name="Settings_AudioIo_FormatUnknownDevice" xml:space="preserve"><value>Fs / bit depth: unknown (device not running)</value></data>
+  <data name="Settings_AudioIo_FormatUnknownEngine" xml:space="preserve"><value>Fs / bit depth: unknown (engine stopped)</value></data>
+  <data name="Settings_AudioIo_DitherSuffix" xml:space="preserve"><value> / Dither: {0}</value></data>
+  <data name="Settings_AudioIo_Unknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="Settings_AudioIo_NoTarget" xml:space="preserve"><value>No target selected</value></data>
+  <data name="Settings_AudioIo_StartsWithEngine" xml:space="preserve"><value>Capturing starts when the engine starts</value></data>
+  <data name="Settings_AudioIo_MasterNotAsio" xml:space="preserve"><value>No input because the master device is not ASIO</value></data>
+  <data name="Settings_AudioIo_DriverNoInput" xml:space="preserve"><value>This driver has no inputs</value></data>
+  <data name="Settings_Comment_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Settings_Comment_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Settings_Comment_Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Settings_Comment_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Settings_Comment_Gray" xml:space="preserve"><value>Gray</value></data>
+  <data name="Api_WasapiShared" xml:space="preserve"><value>WASAPI Shared</value></data>
+  <data name="Api_WasapiExclusive" xml:space="preserve"><value>WASAPI Exclusive</value></data>
+  <data name="Api_WasapiLoopback" xml:space="preserve"><value>WASAPI Loopback</value></data>
+  <data name="Api_WasapiProcessLoopback" xml:space="preserve"><value>WASAPI Process Loopback</value></data>
+  <data name="Settings_FilePlayer_Filter" xml:space="preserve"><value>Audio Files</value></data>
+  <data name="Settings_MidiFile_Filter" xml:space="preserve"><value>MIDI Files</value></data>
+  <data name="Settings_FileRecorder_DitherFallback" xml:space="preserve"><value>{0} is not available at {1} Hz, so TPDF is used.</value></data>
+  <data name="Settings_FileRecorder_FlacFast" xml:space="preserve"><value>0 (fast)</value></data>
+  <data name="Settings_FileRecorder_FlacSmall" xml:space="preserve"><value>8 (smallest)</value></data>
+  <data name="Settings_FileRecorder_VorbisLow" xml:space="preserve"><value>0 (low quality)</value></data>
+  <data name="Settings_FileRecorder_VorbisHigh" xml:space="preserve"><value>10 (high quality)</value></data>
+  <data name="Settings_FileRecorder_Mp3VbrBest" xml:space="preserve"><value>0 (best quality)</value></data>
+  <data name="Settings_FileRecorder_Mp3VbrWorst" xml:space="preserve"><value>9 (lowest quality)</value></data>
+  <data name="Settings_FileRecorder_NotRecording" xml:space="preserve"><value>Not recording</value></data>
+  <data name="Settings_FileRecorder_BitRateAuto" xml:space="preserve"><value>Auto (encoder default)</value></data>
+  <data name="Settings_FileRecorder_FormatUnavailable" xml:space="preserve"><value>This recording format is not available in this environment</value></data>
+  <data name="Settings_FileRecorder_SaveFilter" xml:space="preserve"><value>{0} Files</value></data>
+  <data name="Settings_FileRecorder_DroppedFrames" xml:space="preserve"><value>{0} ({1} frames were lost because writing could not keep up)</value></data>
+  <data name="Settings_MidiFileRecorder_DefaultResolution" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="Settings_MidiIo_TimingStable" xml:space="preserve"><value>Stable (less jitter)</value></data>
+  <data name="Settings_MidiIo_TimingLowLatency" xml:space="preserve"><value>Low latency (some jitter)</value></data>
+  <data name="Settings_MidiIo_LowLatencyHelp" xml:space="preserve"><value>Incoming MIDI is used right at the start of the next block. It sounds sooner, but timing can jitter by up to one audio callback interval.</value></data>
+  <data name="Settings_MidiIo_StableHelp" xml:space="preserve"><value>MIDI is used with the intervals it arrived at. There is no jitter, but the latency is a little longer.</value></data>
+  <data name="Settings_MidiIo_SharedLowLatency" xml:space="preserve"><value>Another MIDI input node receives this device with low latency, so this node uses low latency too.</value></data>
+  <data name="Settings_MidiIo_HeaderOutput" xml:space="preserve"><value>MIDI Output</value></data>
+  <data name="Settings_MidiIo_HeaderInput" xml:space="preserve"><value>MIDI Input</value></data>
+  <data name="Settings_Channel_Keep" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="Settings_MidiReset_DeviceIdError" xml:space="preserve"><value>Enter a hexadecimal value from 00 to 7F.</value></data>
+  <data name="Settings_MidiReset_QueueFull" xml:space="preserve"><value>The send queue is full. Wait a moment and try again.</value></data>
+  <data name="Settings_MidiReset_Sent" xml:space="preserve"><value>Sent {0}.</value></data>
+  <data name="Settings_Velocity_CurveSoft" xml:space="preserve"><value>Curve: {0:F2} (soft: soft notes get quieter)</value></data>
+  <data name="Settings_Velocity_CurveHard" xml:space="preserve"><value>Curve: {0:F2} (hard: soft notes get louder)</value></data>
+  <data name="Settings_Velocity_CurveLinear" xml:space="preserve"><value>Curve: 1.00 (linear)</value></data>
+  <data name="Settings_Split_PointFormat" xml:space="preserve"><value>Split point: {0} ({1}). Lower notes go to &quot;Low&quot;, this note and above go to &quot;High&quot;</value></data>
+  <data name="Settings_MidiLearn_SelectParameter" xml:space="preserve"><value>Select the parameter to assign</value></data>
+  <data name="Settings_MidiLearn_MoveCc" xml:space="preserve"><value>Move the CC to assign to &quot;{0}&quot; (it must arrive at the node&apos;s MIDI input)</value></data>
+  <data name="Settings_MidiLearn_Assigned" xml:space="preserve"><value>Assigned: {0}</value></data>
+  <data name="Settings_Parameters_ReadFailed" xml:space="preserve"><value>Cannot read parameters: {0}</value></data>
+  <data name="Settings_Parameters_None" xml:space="preserve"><value>No parameters to control</value></data>
+  <data name="Settings_Parameters_Count" xml:space="preserve"><value>{0}</value></data>
+  <data name="Settings_Parameters_SetFailed" xml:space="preserve"><value>Could not set the parameter: {0}</value></data>
+  <data name="Settings_Preset_SaveUserTitle" xml:space="preserve"><value>Save User Preset</value></data>
+  <data name="Settings_Preset_SaveUserPrompt" xml:space="preserve"><value>Saves the current state under this name. An existing preset with the same name is overwritten.</value></data>
+  <data name="Settings_Preset_NameRequired" xml:space="preserve"><value>Enter a preset name</value></data>
+  <data name="Settings_Preset_OverwriteConfirm" xml:space="preserve"><value>&quot;{0}&quot; already exists. Overwrite it?</value></data>
+  <data name="Settings_Preset_UserPresets" xml:space="preserve"><value>User Presets</value></data>
+  <data name="Settings_Preset_UserSaved" xml:space="preserve"><value>Saved user preset &quot;{0}&quot;</value></data>
+  <data name="Settings_Preset_UserLoaded" xml:space="preserve"><value>Loaded user preset &quot;{0}&quot;</value></data>
+  <data name="Settings_Preset_DeleteConfirm" xml:space="preserve"><value>Delete user preset &quot;{0}&quot;?</value></data>
+  <data name="Settings_Preset_UserDeleted" xml:space="preserve"><value>Deleted user preset &quot;{0}&quot;</value></data>
+  <data name="Settings_Program_ModeAuto" xml:space="preserve"><value>Auto (recommended)</value></data>
+  <data name="Settings_Program_ModeParameter" xml:space="preserve"><value>Program parameter (VST3)</value></data>
+  <data name="Settings_Program_ModeClapPreset" xml:space="preserve"><value>Load preset (CLAP)</value></data>
+  <data name="Settings_Program_ModeLv2Preset" xml:space="preserve"><value>Load preset (LV2)</value></data>
+  <data name="Settings_Program_ModePassthrough" xml:space="preserve"><value>Pass as MIDI</value></data>
+  <data name="Settings_Program_ModeMap" xml:space="preserve"><value>Program map only</value></data>
+  <data name="Settings_Program_ModeIgnore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="Settings_Program_BankNone" xml:space="preserve"><value>Do not add</value></data>
+  <data name="Settings_Program_BankMsb" xml:space="preserve"><value>Add MSB × 128</value></data>
+  <data name="Settings_Program_BankLsb" xml:space="preserve"><value>Add LSB × 128</value></data>
+  <data name="Settings_Program_BankMsbLsb" xml:space="preserve"><value>Add (MSB × 128 + LSB) × 128</value></data>
+  <data name="Settings_Program_Received" xml:space="preserve"><value>  Received: bank {0}/{1}, PC {2}</value></data>
+  <data name="Settings_Program_NotReceived" xml:space="preserve"><value>  Nothing received</value></data>
+  <data name="Settings_Program_OutOfRange" xml:space="preserve"><value>→ Ignored (out of range)</value></data>
+  <data name="Settings_Program_Selected" xml:space="preserve"><value>→ Selected #{0}</value></data>
+  <data name="Settings_Program_LoadedMap" xml:space="preserve"><value>→ Loaded from program map</value></data>
+  <data name="Settings_Program_Forwarded" xml:space="preserve"><value>→ Passed as MIDI</value></data>
+  <data name="Settings_Program_Swallowed" xml:space="preserve"><value>→ Ignored</value></data>
+  <data name="Settings_Program_BankByPlugin" xml:space="preserve"><value>(bank handled by the plugin)</value></data>
+  <data name="Settings_Program_Current" xml:space="preserve"><value>  Now: #{0}</value></data>
+  <data name="Settings_Program_CurrentNamed" xml:space="preserve"><value>  Now: #{0} &quot;{1}&quot;</value></data>
+  <data name="Settings_Program_Source" xml:space="preserve"><value>  Method: {0}</value></data>
+  <data name="Settings_Program_NoStateToSave" xml:space="preserve"><value>Cannot save the state because the plugin is not loaded</value></data>
+  <data name="Settings_Program_CurrentState" xml:space="preserve"><value>Current state</value></data>
+  <data name="Settings_Program_MapAdded" xml:space="preserve"><value>Added to the program map: {0}</value></data>
+  <data name="Settings_Program_MapAllChannels" xml:space="preserve"><value>All ch</value></data>
+  <data name="Settings_Program_MapEntry" xml:space="preserve"><value>{0} bank {1}/{2} program {3} → {4}{5}</value></data>
+  <data name="Settings_Program_MapEntryState" xml:space="preserve"><value> (state)</value></data>
+  <data name="Settings_Program_MapEntryFile" xml:space="preserve"><value> (file)</value></data>
+  <data name="Settings_Plugin_InfoLine" xml:space="preserve"><value>{0} / latency {1} samples ({2:F1} ms)</value></data>
+  <data name="Settings_Plugin_LoadingProgram" xml:space="preserve"><value>Loading program...</value></data>
+  <data name="Settings_Plugin_ProgramFailed" xml:space="preserve"><value>Program change failed: {0}</value></data>
+  <data name="Settings_Plugin_BridgeRunning" xml:space="preserve"><value>running</value></data>
+  <data name="Settings_Plugin_BridgeStopped" xml:space="preserve"><value>stopped</value></data>
+  <data name="Settings_Plugin_MissedBlocks" xml:space="preserve"><value> / missed blocks {0}</value></data>
+  <data name="Settings_Plugin_BridgeRestarted" xml:space="preserve"><value>Bridge restarted</value></data>
+  <data name="Settings_Plugin_BridgeRestartFailed" xml:space="preserve"><value>Could not restart: {0}</value></data>
+  <data name="Settings_SoundFont_DrumDisabled" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings_SoundFont_VoiceCount" xml:space="preserve"><value>Current polyphony: {0} / {1}</value></data>
+  <data name="Settings_SoundFont_Filter" xml:space="preserve"><value>Sound Files</value></data>
+  <data name="Settings_SoundFont_PresetList" xml:space="preserve"><value>Preset List</value></data>
+  <data name="Settings_SoundFont_CatalogList" xml:space="preserve"><value>Instrument Layout</value></data>
+  <data name="Settings_SoundFont_LoadFailed" xml:space="preserve"><value>Load failed: {0}</value></data>
+  <data name="Settings_SoundFont_Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Settings_Delay_ConversionMs" xml:space="preserve"><value>= {0} samples ({1})</value></data>
+  <data name="Main_Stop" xml:space="preserve"><value>■ Stop</value></data>
+  <data name="Main_Play" xml:space="preserve"><value>▶ Play</value></data>
+  <data name="Main_TempoFromFile" xml:space="preserve"><value>File tempo</value></data>
+  <data name="Main_ExternalSync" xml:space="preserve"><value>External sync</value></data>
+  <data name="Main_ExternalSyncWaiting" xml:space="preserve"><value>External sync (waiting for clock)</value></data>
+  <data name="Main_EngineRunning" xml:space="preserve"><value>Running: {0} / {1} Hz / output {2} / {3} samples ({4:F1} ms) / load {5:F0}%</value></data>
+  <data name="Main_EngineUnknownFormat" xml:space="preserve"><value>unknown</value></data>
+  <data name="Main_EngineLoadToolTip" xml:space="preserve"><value>Load: time taken to process one block ÷ the block duration (now {0:F1} ms). Dropouts occur as it approaches 100%.
+Measured on the single audio processing thread, including time spent waiting for plugins in separate processes.
+This is different from the CPU usage in Task Manager (a share of the whole PC).</value></data>
+  <data name="Main_MidiInputLatency" xml:space="preserve"><value> / MIDI input latency about {0:F1} ms</value></data>
+  <data name="Main_MidiInputLatencyLow" xml:space="preserve"><value> / MIDI input latency (low latency) about {0:F1}-{1:F1} ms</value></data>
+  <data name="Main_EngineStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Main_PluginsLoading" xml:space="preserve"><value> / loading plugins ({0})</value></data>
+  <data name="Main_UntitledTitle" xml:space="preserve"><value>Untitled* - Tumiki</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common_Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Common_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Common_EngineStartStop" xml:space="preserve"><value>Start / Stop Engine</value></data>
+  <data name="Common_LockToolTip" xml:space="preserve"><value>Prevents accidental touches during a performance. MIDI and OSC control still work (not saved)</value></data>
+  <data name="Common_TitleToolTip" xml:space="preserve"><value>Title (node name if empty)</value></data>
+  <data name="ProgramStrip_Previous" xml:space="preserve"><value>Previous program</value></data>
+  <data name="ProgramStrip_Next" xml:space="preserve"><value>Next program</value></data>
+  <data name="AudioSettings_Title" xml:space="preserve"><value>Audio Settings</value></data>
+  <data name="AudioSettings_MasterDevice" xml:space="preserve"><value>Master Device (the output device that drives the whole graph)</value></data>
+  <data name="AudioSettings_SampleRate" xml:space="preserve"><value>Sample Rate (Hz)</value></data>
+  <data name="AudioSettings_BlockSize" xml:space="preserve"><value>Block Size (samples)</value></data>
+  <data name="AudioSettings_AsioNote" xml:space="preserve"><value>With ASIO, the driver&apos;s buffer size is used.</value></data>
+  <data name="AudioSettings_BufferLength" xml:space="preserve"><value>Buffer Length (ms, WinMM / DirectSound / WASAPI)</value></data>
+  <data name="Blocked_Title" xml:space="preserve"><value>Blocked Plugins</value></data>
+  <data name="Blocked_Help" xml:space="preserve"><value>These plugins crashed Tumiki while loading. They are not loaded until unblocked. When unblocked, their nodes in the graph are reloaded right away.</value></data>
+  <data name="Blocked_None" xml:space="preserve"><value>No blocked plugins.</value></data>
+  <data name="Blocked_RecordedAtFormat" xml:space="preserve"><value>Recorded: {0:yyyy/MM/dd HH:mm}</value></data>
+  <data name="Blocked_Unblock" xml:space="preserve"><value>Unblock</value></data>
+  <data name="External_Title" xml:space="preserve"><value>External Control (OSC / MIDI)</value></data>
+  <data name="External_OscEnabled" xml:space="preserve"><value>Receive OSC</value></data>
+  <data name="External_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="External_OscRemote" xml:space="preserve"><value>Also receive from other devices on the network (tablets, etc.)</value></data>
+  <data name="External_OscRemoteToolTip" xml:space="preserve"><value>When off, only apps on this PC can send. When on, Windows Firewall may ask for confirmation.</value></data>
+  <data name="External_OscHelp" xml:space="preserve"><value>Addresses: /transport/play /transport/stop /transport/toggle /tempo &lt;BPM&gt; /panic /patch &lt;number (from 0)&gt; /patch/next /patch/prev /node/&lt;node name&gt;/mute|bypass &lt;0|1&gt; (toggles without an argument) /node/&lt;node name&gt;/gain &lt;dB&gt;. Spaces in node names are read as _ (name nodes with right-click or F2). With &quot;also receive from other devices&quot; on, any device on the same network can send, so use it only on a trusted network. Clicking OK reopens the receiver with the new settings.</value></data>
+  <data name="External_AddMapping" xml:space="preserve"><value>Add Mapping</value></data>
+  <data name="External_MidiMappings" xml:space="preserve"><value>MIDI Mappings</value></data>
+  <data name="External_MidiHelp" xml:space="preserve"><value>Assigns CCs or notes to actions. Click &quot;Learn&quot; and move the knob or button to assign; its number is remembered (while the engine runs and the device is open).</value></data>
+  <data name="External_NoMappings" xml:space="preserve"><value>No mappings.</value></data>
+  <data name="External_Number" xml:space="preserve"><value>Number (0-127)</value></data>
+  <data name="External_Learning" xml:space="preserve"><value>Learning…</value></data>
+  <data name="External_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="External_TargetNode" xml:space="preserve"><value>Target Node</value></data>
+  <data name="External_Toggle" xml:space="preserve"><value>Toggle on each press (off: only while held)</value></data>
+  <data name="External_PatchNumber" xml:space="preserve"><value>Patch Number (from 0)</value></data>
+  <data name="GenericEditor_KeysToolTip" xml:space="preserve"><value>Up/Down to select / Left/Right to adjust / Shift+Left/Right for fine adjustment (continuous values) / Shift+drag for fine adjustment</value></data>
+  <data name="MidiMonitor_Title16" xml:space="preserve"><value>MIDI Monitor — 16 Channels</value></data>
+  <data name="MidiMonitor_Legend" xml:space="preserve"><value>Green: key down  Orange: held by sustain  —: not received  Program names are GM reference names. Keys and velocities are observed MIDI values.</value></data>
+  <data name="MidiMonitor_RowToolTip" xml:space="preserve"><value>Click a row to show that channel&apos;s details below. The instrument&apos;s actual volume and reverb are not shown.</value></data>
+  <data name="MidiMonitor_LogTitle" xml:space="preserve"><value>Received Log (latest 40, newest first)</value></data>
+  <data name="MidiSync_Title" xml:space="preserve"><value>MIDI Clock Sync</value></data>
+  <data name="MidiSync_Send" xml:space="preserve"><value>Send Clock</value></data>
+  <data name="MidiSync_SendHelp" xml:space="preserve"><value>Sends clock (24 per quarter note), Start, Stop, Continue, and Song Position to the checked MIDI outputs, following the tempo and playback of the main window.</value></data>
+  <data name="MidiSync_NoOutputs" xml:space="preserve"><value>No MIDI outputs found</value></data>
+  <data name="MidiSync_SongPosition" xml:space="preserve"><value>Send Song Position when playing from the middle or after moving the position while stopped</value></data>
+  <data name="MidiSync_ClockWhileStopped" xml:space="preserve"><value>Send clock while stopped</value></data>
+  <data name="MidiSync_Follow" xml:space="preserve"><value>Follow Clock</value></data>
+  <data name="MidiSync_FollowHelp" xml:space="preserve"><value>Follows tempo, playback, and position from the clock of the selected MIDI input. While following, the tempo and play buttons are disabled.</value></data>
+  <data name="MidiSync_FollowTransport" xml:space="preserve"><value>Start and stop playback following Start, Stop, and Continue</value></data>
+  <data name="PatchSwitch_Title" xml:space="preserve"><value>Switch Patches by MIDI</value></data>
+  <data name="PatchSwitch_Help" xml:space="preserve"><value>When a program change arrives from the selected MIDI device, the whole graph switches to the patch with that number (0 is the first). The current graph keeps playing until the new plugins have loaded.</value></data>
+  <data name="PatchSwitch_Enabled" xml:space="preserve"><value>Switch patches by MIDI</value></data>
+  <data name="PatchSwitch_Fade" xml:space="preserve"><value>Fade when switching (ms; 0 = no fade)</value></data>
+  <data name="PerformanceAdd_Title" xml:space="preserve"><value>Add Item to Performance View</value></data>
+  <data name="PerformanceAdd_Node" xml:space="preserve"><value>Node (in the current patch)</value></data>
+  <data name="PerformanceAdd_NoNodes" xml:space="preserve"><value>No usable nodes. Place a node in the graph first.</value></data>
+  <data name="PerformanceAdd_Parameter" xml:space="preserve"><value>Parameter / Knob</value></data>
+  <data name="PerformanceAdd_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Performance_Title" xml:space="preserve"><value>Performance</value></data>
+  <data name="Performance_Momentary" xml:space="preserve"><value>M (momentary)</value></data>
+  <data name="Performance_ShortTerm" xml:space="preserve"><value>S (short-term)</value></data>
+  <data name="Performance_Integrated" xml:space="preserve"><value>I (integrated)</value></data>
+  <data name="Performance_OpenInWindow" xml:space="preserve"><value>Open in Window</value></data>
+  <data name="Performance_Narrower" xml:space="preserve"><value>Narrower</value></data>
+  <data name="Performance_Wider" xml:space="preserve"><value>Wider</value></data>
+  <data name="Performance_MoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="Performance_MoveLater" xml:space="preserve"><value>Move later</value></data>
+  <data name="Performance_RemoveTile" xml:space="preserve"><value>Remove this tile</value></data>
+  <data name="Performance_EngineStopped" xml:space="preserve"><value>Engine Stopped</value></data>
+  <data name="Performance_EngineRunning" xml:space="preserve"><value>Engine Running</value></data>
+  <data name="Performance_PanicToolTip" xml:space="preserve"><value>Stops all sound (Ctrl+Shift+P)</value></data>
+  <data name="Performance_EditMode" xml:space="preserve"><value>Edit Mode</value></data>
+  <data name="Performance_EditModeToolTip" xml:space="preserve"><value>When off, the view is in &quot;show&quot; mode: tiles cannot be added, removed, or reordered (knobs and buttons still work)</value></data>
+  <data name="Performance_Lock" xml:space="preserve"><value>Lock (also knobs and buttons)</value></data>
+  <data name="Performance_AddItem" xml:space="preserve"><value>+ Add Item…</value></data>
+  <data name="Performance_FullScreen" xml:space="preserve"><value>Full Screen (F11)</value></data>
+  <data name="Performance_Empty" xml:space="preserve"><value>No tiles. Use &quot;+ Add Item…&quot; to add meters, knobs, buttons, or plugin editors.</value></data>
+  <data name="PluginPicker_Title" xml:space="preserve"><value>Replace with Another Plugin</value></data>
+  <data name="PluginPicker_Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="PluginPicker_Help" xml:space="preserve"><value>Connections are carried over to ports with the same name (MIDI / 1 / 2 …). Connections on ports that do not match are removed. The plugin state is not carried over. You can undo this.</value></data>
+  <data name="PluginPicker_SearchToolTip" xml:space="preserve"><value>Search by name, vendor, tag, or format (separate words with spaces to match all of them)</value></data>
+  <data name="OpenCheck_Title" xml:space="preserve"><value>Check Before Opening the Project</value></data>
+  <data name="OpenCheck_Safe" xml:space="preserve"><value>Open _Safely</value></data>
+  <data name="OpenCheck_AsIs" xml:space="preserve"><value>_Open As Is</value></data>
+  <data name="OpenCheck_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OpenCheck_Help" xml:space="preserve"><value>&quot;Open Safely&quot; disarms recording, limits OSC to this PC, and does not read files on the network (the paths are kept, so you can use them by choosing the files again in the settings). Files opened with &quot;Open As Is&quot; are remembered and not asked about again until their contents change.</value></data>
+  <data name="OpenCheck_Intro" xml:space="preserve"><value>This project contains settings that do the following when opened. If you received the file from someone else, choose &quot;Open Safely&quot;.</value></data>
+  <data name="SearchPaths_Title" xml:space="preserve"><value>Plugin Search Folders</value></data>
+  <data name="SearchPaths_Help" xml:space="preserve"><value>Searches the checked folders for VST3, VST2, CLAP, and LV2 plugins. Uncheck a default folder to stop searching it. Added folders are searched for all formats. DirectX plugins (DX / DXi) are found from their Windows registration, not from folders.</value></data>
+  <data name="SearchPaths_RescanNote" xml:space="preserve"><value>Clicking OK rescans.</value></data>
+  <data name="SearchPaths_Add" xml:space="preserve"><value>_Add...</value></data>
+  <data name="SearchPaths_Remove" xml:space="preserve"><value>_Remove</value></data>
+  <data name="SearchPaths_RemoveToolTip" xml:space="preserve"><value>Only added folders can be removed</value></data>
+  <data name="SearchPaths_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="SearchPaths_NotFound" xml:space="preserve"><value>This folder was not found</value></data>
+  <data name="Setlist_Title" xml:space="preserve"><value>Setlist</value></data>
+  <data name="Setlist_Previous" xml:space="preserve"><value>◀ Previous</value></data>
+  <data name="Setlist_PreviousToolTip" xml:space="preserve"><value>Previous patch (← / PageUp)</value></data>
+  <data name="Setlist_Next" xml:space="preserve"><value>Next ▶</value></data>
+  <data name="Setlist_NextToolTip" xml:space="preserve"><value>Next patch (→ / PageDown)</value></data>
+  <data name="Setlist_Lock" xml:space="preserve"><value>Lock (no switching by buttons or keys)</value></data>
+  <data name="Setlist_Wrap" xml:space="preserve"><value>Wrap around at the ends</value></data>
+  <data name="Setlist_WrapToolTip" xml:space="preserve"><value>When off, &quot;Next&quot; stops at the last patch (saved in the project)</value></data>
+  <data name="Setlist_Topmost" xml:space="preserve"><value>Always on Top</value></data>
+  <data name="Setlist_PcToolTip" xml:space="preserve"><value>MIDI program change number (changes when reordered)</value></data>
+  <data name="Setlist_MemoToolTip" xml:space="preserve"><value>Notes per song (tempo, reminders, etc.)</value></data>
+  <data name="Setlist_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Setlist_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Setlist_KeysHelp" xml:space="preserve"><value>Keys: ← / → (or PageUp / PageDown) for previous / next, number keys 1-9 for that number (not while typing in a note). Reordering changes which patch an external-control mapping with a &quot;patch number&quot; points to.</value></data>
+  <data name="Setlist_PcHelp" xml:space="preserve"><value>&quot;PC n&quot; is the MIDI program change number (receiving n switches to that row). Reordering changes which patch each number points to.</value></data>
+  <data name="SoundFontCatalog_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SoundFontCatalog_SearchToolTip" xml:space="preserve"><value>Filters by name, number, sample name, or condition.</value></data>
+  <data name="SoundFontCatalog_ReadOnly" xml:space="preserve"><value>Read-only. Selecting an item does not change the sound. Note numbers, banks, and programs start at 0.</value></data>
+  <data name="Version_Title" xml:space="preserve"><value>About Tumiki</value></data>
+  <data name="Version_MitNote" xml:space="preserve"><value>You may use, modify, and redistribute it under the terms of the MIT License. It comes with no warranty.</value></data>
+  <data name="Version_ThirdPartyNote" xml:space="preserve"><value>Third-party software is subject to its own license terms.</value></data>
+  <data name="Version_License" xml:space="preserve"><value>License</value></data>
+  <data name="Version_ThirdParty" xml:space="preserve"><value>Third-Party Software</value></data>
+  <data name="SdkTerms_Title" xml:space="preserve"><value>Windows SDK Component License Terms</value></data>
+  <data name="SdkTerms_Intro" xml:space="preserve"><value>Tumiki includes components of the Microsoft Windows SDK .NET because it uses the WinRT MIDI API.</value></data>
+  <data name="SdkTerms_Review" xml:space="preserve"><value>Please review the Windows SDK license terms below. They apply to the included components, separately from Tumiki&apos;s own MIT License.</value></data>
+  <data name="SdkTerms_Agree" xml:space="preserve"><value>I agree to the license terms of the Windows SDK components.</value></data>
+  <data name="SdkTerms_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="SdkTerms_AgreeAndStart" xml:space="preserve"><value>Agree and Start</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Common_NotFoundItem" xml:space="preserve"><value>(not found)</value></data>
+  <data name="Common_PluginNotLoaded" xml:space="preserve"><value>The plugin is not loaded</value></data>
+  <data name="Common_NoEditor" xml:space="preserve"><value>This plugin has no editor</value></data>
+  <data name="Common_LicenseFileMissing" xml:space="preserve"><value>Could not read {0}. Check that the distribution includes the license documents.</value></data>
+  <data name="MidiMonitor_ViewToolTip" xml:space="preserve"><value>Click a row or use the Up/Down keys to select a channel</value></data>
+  <data name="MidiMonitor_VelVoices" xml:space="preserve"><value>Vel / Voices</value></data>
+  <data name="MidiMonitor_KeyboardLabel" xml:space="preserve"><value>Keys 0-127 (C4=60)</value></data>
+  <data name="MidiMonitor_NotReceived" xml:space="preserve"><value>Not received</value></data>
+  <data name="MidiMonitor_TitleFormat" xml:space="preserve"><value>MIDI Monitor — {0}</value></data>
+  <data name="MidiMonitor_StatusFormat" xml:space="preserve"><value>16-channel monitor  Mode: {0}  Received: {1:N0}</value></data>
+  <data name="MidiMonitor_PartDrum" xml:space="preserve"><value>Drum</value></data>
+  <data name="MidiMonitor_PartNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="MidiMonitor_Held" xml:space="preserve"><value>(held)</value></data>
+  <data name="MidiMonitor_DetailFormat" xml:space="preserve"><value>ch{0}  Part: {1}  Bank MSB/LSB: {2}/{3}  Program: {4} (shown as 1-128)</value></data>
+  <data name="MidiMonitor_NotesFormat" xml:space="preserve"><value>Notes (C4=60): {0}</value></data>
+  <data name="MidiMonitor_NoNotes" xml:space="preserve"><value>none</value></data>
+  <data name="Slider_LabelToolTip" xml:space="preserve"><value>Click or press Enter to type a value</value></data>
+  <data name="Slider_ToolTip" xml:space="preserve"><value>Drag to adjust / Shift+drag for fine adjustment / arrow keys for one step</value></data>
+  <data name="Slider_InputToolTip" xml:space="preserve"><value>Enter or move focus to confirm / Esc to cancel</value></data>
+  <data name="Slider_RangeToolTip" xml:space="preserve"><value>Enter a number from {0} to {1}. Press Esc to restore the original value.</value></data>
+  <data name="EditorMenu_Scale" xml:space="preserve"><value>Display Scale</value></data>
+  <data name="PluginPicker_Message" xml:space="preserve"><value>Which plugin should replace &quot;{0}&quot;?</value></data>
+  <data name="OpenCheck_ArmedRecorder" xml:space="preserve"><value>Armed recorder: {0} (recording starts as soon as the engine runs)</value></data>
+  <data name="OpenCheck_SaveTo" xml:space="preserve"><value>Destination: {0}</value></data>
+  <data name="OpenCheck_RemoteOsc" xml:space="preserve"><value>OSC is received from other devices on the network (anyone on the same network can control it)</value></data>
+  <data name="OpenCheck_Url" xml:space="preserve"><value>URL: {0} (URLs are not loaded; choose the file again)</value></data>
+  <data name="OpenCheck_NetworkFile" xml:space="preserve"><value>File on the network: {0} (just opening it may send your Windows credentials)</value></data>
+  <data name="SoundFontCatalog_Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="SoundFontCatalog_Program" xml:space="preserve"><value>Program</value></data>
+  <data name="SoundFontCatalog_PresetName" xml:space="preserve"><value>Preset Name</value></data>
+  <data name="SoundFontCatalog_Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="SoundFontCatalog_PresetInfo" xml:space="preserve"><value>Preset Information</value></data>
+  <data name="SoundFontCatalog_Number" xml:space="preserve"><value>No.</value></data>
+  <data name="SoundFontCatalog_Sample" xml:space="preserve"><value>Sample</value></data>
+  <data name="SoundFontCatalog_KeyRange" xml:space="preserve"><value>Key Range</value></data>
+  <data name="SoundFontCatalog_Velocity" xml:space="preserve"><value>Velocity</value></data>
+  <data name="SoundFontCatalog_RootKey" xml:space="preserve"><value>Root Key</value></data>
+  <data name="SoundFontCatalog_Keyswitch" xml:space="preserve"><value>Keyswitch</value></data>
+  <data name="SoundFontCatalog_Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="SoundFontCatalog_Conditions" xml:space="preserve"><value>Conditions</value></data>
+  <data name="SoundFontCatalog_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="SoundFontCatalog_RegionInfo" xml:space="preserve"><value>Region definition (opcodes after inheritance, including unsupported ones; the ranges and conditions above are NAudio&apos;s interpretation)</value></data>
+  <data name="SoundFontCatalog_Count" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Version_ShowFile" xml:space="preserve"><value>Show {0}</value></data>
+  <data name="Manual_Title" xml:space="preserve"><value>Manual</value></data>
+  <data name="Manual_NotFound" xml:space="preserve"><value>The manual was not found. Check that the distribution includes manual/index.html.</value></data>
+  <data name="Manual_OpenFailed" xml:space="preserve"><value>Could not open the manual.
+{0}</value></data>
+  <data name="Editor_ShownInPerformance" xml:space="preserve"><value>Shown in the Performance view</value></data>
+  <data name="AudioSettings_DitherFallback" xml:space="preserve"><value>{0} is not available at {1} Hz, so TPDF is used.</value></data>
+  <data name="AudioSettings_DefaultDevice" xml:space="preserve"><value>(default device)</value></data>
+  <data name="AudioSettings_NoOutputDevice" xml:space="preserve"><value>No output device is selected.</value></data>
+  <data name="AudioSettings_NoFormats" xml:space="preserve"><value>No supported output format was found.</value></data>
+  <data name="AudioSettings_FormatsFailed" xml:space="preserve"><value>Cannot get the supported formats: {0}</value></data>
+  <data name="External_SourceNote" xml:space="preserve"><value>Note</value></data>
+  <data name="External_Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="External_Bypass" xml:space="preserve"><value>Bypass</value></data>
+  <data name="External_Gain" xml:space="preserve"><value>Gain (Gain node)</value></data>
+  <data name="External_TransportToggle" xml:space="preserve"><value>Toggle Play / Stop</value></data>
+  <data name="External_Play" xml:space="preserve"><value>Play</value></data>
+  <data name="External_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="External_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="External_Panic" xml:space="preserve"><value>Panic</value></data>
+  <data name="External_Patch" xml:space="preserve"><value>Switch Patch</value></data>
+  <data name="External_PatchNext" xml:space="preserve"><value>Next Patch</value></data>
+  <data name="External_PatchPrevious" xml:space="preserve"><value>Previous Patch</value></data>
+  <data name="External_RangeDb" xml:space="preserve"><value>Value 0-127 → dB</value></data>
+  <data name="External_RangeBpm" xml:space="preserve"><value>Value 0-127 → BPM</value></data>
+  <data name="External_LearnNeedsDevice" xml:space="preserve"><value>To learn, select a MIDI input device first.</value></data>
+  <data name="External_LearnNeedsEngine" xml:space="preserve"><value>To learn, start the engine (MIDI does not arrive unless the device is open).</value></data>
+  <data name="External_LearnedCc" xml:space="preserve"><value>Learned: channel {0}, CC {1}</value></data>
+  <data name="External_LearnedNote" xml:space="preserve"><value>Learned: channel {0}, note {1}</value></data>
+  <data name="External_OscReceivingLocal" xml:space="preserve"><value>Receiving (UDP {0}, from this PC only). Last address: {1}</value></data>
+  <data name="External_OscReceivingRemote" xml:space="preserve"><value>Receiving (UDP {0}, also from network devices). Last address: {1}</value></data>
+  <data name="External_OscNoneYet" xml:space="preserve"><value>(none yet)</value></data>
+  <data name="External_OscNotReceiving" xml:space="preserve"><value>Not receiving</value></data>
+  <data name="GenericEditor_TitleFormat" xml:space="preserve"><value>{0} ({1}) - Generic Editor</value></data>
+  <data name="GenericEditor_ParameterCount" xml:space="preserve"><value>{0} parameter(s)</value></data>
+  <data name="GenericEditor_ProgramFailed" xml:space="preserve"><value>Cannot switch programs: {0}</value></data>
+  <data name="MidiSync_NoFollow" xml:space="preserve"><value>(do not follow)</value></data>
+  <data name="PerformanceAdd_KindLevelMeter" xml:space="preserve"><value>Level Meter</value></data>
+  <data name="PerformanceAdd_KindLoudness" xml:space="preserve"><value>Loudness Meter</value></data>
+  <data name="PerformanceAdd_KindGain" xml:space="preserve"><value>Gain (Gain node)</value></data>
+  <data name="PerformanceAdd_KindParameter" xml:space="preserve"><value>Parameter (plugin / effect knob)</value></data>
+  <data name="PerformanceAdd_KindMute" xml:space="preserve"><value>Mute Button</value></data>
+  <data name="PerformanceAdd_KindBypass" xml:space="preserve"><value>Bypass Button</value></data>
+  <data name="PerformanceAdd_KindEditor" xml:space="preserve"><value>Plugin Editor</value></data>
+  <data name="PerformanceAdd_Span" xml:space="preserve"><value>{0} column(s)</value></data>
+  <data name="PerformanceAdd_EditorHelp" xml:space="preserve"><value>Embeds the editor of a plugin running inside Tumiki. Plugins in a separate process (32-bit, etc.) cannot be embedded and show an &quot;Open in Window&quot; button instead. A plugin&apos;s editor can be shown in only one place at a time.</value></data>
+  <data name="PerformanceAdd_ParameterHelp" xml:space="preserve"><value>Controls a plugin parameter or an effect node&apos;s knob with a large slider.</value></data>
+  <data name="PerformanceAdd_MeterHelp" xml:space="preserve"><value>Shows a large meter for a node that audio passes through.</value></data>
+  <data name="Performance_KindGain" xml:space="preserve"><value>Gain</value></data>
+  <data name="Performance_KindMute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Performance_KindBypass" xml:space="preserve"><value>Bypass</value></data>
+  <data name="Performance_DefaultTitle" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Performance_Muted" xml:space="preserve"><value>Muted</value></data>
+  <data name="Performance_Bypassed" xml:space="preserve"><value>Bypassed</value></data>
+  <data name="Performance_CannotBypass" xml:space="preserve"><value>This node cannot be bypassed</value></data>
+  <data name="Performance_ScaleHint" xml:space="preserve"><value>. Right-click to change the display scale</value></data>
+  <data name="Performance_KindEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="Performance_NotPlugin" xml:space="preserve"><value>Not a plugin (it may still be loading)</value></data>
+  <data name="Performance_BridgedEditor" xml:space="preserve"><value>The editor of a plugin in a separate process cannot be embedded here</value></data>
+  <data name="Performance_PluginLoading" xml:space="preserve"><value>The plugin is loading</value></data>
+  <data name="Performance_OpenElsewhere" xml:space="preserve"><value>Open in another window. It appears here when that window is closed</value></data>
+  <data name="Performance_EditorFailed" xml:space="preserve"><value>Could not create the editor</value></data>
+  <data name="Performance_KindLevelMeter" xml:space="preserve"><value>Level Meter</value></data>
+  <data name="Performance_KindLoudness" xml:space="preserve"><value>Loudness</value></data>
+  <data name="Performance_KindParameter" xml:space="preserve"><value>Parameter</value></data>
+  <data name="Performance_SetFailed" xml:space="preserve"><value>Could not set: {0}</value></data>
+  <data name="Performance_KnobMissing" xml:space="preserve"><value>This effect has no knob &quot;{0}&quot;</value></data>
+  <data name="Performance_ParameterMissing" xml:space="preserve"><value>The plugin does not have this parameter</value></data>
+  <data name="Performance_NotParameterNode" xml:space="preserve"><value>This node has no parameters</value></data>
+  <data name="Performance_HeaderToolTip" xml:space="preserve"><value>In edit mode, drag here to reorder</value></data>
+  <data name="Performance_NoNode" xml:space="preserve"><value>(no node)</value></data>
+  <data name="Performance_NotInPatch" xml:space="preserve"><value>Not in this patch</value></data>
+  <data name="Performance_KindUnsupported" xml:space="preserve"><value>Unsupported</value></data>
+  <data name="Performance_UnsupportedTitle" xml:space="preserve"><value>Unsupported tile ({0})</value></data>
+  <data name="Performance_UnsupportedMessage" xml:space="preserve"><value>This version cannot handle this tile (it is kept when saving)</value></data>
+  <data name="SearchPaths_DefaultKind" xml:space="preserve"><value>{0} default</value></data>
+  <data name="SearchPaths_AddedKind" xml:space="preserve"><value>Added</value></data>
+  <data name="SearchPaths_PickFolder" xml:space="preserve"><value>Choose a folder to search for plugins</value></data>
+  <data name="History_AddNode" xml:space="preserve"><value>Add Node</value></data>
+  <data name="History_AddPlugin" xml:space="preserve"><value>Add Plugin</value></data>
+  <data name="History_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="History_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="History_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="History_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="History_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="History_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="History_Bypass" xml:space="preserve"><value>Bypass</value></data>
+  <data name="History_Unbypass" xml:space="preserve"><value>Unbypass</value></data>
+  <data name="History_Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="History_Unmute" xml:space="preserve"><value>Unmute</value></data>
+  <data name="Status_PatchCopied" xml:space="preserve"><value>Copied the current graph into a new patch</value></data>
+  <data name="Status_PatchMissing" xml:space="preserve"><value>Patch {0} does not exist ({1} in total)</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copied {0} node(s)</value></data>
+  <data name="Status_CopyFailed" xml:space="preserve"><value>Could not copy: {0}</value></data>
+  <data name="Status_PasteFailed" xml:space="preserve"><value>Could not paste: {0}</value></data>
+  <data name="Status_DuplicateFailed" xml:space="preserve"><value>Could not duplicate: {0}</value></data>
+  <data name="Status_NothingToPaste" xml:space="preserve"><value>Nothing to paste (select nodes and copy them with Ctrl+C)</value></data>
+  <data name="Status_Pasted" xml:space="preserve"><value>Pasted {0} node(s)</value></data>
+  <data name="Status_PastedPartial" xml:space="preserve"><value>Pasted {0} node(s) ({1} could not be placed because their type is unknown)</value></data>
+  <data name="Status_Duplicated" xml:space="preserve"><value>Duplicated {0} node(s)</value></data>
+  <data name="Status_DuplicatedPartial" xml:space="preserve"><value>Duplicated {0} node(s) ({1} could not be placed because their type is unknown)</value></data>
+  <data name="Status_SelectToGroup" xml:space="preserve"><value>Select the nodes to group (Ctrl+click or drag a selection)</value></data>
+  <data name="Status_Grouped" xml:space="preserve"><value>Grouped {0} node(s) into a subgraph. To ungroup, select the subgraph and press Ctrl+Shift+G</value></data>
+  <data name="Status_SelectToUngroup" xml:space="preserve"><value>Select the subgraph to ungroup</value></data>
+  <data name="Status_Ungrouped" xml:space="preserve"><value>Ungrouped the subgraph ({0} node(s))</value></data>
+  <data name="Connect_KindMismatch" xml:space="preserve"><value>Audio and MIDI cannot be connected</value></data>
+  <data name="Connect_DirectionMismatch" xml:space="preserve"><value>Connect from an output to an input</value></data>
+  <data name="Connect_Cycle" xml:space="preserve"><value>Connections that create a loop are not allowed</value></data>
+  <data name="Connect_AlreadyConnected" xml:space="preserve"><value>Already connected</value></data>
+  <data name="Connect_Failed" xml:space="preserve"><value>Cannot connect ({0})</value></data>
+  <data name="Status_CrashedPluginsTitle" xml:space="preserve"><value>Blocked Plugins</value></data>
+  <data name="Status_CrashedPlugins" xml:space="preserve"><value>Tumiki exited last time while loading the following plugins.
+{0}
+
+From now on, these plugins are not loaded (their nodes stay in place, silent, with their connections and state kept).
+To unblock them, use &quot;Options → Blocked Plugins&quot;.</value></data>
+  <data name="Status_SelectPluginToReplace" xml:space="preserve"><value>Select one plugin node to replace</value></data>
+  <data name="Status_ReplacedDropped" xml:space="preserve"><value>Replaced with {0}. {1} connection(s) on ports that did not match were removed</value></data>
+  <data name="Status_Replaced" xml:space="preserve"><value>Replaced with {0}</value></data>
+  <data name="Status_RenameTitle" xml:space="preserve"><value>Rename Node</value></data>
+  <data name="Status_RenamePrompt" xml:space="preserve"><value>Enter a new name. External control (OSC) refers to the node by this name.</value></data>
+  <data name="Status_NameRequired" xml:space="preserve"><value>Enter a name</value></data>
+  <data name="Status_UndoFailed" xml:space="preserve"><value>Could not undo or redo &quot;{0}&quot;: {1}</value></data>
+  <data name="Status_PortsChanged" xml:space="preserve"><value>{0}: {1} connection(s) were removed because the ports changed</value></data>
+  <data name="Status_PanicSent" xml:space="preserve"><value>Sent a stop-all-sound instruction to all instruments and MIDI outputs</value></data>
+  <data name="Status_NodeStopped" xml:space="preserve"><value>Node &quot;{0}&quot; stopped: {1}</value></data>
+  <data name="Files_Filter" xml:space="preserve"><value>Tumiki Project (*.tumiki)</value></data>
+  <data name="Files_AllFilter" xml:space="preserve"><value>All Files (*.*)</value></data>
+  <data name="Files_UntitledProject" xml:space="preserve"><value>Untitled Project</value></data>
+  <data name="Files_SaveChanges" xml:space="preserve"><value>Save changes to &quot;{0}&quot;?</value></data>
+  <data name="Files_LoadWarnings" xml:space="preserve"><value>Load Warnings</value></data>
+  <data name="Files_OpenFailed" xml:space="preserve"><value>Could Not Open</value></data>
+  <data name="Files_UntrustedPlugin" xml:space="preserve"><value>Plugins not found by a scan were not loaded (use &quot;Trust and Load&quot; in the node settings to load them): {0}</value></data>
+  <data name="Files_SaveFailed" xml:space="preserve"><value>Could Not Save</value></data>
+  <data name="Files_RecentMissing" xml:space="preserve"><value>Removed from the list because the file was not found: {0}</value></data>
+  <data name="Files_RecentSaveFailed" xml:space="preserve"><value>Could not save the recent files list: {0}</value></data>
+  <data name="Files_AutoSaveFailed" xml:space="preserve"><value>Auto-save failed: {0}</value></data>
+  <data name="Files_AutoSaveCheckFailed" xml:space="preserve"><value>Could not check auto-saves: {0}</value></data>
+  <data name="Files_UnsavedNew" xml:space="preserve"><value>(new unsaved project)</value></data>
+  <data name="Files_RestorePrompt" xml:space="preserve"><value>Tumiki did not exit normally last time.
+Restore from the auto-save at {0:yyyy/MM/dd HH:mm}?
+
+Original file: {1}</value></data>
+  <data name="Files_RestoreTitle" xml:space="preserve"><value>Restore from Auto-Save</value></data>
+  <data name="Files_LastMissing" xml:space="preserve"><value>The last project was not found: {0}</value></data>
+  <data name="Files_RestoredNew" xml:space="preserve"><value>Restored from auto-save. Please use Save As</value></data>
+  <data name="Files_RestoredOriginal" xml:space="preserve"><value>Restored from auto-save. Saving writes back to the original file</value></data>
+  <data name="Files_RestoreFailed" xml:space="preserve"><value>Could Not Restore from Auto-Save</value></data>
+</root>

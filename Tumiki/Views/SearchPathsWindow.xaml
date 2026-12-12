@@ -1,0 +1,49 @@
+<Window x:Class="Tumiki.Views.SearchPathsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        xmlns:vm="clr-namespace:Tumiki.ViewModels"
+        Title="{x:Static res:Strings.SearchPaths_Title}" Width="680" Height="560" MinWidth="420" MinHeight="260"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="{x:Static res:Strings.SearchPaths_Help}" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="OK" Width="90" IsDefault="True" Click="OnOk" Margin="0,0,8,0" />
+            <Button Content="{x:Static res:Strings.Common_Cancel}" Width="90" IsCancel="True" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{x:Static res:Strings.SearchPaths_RescanNote}" Opacity="0.7" Margin="0,8,0,0" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="{x:Static res:Strings.SearchPaths_Add}" Width="90" Command="{Binding AddCommand}" Margin="0,0,8,0" />
+            <Button Content="{x:Static res:Strings.SearchPaths_Remove}" Width="90" Command="{Binding RemoveCommand}" ToolTip="{x:Static res:Strings.SearchPaths_RemoveToolTip}" />
+        </StackPanel>
+        <ListView ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Width="36">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:SearchPathItem}">
+                                <CheckBox IsChecked="{Binding IsEnabled}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{x:Static res:Strings.SearchPaths_Folder}" Width="440">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:SearchPathItem}">
+                                <TextBlock x:Name="PathText" Text="{Binding Path}" ToolTip="{Binding Path}" />
+                                <DataTemplate.Triggers>
+                                    <!-- 追加したフォルダが消えていても、設定は残しておく (外付けのドライブなど) -->
+                                    <DataTrigger Binding="{Binding Exists}" Value="False">
+                                        <Setter TargetName="PathText" Property="Opacity" Value="0.5" />
+                                        <Setter TargetName="PathText" Property="ToolTip" Value="{x:Static res:Strings.SearchPaths_NotFound}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{x:Static res:Strings.Common_Kind}" Width="110" DisplayMemberBinding="{Binding Source}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

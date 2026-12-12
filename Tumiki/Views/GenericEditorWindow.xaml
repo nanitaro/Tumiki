@@ -1,0 +1,41 @@
+<Window x:Class="Tumiki.Views.GenericEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        xmlns:views="clr-namespace:Tumiki.Views"
+        Title="{Binding Title}" Width="440" Height="580" MinWidth="280" MinHeight="200"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <!-- プログラム (内蔵プリセット) が 2 個以上あるときだけ出す -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding HasPrograms, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{x:Static res:Strings.Common_Program}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Button Content="◀" MinWidth="40" Padding="0" Command="{Binding PreviousProgramCommand}" ToolTip="{x:Static res:Strings.ProgramStrip_Previous}" Margin="0,0,4,0" />
+            <Button Content="▶" MinWidth="40" Padding="0" Command="{Binding NextProgramCommand}" ToolTip="{x:Static res:Strings.ProgramStrip_Next}" DockPanel.Dock="Right" Margin="4,0,0,0" />
+            <ComboBox ItemsSource="{Binding ProgramNames}" SelectedIndex="{Binding SelectedProgram}" VerticalContentAlignment="Center" />
+        </DockPanel>
+        <TextBox DockPanel.Dock="Top" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Settings_Plugin_ParameterFilterToolTip}" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" FontSize="11" Opacity="0.7" Margin="0,0,0,8" />
+        <!-- パラメータの一覧: 名前・表示値・スライダー。段のあるパラメータは、段に合わせて動く -->
+        <ListBox x:Name="_list" ItemsSource="{Binding ParameterView}" HorizontalContentAlignment="Stretch"
+                 views:ParameterListKeyboard.IsEnabled="True"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,0,0,6">
+                        <DockPanel>
+                            <TextBlock Text="{Binding Display}" DockPanel.Dock="Right" Opacity="0.8" Margin="8,0,0,0" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <!-- 溝をクリックしたら、その位置に動かす (0.1 ずつ寄るより、汎用の画面では分かりやすい) -->
+                        <Slider Minimum="0" Maximum="1" Value="{Binding Value}" LargeChange="0.1" SmallChange="0.01" IsMoveToPointEnabled="True"
+                                TickFrequency="{Binding TickFrequency}" IsSnapToTickEnabled="{Binding IsStepped}"
+                                views:FineSliderDrag.IsEnabled="True" ToolTip="{x:Static res:Strings.GenericEditor_KeysToolTip}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

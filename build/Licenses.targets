@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <_LicenseRoot>$(MSBuildThisFileDirectory)..\</_LicenseRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- NuGet のパッケージ内の文書は出力へ自動ではコピーされないため、明示的に同梱する。 -->
+    <Content Include="$(_LicenseRoot)THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(_LicenseRoot)THIRD-PARTY-NOTICES.en.txt" Link="THIRD-PARTY-NOTICES.en.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(_LicenseRoot)LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(_LicenseRoot)licenses\**\*" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 同梱 DLL の版・ハッシュ・ビルド条件 -->
+    <Content Include="$(_LicenseRoot)native\win-x64\manifest.json" Link="native\win-x64\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

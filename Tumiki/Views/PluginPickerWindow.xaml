@@ -1,0 +1,28 @@
+<Window x:Class="Tumiki.Views.PluginPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        xmlns:qa="clr-namespace:Tumiki.Plugins;assembly=Tumiki.Plugins"
+        Title="{x:Static res:Strings.PluginPicker_Title}" Width="520" Height="520" MinWidth="400" MinHeight="360" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="_ok" Content="{x:Static res:Strings.PluginPicker_Replace}" Width="110" IsDefault="True" Click="OnOk" Margin="0,0,8,0" IsEnabled="False" />
+            <Button Content="{x:Static res:Strings.Common_Cancel}" Width="90" IsCancel="True" />
+        </StackPanel>
+        <TextBlock x:Name="_message" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" FontSize="11" Opacity="0.6" Margin="0,0,0,8"
+                   Text="{x:Static res:Strings.PluginPicker_Help}" />
+        <TextBox x:Name="_search" DockPanel.Dock="Top" Margin="0,0,0,6" TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown"
+                 ToolTip="{x:Static res:Strings.PluginPicker_SearchToolTip}" />
+        <ListBox x:Name="_list" HorizontalContentAlignment="Stretch" SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type qa:QuickAddItem}">
+                    <StackPanel Margin="0,2">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

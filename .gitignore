@@ -1,0 +1,17 @@
+.vs/
+bin/
+obj/
+*.user
+.tmp/
+
+# テストで使うプラグインの置き場所 (人ごとに違う。テンプレートは tests/test-plugins.template.jsonc)
+tests/test-plugins.jsonc
+
+# 開発者の手元の確認用プログラム (手元のプラグインのパスなどを含むので公開しない)
+spikes/
+
+# Claude Code 関係 (git の管理に入れない)
+CLAUDE.md
+docs/
+.claude/
+.mcp.json

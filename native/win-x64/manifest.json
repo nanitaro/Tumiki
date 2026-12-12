@@ -1,0 +1,248 @@
+{
+    "builtOn":  "2026-11-29",
+    "notes":  [
+                  "2026-12-07: overlayPorts の mpg123 / mp3lame の vcpkg.json の license 欄を、同梱の原文に合わせて直した (mpg123 は LGPL-2.1-only、mp3lame は LGPL-2.0-or-later)。license 欄は vcpkg のメタデータで、DLL の中身には影響しないため、DLL は作り直さず、この 2 つのファイルの sha256 だけを更新した。"
+              ],
+    "vcpkgRepository":  "https://github.com/microsoft/vcpkg",
+    "vcpkgCommit":  "9eec002df1cd109f8f104cd966a763daf9751489",
+    "vcpkgTool":  "2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b",
+    "triplet":  "x64-windows-tumiki",
+    "package":  "libsndfile[core,external-libs,mpeg]",
+    "visualStudio":  "18.12.12405.243",
+    "msvcTools":  "14.52.37025",
+    "ports":  [
+                  {
+                      "name":  "libflac",
+                      "version":  "1.5.0"
+                  },
+                  {
+                      "name":  "libogg",
+                      "version":  "1.3.6"
+                  },
+                  {
+                      "name":  "libsndfile",
+                      "version":  "1.2.2"
+                  },
+                  {
+                      "name":  "libvorbis",
+                      "version":  "1.3.7"
+                  },
+                  {
+                      "name":  "mp3lame",
+                      "version":  "3.100"
+                  },
+                  {
+                      "name":  "mpg123",
+                      "version":  "1.33.7"
+                  },
+                  {
+                      "name":  "opus",
+                      "version":  "1.6.1"
+                  }
+              ],
+    "preparedSources":  [
+                            {
+                                "name":  "libsndfile-tumiki-sources.tar.gz",
+                                "sha512":  "584ac33d604ad8d645be43bc07ae743028479af55d76f516a5f2c2c82dca9c198f903d72278bbbfa46f5e79d3c8c9a77760184ced4090f2a377d5f15cc31e47e"
+                            },
+                            {
+                                "name":  "mp3lame-tumiki-sources.tar.gz",
+                                "sha512":  "8355a6ad44ccb6ea53ee36f7620ee0f0be70a27db5cf668336c91a46ac0322cb9afa8a25abdfc8830cbdfba0fee7585a44fab4f0e5374686388ed69442ac6bb5"
+                            },
+                            {
+                                "name":  "mpg123-tumiki-sources.tar.gz",
+                                "sha512":  "c5f4edf1ce4cd75af231756cce0a6d0622fad77d018a03852ccc48b05972d758f9e77465d0435f81ab06a88e6c4cf2a809188071949386971caa072d4fecc2c7"
+                            }
+                        ],
+    "overlayPorts":  [
+                         {
+                             "name":  "libsndfile",
+                             "files":  [
+                                           {
+                                               "name":  "001-avoid-installing-find-modules.patch",
+                                               "sha256":  "6e8c7d220fbb0e9dffc0041dac9acc5ed7dfd0fb4678aca728f1905ba2168e70"
+                                           },
+                                           {
+                                               "name":  "mp3lame.diff",
+                                               "sha256":  "d52a64ae8082839bfb0509909cff8b8e8d756186ef767920ad792d1a6c56a99c"
+                                           },
+                                           {
+                                               "name":  "portfile.cmake",
+                                               "sha256":  "e652e4a8e1d470733aa5065ab40977caad2325f8abee22a8c222bca92fe9f51a"
+                                           },
+                                           {
+                                               "name":  "tumiki-modification-notices.patch",
+                                               "sha256":  "3a3b4656ab874e10c4f4e6955e75c478af16ebcacc01b9d8dae936f02a52e179"
+                                           },
+                                           {
+                                               "name":  "tumiki-security-fixes.patch",
+                                               "sha256":  "62fb20e098c8a66ebe69e9cc1180077b8d593c72457bc961ec4a79182757548a"
+                                           },
+                                           {
+                                               "name":  "vcpkg.json",
+                                               "sha256":  "c806af9cacec9371c480e628d9987248127f1429aeee82a3468360991374c3f6"
+                                           }
+                                       ]
+                         },
+                         {
+                             "name":  "mp3lame",
+                             "files":  [
+                                           {
+                                               "name":  "00001-msvc-upgrade-solution-up-to-vc11.patch",
+                                               "sha256":  "a75204e3f5c8d94deba46101794b1ed08e373a8de7935e13e8a9cad5803f7291"
+                                           },
+                                           {
+                                               "name":  "add-macos-universal-config.patch",
+                                               "sha256":  "e50e5bd9a3a41b6374f45b8fdbe7bce062f967cafd1e5c7090735953fbc2f8fa"
+                                           },
+                                           {
+                                               "name":  "fix-mingw-w64-compatibility.patch",
+                                               "sha256":  "020c74f7683d511a14ddf25a7148a4cc15fb5fd5ff38d3cfb76f5ef3ee7ddfd9"
+                                           },
+                                           {
+                                               "name":  "mp3lame-config.cmake",
+                                               "sha256":  "3687d55e5ed1fdf3874ef57b8059d9f11a42b8c93316b582e0e354632f1afaf7"
+                                           },
+                                           {
+                                               "name":  "portfile.cmake",
+                                               "sha256":  "79a4beaa9b08d75e82bd6f485808ec16b1d8db2775626a98252e0f64a0e10e87"
+                                           },
+                                           {
+                                               "name":  "tumiki-modification-notices.patch",
+                                               "sha256":  "638caad6b9c0fef562518725bef3adc53f03b71e3c162a1dc719549d97fb9239"
+                                           },
+                                           {
+                                               "name":  "vcpkg.json",
+                                               "sha256":  "32590d621a455544bdd1cdc2886fe0602e479da1cb4c622073d5e92f6ea7998b"
+                                           }
+                                       ]
+                         },
+                         {
+                             "name":  "mpg123",
+                             "files":  [
+                                           {
+                                               "name":  "have-fpu.diff",
+                                               "sha256":  "85e5e632d9096d8d5e43800295c0e03220ea247366b3c4d732407b6dfcc7e694"
+                                           },
+                                           {
+                                               "name":  "pkgconfig.diff",
+                                               "sha256":  "c32d1b9bc538eec0b46a7ca5e483ce4b2f05dd624b5842d262481a29def849db"
+                                           },
+                                           {
+                                               "name":  "portfile.cmake",
+                                               "sha256":  "609b8b40801ed18286a10d212fc6ba06269f8c65020f9f2095a0c946405c2645"
+                                           },
+                                           {
+                                               "name":  "tumiki-modification-notices.patch",
+                                               "sha256":  "cb6d41e00a1ffb1b960c20ef03d57f0cd8e06bf0c6935e0b53ef4c0fba1ba5fd"
+                                           },
+                                           {
+                                               "name":  "vcpkg.json",
+                                               "sha256":  "aa8c319dc2f11ac48a86eb84f97762369ac6ba298685aabf9f03d02ab7086eb0"
+                                           }
+                                       ]
+                         }
+                     ],
+    "dlls":  [
+                 {
+                     "name":  "FLAC.dll",
+                     "sha256":  "847c3cc54a7465d9db96fda9311297182984a678857d9525f45003e36d8b4d12"
+                 },
+                 {
+                     "name":  "libmp3lame.dll",
+                     "sha256":  "1f00ff401fa2c96036408ce26f6281ccbfb015df42a56f33cb62e02537e2859e"
+                 },
+                 {
+                     "name":  "mpg123.dll",
+                     "sha256":  "0dc8252ca0244f32f419c4c64bedf6afc78605421b15726a301632c1414a7f14"
+                 },
+                 {
+                     "name":  "ogg.dll",
+                     "sha256":  "939d6b6ec15875ead3c016eeba864416f419b4cbfb9d4d8472f7903fb169184a"
+                 },
+                 {
+                     "name":  "opus.dll",
+                     "sha256":  "2b2ce1cec24952e3276396ee609770c88a0fde21f17e51d4c3948578de4a9ce6"
+                 },
+                 {
+                     "name":  "sndfile.dll",
+                     "sha256":  "a96afacc494a2ed9c9e04b61c4e1b1f52494ab9e97d4e0e46074224f694c1047"
+                 },
+                 {
+                     "name":  "vorbis.dll",
+                     "sha256":  "acfb6e77cf976df1e1b418f6f6ef1bd7f4e8a9d4e9da83cfd905f7c8c9f3273f"
+                 },
+                 {
+                     "name":  "vorbisenc.dll",
+                     "sha256":  "197b5da0eb1fc4a137fed1f1e1b55cda0b780a28fa2883e360aa4edb2d41fc0a"
+                 }
+             ],
+    "sourceArchives":  [
+                           {
+                               "name":  "lame-3.100.tar.gz",
+                               "sha512":  "0844b9eadb4aacf8000444621451277de365041cc1d97b7f7a589da0b7a23899310afd4e4d81114b9912aa97832621d20588034715573d417b2923948c08634b"
+                           },
+                           {
+                               "name":  "libsndfile-libsndfile-1.2.2.tar.gz",
+                               "sha512":  "fb8b4d367240a8ac9d55be6f053cb19419890691c56a8552d1600d666257992b6e8e41a413a444c9f2d6c5d71406013222c92a3bfa67228944a26475444240a1"
+                           },
+                           {
+                               "name":  "mpg123-1.33.7.tar.bz2",
+                               "sha512":  "694743802bb7be0f4a39bf62e681ae0bfed769cb87dc6c5b6fb5f9245966631efb5c5b9bd58588f7af55ced5d020f97c8a54993e71b5295bc45ebd152473f40e"
+                           },
+                           {
+                               "name":  "xiph-flac-1.5.0.tar.gz",
+                               "sha512":  "c8e119462205cfd8bbe22b0aff112625d3e51ca11de97e4de06a46fb43a0768d7ec9c245b299b09b7aa4d811c6fc7b57856eaa1c217e82cca9b3ad1c0e545cbe"
+                           },
+                           {
+                               "name":  "xiph-ogg-v1.3.6.tar.gz",
+                               "sha512":  "c247e1da8b12f8b33272fafb6d7c171a1a2687c3632977439fa60b96ccc2ad751d88a2931bb3e18e1ddf2eea2e82cdd0aab087b2ec5393a9228c703476fa0167"
+                           },
+                           {
+                               "name":  "xiph-opus-v1.6.1.tar.gz",
+                               "sha512":  "b9a504f8576c977df57caee808412ab95e7424e9a64e3dd4045f05616c3ed58706bc3549195b61e25721e299547509d15206d246d96f1a307b82562b703b412c"
+                           },
+                           {
+                               "name":  "xiph-vorbis-v1.3.7.tar.gz",
+                               "sha512":  "bfb6f5dbfd49ed38b2b08b3667c06d02e68f649068a050f21a3cc7e1e56b27afd546aaa3199c4f6448f03f6e66a82f9a9dc2241c826d3d1d4acbd38339b9e9fb"
+                           }
+                       ],
+    "buildTools":  [
+                       {
+                           "name":  "7z2603-x64.7z",
+                           "sha512":  "02b22bfb9bad0567e61590815f25b444bc228f084d4b3b3a270b7bbf6a51946003a44b28cbd19dda6b686047b8f2979c828506abaa445bd96c8ca86654e914b7"
+                       },
+                       {
+                           "name":  "7z2603-x64.7z.exe",
+                           "sha512":  "50025bab628b69f8eb35a590900093814e540ce7ffef8c676a1198e2d2a3f1dcdc44f04f92c28ca89bf6ee869fad3710786e14073c7db36281e8f7a4c495ea7f"
+                       },
+                       {
+                           "name":  "cmake-4.4.3-windows-x86_64.zip",
+                           "sha512":  "5f8527e18bffdf5113a64238442093468fce80c8a5f99e1b5eb217e0d73796eb7a2a236ee0c522de3424cb87a1abb3153fcecdb20d8d338c8a607667c9b37c90"
+                       },
+                       {
+                           "name":  "meson-1.9.0.tar.gz",
+                           "sha512":  "ecd69b6734be14c467f7db67dd88c0e57ebfad83ce3ddada131ff3e43ac964523e1083d7c7f3803033a9a76adbc32ad26dd2e3aca69884269000ca64130bde07"
+                       },
+                       {
+                           "name":  "msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst",
+                           "sha512":  "27a88825f334d8fe2477f193eaa30785f3b79aa03e07f5793611fe29c9b7dc552338216a4a1f24d2801a467dd453295c077fa07a9c6b83b882afd6bb3928ddec"
+                       },
+                       {
+                           "name":  "msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst",
+                           "sha512":  "b0380c668456dbbcbee5695181be446357b9e1765a51cdf7140f247ccb06c37e064c79b17a0d50f3faa21eb13d08f228608ceb729a87c0862742e8b6161bc281"
+                       },
+                       {
+                           "name":  "pkgconf-pkgconf-pkgconf-3.0.3.tar.gz",
+                           "sha512":  "4e49bb7b10c6fdebfa1175b4c33138b8aeca2582e49adb5c7ba66d08e8614771ef060b0c2673bd098c1aed821c8ade1a6dd276c1f4ac6e29bd7efcb8f4c0402e"
+                       },
+                       {
+                           "name":  "python-3.14.7-embed-amd64.zip",
+                           "sha512":  "c62810365c120d192767c02b471ea38d100d29ae8332fa00318d1ee66fa7f75b14f01962d3a1b47e935994d2b1e4a76f3bc44bc2bc67cbf0618a2214dfb73a02"
+                       },
+                       {
+                           "name":  "yasm-yasm-009450c7ad4d425fa5a10ac4bd6efbd25248d823.tar.gz",
+                           "sha512":  "a542577558676d11b52981925ea6219bffe699faa1682c033b33b7534f5a0dfe9f29c56b32076b68c48f65e0aef7c451be3a3af804c52caa4d4357de4caad83c"
+                       }
+                   ]
+}

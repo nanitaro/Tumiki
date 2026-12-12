@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    プラグインを本体とは別のプロセスで扱う実行ファイル。x64 と x86 の両方でビルドして使う。
+      scan / scan-vst2 : プラグインを読み込んで、一覧を出す (落ちても本体に影響しない)
+      bridge           : プラグイン 1 つを動かすブリッジ (32bit のプラグインは、これで動かす)
+    (いずれも、コマンドラインでは先頭にハイフン 2 つをつける)
+    ブリッジは、本体と同じノード (Vst3Node / Vst2Node) をこの中で動かし、エディタの窓も、この中で作る。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <!--
+    x86 (32bit のプラグインを動かす側) だけ、manifest から requestedExecutionLevel を外す。
+    既定の manifest (asInvoker) があると、Windows のレジストリとファイルの仮想化が無効になり、古い 32bit のプラグインが
+    HKLM や Program Files に書く設定が、書き込み拒否で保存されない (例: Synth1 DXi v1.07 は、設定を HKLM に保存する。
+    Panel Size を変えても、一般ユーザーでは保存できず、再起動しても戻る)。
+    指定をなくすと、32bit の古いホストと同じ扱いになり、書き込みが、ユーザーごとの VirtualStore へ保存され、次の読み取りでも見える。
+    x64 は、仮想化の対象にならないので、既定のまま。
+  -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x86'">
+    <ApplicationManifest>app.x86.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- NAudio.Vst3 は NuGet ではなく、submodule (external/NAudio) のプロジェクトを参照する -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Vst3\NAudio.Vst3.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tumiki.Core\Tumiki.Core.csproj" />
+    <ProjectReference Include="..\Tumiki.Vst2\Tumiki.Vst2.csproj" />
+    <ProjectReference Include="..\Tumiki.Audio\Tumiki.Audio.csproj" />
+    <ProjectReference Include="..\Tumiki.Plugins\Tumiki.Plugins.csproj" />
+    <ProjectReference Include="..\Tumiki.PluginUi\Tumiki.PluginUi.csproj" />
+    <ProjectReference Include="..\Tumiki.Bridge.Protocol\Tumiki.Bridge.Protocol.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\NAudioPatch.targets" />
+  <Import Project="..\..\build\NativeLibs.targets" />
+
+  <!--
+    WinRT の呼び出し用の DLL (Microsoft.Windows.SDK.NET.dll、WinRT.Runtime.dll) は、出力にも deps.json にも入れない。
+    使うのは WinRT の MIDI (Tumiki.Audio の MidiDevices) だけで、スキャンとブリッジは MIDI のデバイスを開かないため。
+    TFM は Tumiki.Audio などを参照する都合で下げられない。x64 と x86 で 1 組 24 MB ずつ、配布物が小さくなる。
+    .NET は型を使うときに初めて DLL を読み込むので、WinRT に触れない限り、なくても動く。
+    deps.json に残したままファイルだけ消すと、起動時に見つからないとして止まるので、両方から外す
+    (deps.json は RuntimePackAsset から、コピーは ReferenceCopyLocalPaths から作られる)。
+  -->
+  <Target Name="ExcludeWinRtProjection" BeforeTargets="GenerateBuildDependencyFile;_CopyFilesMarkedCopyLocal">
+    <ItemGroup>
+      <RuntimePackAsset Remove="@(RuntimePackAsset)" Condition="'%(Filename)' == 'Microsoft.Windows.SDK.NET' or '%(Filename)' == 'WinRT.Runtime'" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'Microsoft.Windows.SDK.NET' or '%(Filename)' == 'WinRT.Runtime'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- RID 別のビルドは親プロジェクトの PluginHost.targets が追加で行うため、標準 Clean の対象外。 -->
+  <Target Name="CleanPluginHostRidArtifacts" BeforeTargets="Clean">
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\bin\$(Configuration)\$(TargetFramework)\win-x64;$(MSBuildProjectDirectory)\bin\$(Configuration)\$(TargetFramework)\win-x86;$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\win-x64;$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\win-x86" />
+  </Target>
+
+</Project>

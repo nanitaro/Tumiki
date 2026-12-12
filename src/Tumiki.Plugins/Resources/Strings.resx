@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- プラグインまわりの文言 (中立言語 = 日本語)。英語は Strings.en.resx。キーを足したら、両方に足すこと (LocalizationTests が見張る) -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EditorScale_AutoSendScale" xml:space="preserve"><value>自動 (画面の倍率を伝える)</value></data>
+  <data name="EditorScale_AutoPlugin" xml:space="preserve"><value>自動 (プラグインに任せる)</value></data>
+  <data name="EditorScale_System" xml:space="preserve"><value>Windows に拡大させる (DPI 非対応のプラグイン向け)</value></data>
+  <data name="EditorScale_Fixed" xml:space="preserve"><value>{0}% を伝える</value></data>
+  <data name="QuickAdd_KindNode" xml:space="preserve"><value>ノード</value></data>
+  <data name="QuickAdd_KindPlugin" xml:space="preserve"><value>プラグイン</value></data>
+  <data name="PluginNode_Vst3" xml:space="preserve"><value>VST3 プラグイン</value></data>
+  <data name="PluginNode_Vst2" xml:space="preserve"><value>VST2 プラグイン</value></data>
+  <data name="PluginNode_Clap" xml:space="preserve"><value>CLAP プラグイン</value></data>
+  <data name="PluginNode_Lv2" xml:space="preserve"><value>LV2 プラグイン</value></data>
+  <data name="PluginNode_Dx" xml:space="preserve"><value>DirectX プラグイン</value></data>
+  <data name="PluginNode_Category" xml:space="preserve"><value>プラグイン</value></data>
+  <data name="Plugin_StateUnreadable" xml:space="preserve"><value>保存されていた状態を読めませんでした</value></data>
+  <data name="Plugin_StateRestoreFailed" xml:space="preserve"><value>保存されていた状態を復元できませんでした: {0}</value></data>
+  <data name="Plugin_AllFilesFilter" xml:space="preserve"><value>すべてのファイル (*.*)</value></data>
+  <data name="Plugin_Vst3PresetFilter" xml:space="preserve"><value>VST3 プリセット (*.vstpreset)</value></data>
+  <data name="Plugin_Vst2PresetFilter" xml:space="preserve"><value>VST2 プリセット (*.fxp;*.fxb)</value></data>
+  <data name="Plugin_Vst2ProgramFilter" xml:space="preserve"><value>プログラム (*.fxp)</value></data>
+  <data name="Plugin_Vst2BankFilter" xml:space="preserve"><value>バンク (*.fxb)</value></data>
+  <data name="Plugin_ClapStateFilter" xml:space="preserve"><value>CLAP の状態 (*{0})</value></data>
+  <data name="Plugin_Lv2StateFilter" xml:space="preserve"><value>LV2 の状態 (*{0})</value></data>
+  <data name="Plugin_DxStateFilter" xml:space="preserve"><value>DirectX プラグインの状態 (*{0})</value></data>
+  <data name="Plugin_32BitNotSupported" xml:space="preserve"><value>この 32bit のプラグインは、現在のプロセスでは読み込めません</value></data>
+  <data name="Plugin_WrongArchitecture" xml:space="preserve"><value>このプロセスでは読み込めない形式のプラグインです</value></data>
+  <data name="Plugin_ProgramFallbackName" xml:space="preserve"><value>プログラム {0}</value></data>
+  <data name="Plugin_SourceParameter" xml:space="preserve"><value>パラメータ「{0}」({1} 個)</value></data>
+  <data name="Plugin_SourceNoParameter" xml:space="preserve"><value>プログラム用パラメータなし</value></data>
+  <data name="Plugin_SourceEffSetProgram" xml:space="preserve"><value>effSetProgram ({0} 個)</value></data>
+  <data name="Plugin_SourceMap" xml:space="preserve"><value>プログラムマップ</value></data>
+  <data name="Plugin_SourceIgnore" xml:space="preserve"><value>無視</value></data>
+  <data name="Plugin_SourcePassVst2" xml:space="preserve"><value>MIDI のまま渡す (プラグインのプログラム {0} 個)</value></data>
+  <data name="Plugin_SourceNoMidi" xml:space="preserve"><value>MIDI を受け取らないプラグイン</value></data>
+  <data name="Plugin_SourceClapPresets" xml:space="preserve"><value>CLAP のプリセット ({0} 個)</value></data>
+  <data name="Plugin_SourceLv2Presets" xml:space="preserve"><value>LV2 のプリセット ({0} 個)</value></data>
+  <data name="Plugin_SourceClapNoPresets" xml:space="preserve"><value>CLAP のプリセットがないため、使われません</value></data>
+  <data name="Plugin_SourceLv2NoPresets" xml:space="preserve"><value>LV2 のプリセットがないため、使われません</value></data>
+  <data name="Plugin_SourcePassClapPresets" xml:space="preserve"><value>MIDI のまま渡す (CLAP のプリセット {0} 個)</value></data>
+  <data name="Plugin_SourcePassLv2Presets" xml:space="preserve"><value>MIDI のまま渡す (LV2 のプリセット {0} 個)</value></data>
+  <data name="Plugin_SourcePass" xml:space="preserve"><value>MIDI のまま渡す</value></data>
+  <data name="Plugin_SourceDxNoPrograms" xml:space="preserve"><value>DirectX プラグインにはプログラムがないため、使われません</value></data>
+  <data name="Bridge_Description32" xml:space="preserve"><value>32bit のプラグイン (x86 の別プロセス)</value></data>
+  <data name="Bridge_Description64" xml:space="preserve"><value>別プロセス (x64)</value></data>
+  <data name="Bridge_CannotStart" xml:space="preserve"><value>ブリッジを起動できません: {0}</value></data>
+  <data name="Bridge_Exited" xml:space="preserve"><value>ブリッジのプロセスが終了しました (終了コード {0})。プラグインが落ちた可能性があります</value></data>
+  <data name="Bridge_PrepareFailed" xml:space="preserve"><value>ブリッジの準備に失敗しました: {0}</value></data>
+  <data name="Bridge_NotRunning" xml:space="preserve"><value>ブリッジが動いていません</value></data>
+  <data name="Bridge_NoAnswer" xml:space="preserve"><value>ブリッジが答えません</value></data>
+  <data name="Bridge_SourceUnavailable" xml:space="preserve"><value>ブリッジから取得できません</value></data>
+  <data name="Scan_HostMissing" xml:space="preserve"><value>スキャン用の実行ファイルがありません: {0}</value></data>
+  <data name="Scan_HostStartFailed" xml:space="preserve"><value>スキャン用の実行ファイルを起動できません: {0}</value></data>
+  <data name="Scan_Timeout" xml:space="preserve"><value>読み込みに時間がかかりすぎたため中止しました</value></data>
+  <data name="Scan_ExitCode" xml:space="preserve"><value>読み込めませんでした (終了コード {0}、プラグインが異常終了した可能性があります)</value></data>
+  <data name="Scan_ResultUnreadable" xml:space="preserve"><value>スキャン結果を読めませんでした: {0}</value></data>
+  <data name="Scan_BinaryMissing" xml:space="preserve"><value>プラグインの本体が見つかりません</value></data>
+  <data name="Scan_UnsupportedArchitecture" xml:space="preserve"><value>対応していない形式です (x86 / x64 以外)</value></data>
+  <data name="Scan_DxRegistry" xml:space="preserve"><value>DirectX プラグイン</value></data>
+  <data name="Scan_DxRegistryUnreadable" xml:space="preserve"><value>登録を読めませんでした: {0}</value></data>
+  <data name="Scan_DxDllMissing" xml:space="preserve"><value>DirectX プラグインの DLL が見つかりません</value></data>
+  <data name="Plugin_NotLoaded" xml:space="preserve"><value>プラグインを読み込めていません</value></data>
+  <data name="Plugin_NoEditor" xml:space="preserve"><value>このプラグインにはエディタがありません</value></data>
+  <data name="Plugin_AllChannels" xml:space="preserve"><value>全ch</value></data>
+</root>

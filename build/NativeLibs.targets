@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    libsndfile とコーデックの DLL (tools\Build-NativeLibs.ps1 でソースからビルドしたもの) を、出力の直下に置く。
+    NAudio.SoundFile は sndfile.dll を名前で探し、sndfile.dll が読むコーデックの DLL も同じフォルダから見つかる。
+    DLL は 64bit だけなので、32bit のブリッジ (win-x86) には置かない (置くと読み込みに失敗する)。
+  -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64'">
+    <None Include="$(MSBuildThisFileDirectory)..\native\win-x64\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

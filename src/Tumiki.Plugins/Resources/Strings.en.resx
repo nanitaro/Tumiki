@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- プラグインまわりの文言の英語版。キーは Strings.resx (日本語) と同じものをすべて持つ (LocalizationTests が見張る) -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EditorScale_AutoSendScale" xml:space="preserve"><value>Automatic (send the display scale)</value></data>
+  <data name="EditorScale_AutoPlugin" xml:space="preserve"><value>Automatic (leave it to the plugin)</value></data>
+  <data name="EditorScale_System" xml:space="preserve"><value>Let Windows scale it (for plugins without DPI support)</value></data>
+  <data name="EditorScale_Fixed" xml:space="preserve"><value>Send {0}%</value></data>
+  <data name="QuickAdd_KindNode" xml:space="preserve"><value>Node</value></data>
+  <data name="QuickAdd_KindPlugin" xml:space="preserve"><value>Plugin</value></data>
+  <data name="PluginNode_Vst3" xml:space="preserve"><value>VST3 Plugin</value></data>
+  <data name="PluginNode_Vst2" xml:space="preserve"><value>VST2 Plugin</value></data>
+  <data name="PluginNode_Clap" xml:space="preserve"><value>CLAP Plugin</value></data>
+  <data name="PluginNode_Lv2" xml:space="preserve"><value>LV2 Plugin</value></data>
+  <data name="PluginNode_Dx" xml:space="preserve"><value>DirectX Plugin</value></data>
+  <data name="PluginNode_Category" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Plugin_StateUnreadable" xml:space="preserve"><value>Could not read the saved state</value></data>
+  <data name="Plugin_StateRestoreFailed" xml:space="preserve"><value>Could not restore the saved state: {0}</value></data>
+  <data name="Plugin_AllFilesFilter" xml:space="preserve"><value>All Files (*.*)</value></data>
+  <data name="Plugin_Vst3PresetFilter" xml:space="preserve"><value>VST3 Preset (*.vstpreset)</value></data>
+  <data name="Plugin_Vst2PresetFilter" xml:space="preserve"><value>VST2 Preset (*.fxp;*.fxb)</value></data>
+  <data name="Plugin_Vst2ProgramFilter" xml:space="preserve"><value>Program (*.fxp)</value></data>
+  <data name="Plugin_Vst2BankFilter" xml:space="preserve"><value>Bank (*.fxb)</value></data>
+  <data name="Plugin_ClapStateFilter" xml:space="preserve"><value>CLAP State (*{0})</value></data>
+  <data name="Plugin_Lv2StateFilter" xml:space="preserve"><value>LV2 State (*{0})</value></data>
+  <data name="Plugin_DxStateFilter" xml:space="preserve"><value>DirectX Plugin State (*{0})</value></data>
+  <data name="Plugin_32BitNotSupported" xml:space="preserve"><value>This 32-bit plugin cannot be loaded in the current process</value></data>
+  <data name="Plugin_WrongArchitecture" xml:space="preserve"><value>This plugin&apos;s format cannot be loaded in this process</value></data>
+  <data name="Plugin_ProgramFallbackName" xml:space="preserve"><value>Program {0}</value></data>
+  <data name="Plugin_SourceParameter" xml:space="preserve"><value>Parameter &quot;{0}&quot; ({1} value(s))</value></data>
+  <data name="Plugin_SourceNoParameter" xml:space="preserve"><value>No program parameter</value></data>
+  <data name="Plugin_SourceEffSetProgram" xml:space="preserve"><value>effSetProgram ({0} program(s))</value></data>
+  <data name="Plugin_SourceMap" xml:space="preserve"><value>Program map</value></data>
+  <data name="Plugin_SourceIgnore" xml:space="preserve"><value>Ignored</value></data>
+  <data name="Plugin_SourcePassVst2" xml:space="preserve"><value>Passed as MIDI (plugin has {0} program(s))</value></data>
+  <data name="Plugin_SourceNoMidi" xml:space="preserve"><value>Plugin does not accept MIDI</value></data>
+  <data name="Plugin_SourceClapPresets" xml:space="preserve"><value>CLAP presets ({0})</value></data>
+  <data name="Plugin_SourceLv2Presets" xml:space="preserve"><value>LV2 presets ({0})</value></data>
+  <data name="Plugin_SourceClapNoPresets" xml:space="preserve"><value>Not used because there are no CLAP presets</value></data>
+  <data name="Plugin_SourceLv2NoPresets" xml:space="preserve"><value>Not used because there are no LV2 presets</value></data>
+  <data name="Plugin_SourcePassClapPresets" xml:space="preserve"><value>Passed as MIDI ({0} CLAP presets)</value></data>
+  <data name="Plugin_SourcePassLv2Presets" xml:space="preserve"><value>Passed as MIDI ({0} LV2 presets)</value></data>
+  <data name="Plugin_SourcePass" xml:space="preserve"><value>Passed as MIDI</value></data>
+  <data name="Plugin_SourceDxNoPrograms" xml:space="preserve"><value>Not used because DirectX plugins have no programs</value></data>
+  <data name="Bridge_Description32" xml:space="preserve"><value>32-bit plugin (separate x86 process)</value></data>
+  <data name="Bridge_Description64" xml:space="preserve"><value>Separate process (x64)</value></data>
+  <data name="Bridge_CannotStart" xml:space="preserve"><value>Cannot start the bridge: {0}</value></data>
+  <data name="Bridge_Exited" xml:space="preserve"><value>The bridge process exited (exit code {0}). The plugin may have crashed</value></data>
+  <data name="Bridge_PrepareFailed" xml:space="preserve"><value>Failed to prepare the bridge: {0}</value></data>
+  <data name="Bridge_NotRunning" xml:space="preserve"><value>The bridge is not running</value></data>
+  <data name="Bridge_NoAnswer" xml:space="preserve"><value>The bridge does not respond</value></data>
+  <data name="Bridge_SourceUnavailable" xml:space="preserve"><value>Not available from the bridge</value></data>
+  <data name="Scan_HostMissing" xml:space="preserve"><value>The scan executable was not found: {0}</value></data>
+  <data name="Scan_HostStartFailed" xml:space="preserve"><value>Cannot start the scan executable: {0}</value></data>
+  <data name="Scan_Timeout" xml:space="preserve"><value>Stopped because loading took too long</value></data>
+  <data name="Scan_ExitCode" xml:space="preserve"><value>Could not load (exit code {0}; the plugin may have crashed)</value></data>
+  <data name="Scan_ResultUnreadable" xml:space="preserve"><value>Could not read the scan result: {0}</value></data>
+  <data name="Scan_BinaryMissing" xml:space="preserve"><value>The plugin binary was not found</value></data>
+  <data name="Scan_UnsupportedArchitecture" xml:space="preserve"><value>Unsupported format (not x86 / x64)</value></data>
+  <data name="Scan_DxRegistry" xml:space="preserve"><value>DirectX plugins</value></data>
+  <data name="Scan_DxRegistryUnreadable" xml:space="preserve"><value>Could not read the registration: {0}</value></data>
+  <data name="Scan_DxDllMissing" xml:space="preserve"><value>The DirectX plugin DLL was not found</value></data>
+  <data name="Plugin_NotLoaded" xml:space="preserve"><value>The plugin is not loaded</value></data>
+  <data name="Plugin_NoEditor" xml:space="preserve"><value>This plugin has no editor</value></data>
+  <data name="Plugin_AllChannels" xml:space="preserve"><value>All ch</value></data>
+</root>

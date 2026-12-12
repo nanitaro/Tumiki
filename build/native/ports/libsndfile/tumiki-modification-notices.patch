@@ -1,0 +1,288 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,4 @@
++# Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice.
+ cmake_minimum_required (VERSION 3.1..3.18)
+ 
+ # MSVC runtime library flags are selected by an abstraction, CMake >= 3.15
+diff --git a/src/aiff.c b/src/aiff.c
+--- a/src/aiff.c
++++ b/src/aiff.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2018 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2005 David Viens <davidv@plogue.com>
+diff --git a/src/alac.c b/src/alac.c
+--- a/src/alac.c
++++ b/src/alac.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2011-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/au.c b/src/au.c
+--- a/src/au.c
++++ b/src/au.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/avr.c b/src/avr.c
+--- a/src/avr.c
++++ b/src/avr.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2004-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/caf.c b/src/caf.c
+--- a/src/caf.c
++++ b/src/caf.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2005-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/common.c b/src/common.c
+--- a/src/common.c
++++ b/src/common.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2019 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/common.h b/src/common.h
+--- a/src/common.h
++++ b/src/common.h
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2018 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/dwvw.c b/src/dwvw.c
+--- a/src/dwvw.c
++++ b/src/dwvw.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2014 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/flac.c b/src/flac.c
+--- a/src/flac.c
++++ b/src/flac.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2004-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2004 Tobias Gehrig <tgehrig@ira.uka.de>
+diff --git a/src/htk.c b/src/htk.c
+--- a/src/htk.c
++++ b/src/htk.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/ima_adpcm.c b/src/ima_adpcm.c
+--- a/src/ima_adpcm.c
++++ b/src/ima_adpcm.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2020 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/ircam.c b/src/ircam.c
+--- a/src/ircam.c
++++ b/src/ircam.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2001-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/mat4.c b/src/mat4.c
+--- a/src/mat4.c
++++ b/src/mat4.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/mat5.c b/src/mat5.c
+--- a/src/mat5.c
++++ b/src/mat5.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/mpc2k.c b/src/mpc2k.c
+--- a/src/mpc2k.c
++++ b/src/mpc2k.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2008-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/nist.c b/src/nist.c
+--- a/src/nist.c
++++ b/src/nist.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/ogg_opus.c b/src/ogg_opus.c
+--- a/src/ogg_opus.c
++++ b/src/ogg_opus.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2013-2020 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2018 Arthur Taylor <art@ified.ca>
+diff --git a/src/ogg_pcm.c b/src/ogg_pcm.c
+--- a/src/ogg_pcm.c
++++ b/src/ogg_pcm.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2008-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/ogg_speex.c b/src/ogg_speex.c
+--- a/src/ogg_speex.c
++++ b/src/ogg_speex.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2008-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/ogg_vorbis.c b/src/ogg_vorbis.c
+--- a/src/ogg_vorbis.c
++++ b/src/ogg_vorbis.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2018-2021 Arthur Taylor <art@ified.ca>
+ ** Copyright (C) 2002-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+diff --git a/src/ogg.c b/src/ogg.c
+--- a/src/ogg.c
++++ b/src/ogg.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2019 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2007 John ffitch
+diff --git a/src/paf.c b/src/paf.c
+--- a/src/paf.c
++++ b/src/paf.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/pvf.c b/src/pvf.c
+--- a/src/pvf.c
++++ b/src/pvf.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/raw.c b/src/raw.c
+--- a/src/raw.c
++++ b/src/raw.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2011 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/rf64.c b/src/rf64.c
+--- a/src/rf64.c
++++ b/src/rf64.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2008-2018 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2009      Uli Franke <cls@nebadje.org>
+diff --git a/src/sd2.c b/src/sd2.c
+--- a/src/sd2.c
++++ b/src/sd2.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2001-2020 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2004 Paavo Jumppanen
+diff --git a/src/svx.c b/src/svx.c
+--- a/src/svx.c
++++ b/src/svx.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/voc.c b/src/voc.c
+--- a/src/voc.c
++++ b/src/voc.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2001-2018 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/w64.c b/src/w64.c
+--- a/src/w64.c
++++ b/src/w64.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2018 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/wav.c b/src/wav.c
+--- a/src/wav.c
++++ b/src/wav.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2019 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2004-2005 David Viens <davidv@plogue.com>
+diff --git a/src/wavlike.c b/src/wavlike.c
+--- a/src/wavlike.c
++++ b/src/wavlike.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2020 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2004-2005 David Viens <davidv@plogue.com>
+diff --git a/src/wavlike.h b/src/wavlike.h
+--- a/src/wavlike.h
++++ b/src/wavlike.h
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 1999-2016 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/windows.c b/src/windows.c
+--- a/src/windows.c
++++ b/src/windows.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2009-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **
+diff --git a/src/wve.c b/src/wve.c
+--- a/src/wve.c
++++ b/src/wve.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2002-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ ** Copyright (C) 2007 Reuben Thomas
+diff --git a/src/xi.c b/src/xi.c
+--- a/src/xi.c
++++ b/src/xi.c
+@@ -1,3 +1,4 @@
++/* Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg build fixes and upstream security backports; added this notice. */
+ /*
+ ** Copyright (C) 2003-2017 Erik de Castro Lopo <erikd@mega-nerd.com>
+ **

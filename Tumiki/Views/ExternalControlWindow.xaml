@@ -1,0 +1,117 @@
+<Window x:Class="Tumiki.Views.ExternalControlWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        Title="{x:Static res:Strings.External_Title}" Width="760" Height="640" MinWidth="560" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Closing="OnClosing">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="OK" Width="90" IsDefault="True" Click="OnOk" Margin="0,0,8,0" />
+            <Button Content="{x:Static res:Strings.Common_Cancel}" Width="90" IsCancel="True" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Foreground="#E0B050" Margin="0,8,0,0" />
+
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="OSC (UDP)" FontWeight="Bold" Margin="0,0,0,4" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <CheckBox x:Name="_oscCheck" Content="{x:Static res:Strings.External_OscEnabled}" IsChecked="{Binding OscEnabled}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <TextBlock Text="{x:Static res:Strings.External_Port}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Text="{Binding OscPortText, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+            </StackPanel>
+            <CheckBox Content="{x:Static res:Strings.External_OscRemote}" IsChecked="{Binding OscAllowRemote}" Margin="0,0,0,4"
+                      ToolTip="{x:Static res:Strings.External_OscRemoteToolTip}" />
+            <TextBlock Text="{Binding OscStatus}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,4" />
+            <TextBlock FontSize="11" Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,12"
+                       Text="{x:Static res:Strings.External_OscHelp}" />
+
+            <DockPanel Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.External_AddMapping}" Command="{Binding AddBindingCommand}" Padding="10,2" />
+                <TextBlock Text="{x:Static res:Strings.External_MidiMappings}" FontWeight="Bold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock FontSize="11" Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="{x:Static res:Strings.External_MidiHelp}" />
+            <TextBlock Text="{x:Static res:Strings.External_NoMappings}" Opacity="0.7" Margin="0,0,0,8">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasNoBindings}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Bindings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#FF444444" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,10,4">
+                                        <TextBlock Text="{x:Static res:Strings.Common_Device}" FontSize="11" Opacity="0.7" />
+                                        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Label" Width="210" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,4">
+                                        <TextBlock Text="{x:Static res:Strings.Common_Channel}" FontSize="11" Opacity="0.7" />
+                                        <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberPath="Label" Width="90" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,4">
+                                        <TextBlock Text="{x:Static res:Strings.Common_Kind}" FontSize="11" Opacity="0.7" />
+                                        <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberPath="Label" Width="80" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,4">
+                                        <TextBlock Text="{x:Static res:Strings.External_Number}" FontSize="11" Opacity="0.7" />
+                                        <TextBox Text="{Binding Number, UpdateSourceTrigger=LostFocus}" Width="60" />
+                                    </StackPanel>
+                                    <Button Content="{x:Static res:Strings.Settings_Plugin_Learn}" Command="{Binding LearnCommand}" VerticalAlignment="Bottom" Margin="0,0,10,4" Padding="10,2">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsLearning}" Value="True">
+                                                        <Setter Property="Content" Value="{x:Static res:Strings.External_Learning}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Content="{x:Static res:Strings.Common_Delete}" Command="{Binding RemoveCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4" Padding="10,2" />
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,10,4">
+                                        <TextBlock Text="{x:Static res:Strings.External_Action}" FontSize="11" Opacity="0.7" />
+                                        <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" DisplayMemberPath="Label" Width="190" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,4" Visibility="{Binding NeedsNode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="{x:Static res:Strings.External_TargetNode}" FontSize="11" Opacity="0.7" />
+                                        <ComboBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}" DisplayMemberPath="Name" Width="180" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,10,4" Visibility="{Binding NeedsRange, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="{Binding RangeLabel}" FontSize="11" Opacity="0.7" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBox Text="{Binding Min, UpdateSourceTrigger=LostFocus}" Width="60" />
+                                            <TextBlock Text=" 〜 " VerticalAlignment="Center" />
+                                            <TextBox Text="{Binding Max, UpdateSourceTrigger=LostFocus}" Width="60" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <CheckBox Content="{x:Static res:Strings.External_Toggle}" IsChecked="{Binding Toggle}" VerticalAlignment="Bottom" Margin="0,0,10,8"
+                                              Visibility="{Binding NeedsToggle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <StackPanel Margin="0,0,10,4" Visibility="{Binding NeedsPatch, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="{x:Static res:Strings.External_PatchNumber}" FontSize="11" Opacity="0.7" />
+                                        <TextBox Text="{Binding PatchIndex, UpdateSourceTrigger=LostFocus}" Width="60" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

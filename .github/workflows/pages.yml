@@ -1,0 +1,43 @@
+# マニュアル (manual/) だけを GitHub Pages に公開する。
+# GitHub はリポジトリの中の HTML を描画しないので、README から HTML として読めるようにするため。
+# Pages の「ブランチから公開」は / か /docs しか選べない (docs/ は git の管理外) ので、Actions で manual/ を配置する。
+# 使う前に、リポジトリの Settings → Pages → Source を「GitHub Actions」にすること。
+name: Publish manual
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manual/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 続けて push したときに、配置が重ならないようにする (途中の配置は取り消さない)
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # アクションは、タグの付け替えで中身が変わらないよう、コミットの SHA で固定する (版はコメントに残す)。
+    # 上げるときは `git ls-remote --tags https://github.com/actions/<名前>.git` で、タグのコミットを確かめる。
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 以後のステップで git の認証情報を使わないので、作業フォルダに残さない
+          persist-credentials: false
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: manual
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,137 @@
+Tumiki — Third-Party Software Notices
+=====================================
+
+Third-party software is subject to the respective licenses listed below.
+The full copyright notices, license terms, and disclaimers are in licenses/.
+The license of Tumiki itself does not relicense the third-party parts below as a whole.
+
+Component                               License                 Document
+NAudio 3.3.0                            MIT (Mark Heath)        licenses/NAudio.txt
+Tumiki extensions to NAudio             MIT (nanitaro)          licenses/NAudio-Tumiki-extensions.txt
+CommunityToolkit.Mvvm 8.4.2             MIT                     licenses/CommunityToolkit.Mvvm.txt
+Nodify 7.3.0                            MIT                     licenses/Nodify.txt
+System.Numerics.Tensors 11.0.0          MIT                     licenses/System.Numerics.Tensors.txt
+Interop based on the VST 3 SDK ABI      MIT (Steinberg)         licenses/VST3-SDK.txt
+Interop based on Xaymar/vst2sdk definitions  BSD-3-Clause       licenses/vst2sdk.txt
+Interop based on CLAP 1.2.7 definitions  MIT (Alexandre BIQUE)  licenses/CLAP.txt
+Interop based on LV2 1.18.10 definitions  ISC                   licenses/LV2.txt
+LV2 programs extension (KXStudio) definitions  ISC (Filipe Coelho)  licenses/LV2-Programs.txt
+Microsoft.Windows.SDK.NET.dll 10.0.19041.86  Microsoft Windows SDK License Terms  licenses/Microsoft-Windows-SDK.txt
+WinRT.Runtime.dll 2.3.1.54291 (C#/WinRT)  MIT (Microsoft)       licenses/CsWinRT-MIT.txt
+Tumiki.Dither.dll (FIR coefficients from SoX)  LGPL-2.1-or-later (see below)  licenses/SoX-dither.c, licenses/LGPL-2.1.txt
+libsndfile 1.2.2                        LGPL-2.1-or-later       licenses/libsndfile.txt, licenses/LGPL-2.1.txt, licenses/libsndfile-AUTHORS.txt
+LAME 3.100                              LGPL-2.0-or-later       licenses/LAME-notice.txt, licenses/LAME.txt, licenses/LAME-COPYING.txt
+mpg123 1.33.7 (libmpg123)               LGPL-2.1-only           licenses/mpg123.txt
+FLAC 1.5.0 (libFLAC)                    BSD-3-Clause            licenses/FLAC.txt
+Ogg 1.3.6                               BSD-3-Clause            licenses/Ogg.txt
+Vorbis 1.3.7                            BSD-3-Clause            licenses/Vorbis.txt
+Opus 1.6.1                              BSD-3-Clause and patent grants  licenses/Opus.txt
+
+The upstream notices of the Community Toolkit and .NET are included verbatim in:
+  licenses/CommunityToolkit-ThirdPartyNotices.txt
+  licenses/dotnet-ThirdPartyNotices.txt
+They also contain notices for features that are not distributed here.
+
+The two Windows SDK .NET files listed above are taken, unmodified, from the
+Microsoft.Windows.SDK.NET.Ref 10.0.19041.87 package and are bundled as part of Tumiki,
+which uses WinRT APIs (MIDI).
+Microsoft.Windows.SDK.NET.dll is distributed under the Windows SDK license terms.
+The MIT license of C#/WinRT also applies to WinRT.Runtime.dll.
+The distribution conditions include use on Windows, leaving the files unmodified, and
+the user's agreement to the Windows SDK license terms. For the original text, see
+licenses/Microsoft-Windows-SDK.txt. For the list of distributable files contained in
+the package, see Microsoft's REDIST.TXT:
+https://learn.microsoft.com/en-us/legal/windows-sdk/redist
+
+The changes to NAudio are recorded in patches/naudio/. These changes are provided under
+MIT, the same license as upstream (copyright holder: nanitaro; see patches/naudio/README.md
+for details).
+The definitions derived from vst2sdk are used in src/Tumiki.Vst2/Interop/VstNative.cs.
+The license of this file is MIT AND BSD-3-Clause (the parts written by Tumiki are MIT;
+the names and values derived from vst2sdk are BSD-3-Clause).
+The CLAP structures and constants were redefined in C# with reference to the headers of
+free-audio/clap 1.2.7 (include/clap/) in src/Tumiki.Clap/Interop/ClapNative.cs; the headers
+themselves are not included. As a precaution, the copyright notice and the original license
+text are included in licenses/CLAP.txt.
+The LV2 structures and constants were redefined in C# with reference to the headers of
+LV2 1.18.10 (include/lv2/) and of the KXStudio programs extension (lv2_programs.h) in
+src/Tumiki.Lv2/Interop/Lv2Native.cs; the headers themselves are not included. The license of
+this file is MIT AND ISC. The copyright notices and the original license texts are included in
+licenses/LV2.txt and licenses/LV2-Programs.txt.
+The VST 3 COM interface definitions were redefined in C# by NAudio.Vst3
+(external/NAudio/src/NAudio.Vst3/Interop/) with reference to the ABI described in the headers
+of Steinberg's VST 3 SDK (MIT since v3.8); the SDK source itself is not included.
+As a precaution, the SDK's copyright notice and original license text are included in
+licenses/VST3-SDK.txt.
+
+Within the DirectX plugin (DX / DXi) support, the MFX interface definitions used to pass
+MIDI to DXi plugins are a transcription into C# of the MFX definitions in the
+Cakewalk DXi 2 SDK 2.0.2.2 (src/Tumiki.Dx/Interop/).
+The SDK code itself is not included.
+
+Parts derived from SoX
+----------------------
+Copyright (c) 2008-9 robs@users.sourceforge.net
+Source: https://github.com/chirlu/sox/blob/42b3557e13e0fe01a83465b672d89faddbe65f49/src/dither.c
+The FIR coefficients of SoX and the way they are selected by sample rate were transcribed
+into C#, and a function to retrieve them was added.
+Gesemann (IIR) is not included, and level control is done by the caller.
+Date of change: 2026-12-07.
+They are bundled as a DLL (Tumiki.Dither.dll) separate from Tumiki itself (MIT), under
+LGPL-2.1-or-later, the same license as the source they were transcribed from. There is no warranty.
+The original copyright notice and source reference are retained; the copyright holder of the
+added parts is nanitaro.
+For the original text, see licenses/SoX-dither.c; for the text of the LGPL, see
+licenses/LGPL-2.1.txt; for the modified source, see src/Tumiki.Dither/SoxDitherFilters.cs.
+The source is provided in Tumiki-<version>-source.zip. For how to replace the DLL, see
+licenses/README-source.en.md.
+
+Native libraries
+----------------
+Tumiki uses libsndfile, LAME, mpg123, FLAC, Ogg, Vorbis, and Opus.
+libsndfile: https://libsndfile.github.io/libsndfile/
+LAME: https://lame.sourceforge.io/
+mpg123: https://www.mpg123.de/
+FLAC / Ogg / Vorbis: https://xiph.org/
+Opus: https://opus-codec.org/
+
+The bundled DLLs (eight: sndfile, FLAC, ogg, vorbis, vorbisenc, opus, libmp3lame, and mpg123)
+were built by Tumiki from the upstream release sources with the patches of the vcpkg ports applied
+(tools/Build-NativeLibs.ps1; vcpkg 2026.10.16, x64, DLL, dynamic CRT, Release).
+Tumiki applies to libsndfile 1.2.2 the security fixes found in the upstream development version (master)
+(build/native/ports/libsndfile/tumiki-security-fixes.patch; the original commits are listed at the
+top of the patch file).
+Each changed file of libsndfile, LAME, and mpg123 states that Tumiki applied patches or made
+changes, with the date (2026-11-29). The notices are also included in the build settings and in
+the MSVC projects that LAME generates. The notices are added by
+tumiki-modification-notices.patch in each port and verified at build time.
+The LAME port for Tumiki targets MSVC / Windows. The vcpkg patch to the symbol list, which MSBuild
+does not use, is not applied, and include/libmp3lame.sym is left as in upstream.
+The SHA-256 of each DLL, the SHA-512 of the source archives, the vcpkg commit used for the build,
+and the Visual Studio version are recorded in native/win-x64/manifest.json.
+The complete corresponding source (archives, the whole of vcpkg including patches, Tumiki's
+patches, and the build settings) is provided as Tumiki-<version>-native-sources.zip in the same
+place as the distribution.
+The prepared-sources/ folder of this zip also contains the patched sources of the LGPL libraries,
+including the change notices.
+For how to replace the DLLs and how the source is provided, see licenses/README-source.en.md.
+
+The original texts in licenses/ are those in the source archives used for the build
+(the origin and SHA-256 of each file are in licenses/provenance.json).
+LAME is under the GNU Library GPL version 2 or later (LGPL-2.0-or-later), and mpg123 is under
+the LGPL limited to version 2.1 (LGPL-2.1-only). licenses/LAME.txt is the LAME FAQ;
+the license terms are in licenses/LAME-COPYING.txt.
+The copyright notices of the LAME encoder and decoder are in licenses/LAME-notice.txt,
+the decoder authors in licenses/LAME-mpglib-AUTHORS.txt, the mpg123 authors in
+licenses/mpg123-AUTHORS.txt, and the libsndfile authors in licenses/libsndfile-AUTHORS.txt.
+
+The terms of use of Tumiki do not prohibit modifying or replacing the LGPL libraries (including
+Tumiki.Dither.dll), or reverse engineering for debugging such modifications.
+For how to replace the DLLs and for the source, see licenses/README-source.en.md.
+
+Trademarks
+----------
+VST is a registered trademark of Steinberg Media Technologies GmbH.
+ASIO is a trademark of Steinberg Media Technologies GmbH.
+Tumiki is an independent host; nothing here implies affiliation with or endorsement by Steinberg.
+The software licenses above do not grant permission to use trademarks or logos.

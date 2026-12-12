@@ -1,0 +1,46 @@
+<Project>
+
+  <!--
+    プラグインのホストを x64 と x86 でビルドする。x64 は本体直下で DLL を共用し、x86 は PluginHost_x86 に一式を置く。
+    読み込むプロジェクトは、ProjectReference (ReferenceOutputAssembly=false) でホストのプロジェクトを参照しておくこと。
+    OutDir をそのまま渡すと依存先のプロジェクトの出力先まで変わってしまうため、ビルドしてからコピーする。
+  -->
+  <PropertyGroup>
+    <_HostProject>$(MSBuildThisFileDirectory)..\src\Tumiki.PluginHost\Tumiki.PluginHost.csproj</_HostProject>
+    <_HostBin>$(MSBuildThisFileDirectory)..\src\Tumiki.PluginHost\bin\$(Configuration)\net11.0-windows10.0.19041.0\</_HostBin>
+  </PropertyGroup>
+
+  <Target Name="BuildPluginHost" AfterTargets="Build">
+    <MSBuild Projects="$(_HostProject)" Targets="Build" Properties="RuntimeIdentifier=win-x64;SelfContained=false" />
+    <MSBuild Projects="$(_HostProject)" Targets="Build" Properties="RuntimeIdentifier=win-x86;SelfContained=false" />
+
+    <ItemGroup>
+      <!-- 同じ出力先へコピーして共通 DLL を一本化する。テストなどが直接参照しないホストの依存 DLL も補う。 -->
+      <_HostX64 Include="$(_HostBin)win-x64\**\*" />
+      <_HostX86 Include="$(_HostBin)win-x86\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HostX64)" DestinationFiles="@(_HostX64->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_HostX86)" DestinationFiles="@(_HostX86->'$(OutDir)PluginHost_x86\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- 上のコピー先は通常の Clean が記録するファイル一覧の外なので明示的に削除する。 -->
+  <Target Name="CleanPluginHostArtifacts" BeforeTargets="Clean">
+    <ItemGroup>
+      <_CleanHost Include="$(OutDir)Tumiki.PluginHost.*;$(PublishDir)Tumiki.PluginHost.*" />
+    </ItemGroup>
+    <Delete Files="@(_CleanHost)" />
+    <!-- 旧配置も Clean の対象に含める。 -->
+    <RemoveDir Directories="$(OutDir)PluginHost;$(OutDir)PluginHost_x86;$(OutDir)licenses;$(OutDir)native;$(OutDir)runtimes;$(PublishDir)PluginHost;$(PublishDir)PluginHost_x86" />
+  </Target>
+
+  <!-- publish でも x64 は本体直下へ統合する。参照元が直接使わないホストの依存 DLL も含める。 -->
+  <Target Name="PublishPluginHost" AfterTargets="Publish">
+    <ItemGroup>
+      <_PubHostX64 Include="$(_HostBin)win-x64\**\*" />
+      <_PubHostX86 Include="$(OutDir)PluginHost_x86\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PubHostX64)" DestinationFiles="@(_PubHostX64->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PubHostX86)" DestinationFiles="@(_PubHostX86->'$(PublishDir)PluginHost_x86\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

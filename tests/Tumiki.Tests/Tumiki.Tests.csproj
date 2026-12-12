@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Tumiki.Core\Tumiki.Core.csproj" />
+    <ProjectReference Include="..\..\src\Tumiki.Audio\Tumiki.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Tumiki.Plugins\Tumiki.Plugins.csproj" />
+    <ProjectReference Include="..\..\src\Tumiki.PluginHost\Tumiki.PluginHost.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\PluginHost.targets" />
+  <Import Project="..\..\build\NativeLibs.targets" />
+
+</Project>

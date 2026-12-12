@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- 取り込んだアプリの窓は、アプリの文言の表 (Tumiki.Resources.Strings) を引く。同じ名前で埋め込むため、既定の名前空間をアプリと同じにする -->
+    <RootNamespace>Tumiki</RootNamespace>
+    <TumikiStringsResx>$(MSBuildProjectDirectory)\..\..\Tumiki\Resources\Strings.resx</TumikiStringsResx>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <Using Include="Xunit" />
+    <Compile Include="../../Tumiki/Views/NumericSlider.cs" Link="NumericSlider.cs" />
+    <Compile Include="../../Tumiki/Views/SliderValueMath.cs" Link="SliderValueMath.cs" />
+    <Compile Include="../../Tumiki/Views/FineSliderDrag.cs" Link="FineSliderDrag.cs" />
+    <Compile Include="../../Tumiki/Views/ParameterListKeyboard.cs" Link="ParameterListKeyboard.cs" />
+    <Compile Include="../../Tumiki/Views/SoundFontCatalogWindow.xaml.cs" Link="Views/SoundFontCatalogWindow.xaml.cs" />
+    <Page Include="../../Tumiki/Views/SoundFontCatalogWindow.xaml" Link="Views/SoundFontCatalogWindow.xaml" />
+    <EmbeddedResource Include="../../Tumiki/Resources/Strings.resx" Link="Resources/Strings.resx" />
+    <EmbeddedResource Include="../../Tumiki/Resources/Strings.en.resx" Link="Resources/Strings.en.resx" />
+    <ProjectReference Include="../../src/Tumiki.Audio/Tumiki.Audio.csproj" />
+    <ProjectReference Include="../../src/Tumiki.PluginUi/Tumiki.PluginUi.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\build\Strings.targets" />
+
+  <!--
+    XAML が同じアセンブリの型 (文言のクラス) を使うと、WPF は一時プロジェクト (*_wpftmp.csproj) を先にコンパイルする。
+    一時プロジェクトは CoreCompile だけを呼ぶが、Microsoft.Testing.Platform は SelfRegisteredExtensions.cs を BeforeCompile の前にしか足さない。
+    xunit の入口のクラス (CoreCompile の前にも足される) がそれを使うので、CS0234 で失敗する。
+    Debug では SourceLink の処理が BeforeCompile を呼ぶので通るが、Release (DebugType=none) では呼ばれない。そのため、CoreCompile の前にも足す。
+    同じターゲットは 1 回しか走らないので、ふつうのコンパイルで二重に入ることはない。
+  -->
+  <Target Name="TumikiIncludeSelfRegisteredExtensions"
+          BeforeTargets="CoreCompile"
+          DependsOnTargets="_IncludeGenerateAutoRegisteredExtensionsIntoCompilation" />
+</Project>

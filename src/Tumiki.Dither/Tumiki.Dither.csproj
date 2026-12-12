@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SoX 由来のノイズシェーピングの係数だけを入れる DLL。
+       転記元と同じ LGPL-2.1-or-later なので、MIT の本体と分けている。
+       利用者が作り直して差し替えられるよう、ほかのプロジェクトに依存させず、強い名前も付けない。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageLicenseExpression>LGPL-2.1-or-later</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2008-9 robs@users.sourceforge.net; Copyright (C) 2026 nanitaro</Copyright>
+  </PropertyGroup>
+
+</Project>

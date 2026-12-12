@@ -1,0 +1,51 @@
+<Project>
+
+  <!--
+    画面の文言 (Resources\Strings.resx = 日本語、Resources\Strings.en.resx = 英語) を使うプロジェクトが読み込む。
+    中立言語を日本語にして、英語が未訳のキーは日本語で出す (段階的に移すため)。
+  -->
+  <PropertyGroup>
+    <NeutralLanguage>ja</NeutralLanguage>
+    <!-- 別のプロジェクトの表を使うとき (アプリの窓のソースを取り込む Tumiki.Ui.Tests) は、TumikiStringsResx で場所を指定する -->
+    <_TumikiStringsResx>$(TumikiStringsResx)</_TumikiStringsResx>
+    <_TumikiStringsResx Condition="'$(_TumikiStringsResx)' == ''">$(MSBuildProjectDirectory)\Resources\Strings.resx</_TumikiStringsResx>
+  </PropertyGroup>
+
+  <!-- 出力先は、IntermediateOutputPath が決まったあと (SDK の targets のあと) に求める -->
+  <Target Name="_TumikiStringsPaths">
+    <PropertyGroup>
+      <_TumikiStringsClass>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)Strings.g.cs'))</_TumikiStringsClass>
+    </PropertyGroup>
+  </Target>
+
+  <!--
+    呼び出し用のクラス (名前空間 $(RootNamespace).Resources の Strings。XAML から x:Static で引けるように public) を、ビルドのときに作る。
+    EmbeddedResource の StronglyTyped の指定 (CoreResGen) では作らない: WPF の XAML のコンパイルが使う一時プロジェクト (*_wpftmp.csproj) は、
+    CoreResGen より前にコンパイルするので、クラスが見つからずに失敗する。CoreCompile の前に自分で作れば、一時プロジェクトでも走る。
+    リソースそのもの (と英語のサテライト) は、ふつうの EmbeddedResource の処理で埋め込まれる (名前は $(RootNamespace).Resources.Strings)。
+  -->
+  <Target Name="TumikiGenerateStringsClass"
+          BeforeTargets="CoreCompile"
+          DependsOnTargets="_TumikiStringsPaths"
+          Condition="Exists('$(_TumikiStringsResx)')"
+          Inputs="$(_TumikiStringsResx)"
+          Outputs="$(_TumikiStringsClass)">
+    <GenerateResource Sources="$(_TumikiStringsResx)"
+                      OutputResources="$(IntermediateOutputPath)Strings.class.resources"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedNamespace="$(RootNamespace).Resources"
+                      StronglyTypedManifestPrefix="$(RootNamespace).Resources"
+                      StronglyTypedClassName="Strings"
+                      StronglyTypedFileName="$(_TumikiStringsClass)"
+                      PublicClass="true"
+                      ExecuteAsTool="false" />
+    <!-- 中の ItemGroup は、Inputs / Outputs で飛ばしたときにも足される。
+         一時プロジェクトには、元のプロジェクトの Compile として渡ってくることがあるので、二重に入れない -->
+    <ItemGroup>
+      <Compile Remove="$(_TumikiStringsClass)" />
+      <Compile Include="$(_TumikiStringsClass)" />
+      <FileWrites Include="$(_TumikiStringsClass);$(IntermediateOutputPath)Strings.class.resources" />
+    </ItemGroup>
+  </Target>
+
+</Project>

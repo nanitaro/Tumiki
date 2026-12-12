@@ -1,0 +1,39 @@
+<Window x:Class="Tumiki.Views.VersionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        Title="{x:Static res:Strings.Version_Title}" Width="800" Height="600" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="ForceCursor" Value="True" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <Image x:Name="_appIcon" Width="48" Height="48" Margin="0,0,12,0"
+                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Text="Tumiki" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+                <TextBlock x:Name="_versionText" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="Copyright (C) 2026 nanitaro" Margin="0,4,0,8" />
+            <TextBlock Text="{x:Static res:Strings.Version_MitNote}"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static res:Strings.Version_ThirdPartyNote}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Content="{x:Static res:Strings.Common_Close}" HorizontalAlignment="Right" MinWidth="80"
+                Margin="0,12,0,0" IsCancel="True" />
+        <TabControl>
+            <TabItem Header="{x:Static res:Strings.Version_License}">
+                <TextBox x:Name="_licenseText" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" Padding="8" />
+            </TabItem>
+            <TabItem Header="{x:Static res:Strings.Version_ThirdParty}">
+                <RichTextBox x:Name="_thirdPartyText" IsReadOnly="True" IsDocumentEnabled="True"
+                             VerticalScrollBarVisibility="Auto" Padding="8" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

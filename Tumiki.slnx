@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tumiki.Audio/Tumiki.Audio.csproj" />
+    <Project Path="src/Tumiki.Bridge.Protocol/Tumiki.Bridge.Protocol.csproj" />
+    <Project Path="src/Tumiki.Clap/Tumiki.Clap.csproj" />
+    <Project Path="src/Tumiki.Core/Tumiki.Core.csproj" />
+    <Project Path="src/Tumiki.Dither/Tumiki.Dither.csproj" />
+    <Project Path="src/Tumiki.Dx/Tumiki.Dx.csproj" />
+    <Project Path="src/Tumiki.Lv2/Tumiki.Lv2.csproj" />
+    <Project Path="src/Tumiki.PluginHost/Tumiki.PluginHost.csproj" />
+    <Project Path="src/Tumiki.PluginUi/Tumiki.PluginUi.csproj" />
+    <Project Path="src/Tumiki.Plugins/Tumiki.Plugins.csproj" />
+    <Project Path="src/Tumiki.Vst2/Tumiki.Vst2.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tumiki.Tests/Tumiki.Tests.csproj" />
+    <Project Path="tests/Tumiki.Ui.Tests/Tumiki.Ui.Tests.csproj" />
+  </Folder>
+  <!-- 参照している NAudio のプロジェクト。ソリューションに入れないと、ソリューションのビルドで構成 (Release) が渡らず、Debug でビルドされて .pdb が出力に混ざる -->
+  <Folder Name="/external/">
+    <Project Path="external/NAudio/src/NAudio/NAudio.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Asio/NAudio.Asio.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Core/NAudio.Core.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Dmo/NAudio.Dmo.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Midi/NAudio.Midi.csproj" />
+    <Project Path="external/NAudio/src/NAudio.SoundFile/NAudio.SoundFile.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Sampler/NAudio.Sampler.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Vst3/NAudio.Vst3.csproj" />
+    <Project Path="external/NAudio/src/NAudio.Wasapi/NAudio.Wasapi.csproj" />
+    <Project Path="external/NAudio/src/NAudio.WinMM/NAudio.WinMM.csproj" />
+  </Folder>
+  <Project Path="Tumiki/Tumiki.csproj" />
+</Solution>

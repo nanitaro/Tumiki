@@ -1,0 +1,16 @@
+diff --git a/ports/cmake/src/CMakeLists.txt b/ports/cmake/src/CMakeLists.txt
+--- a/ports/cmake/src/CMakeLists.txt
++++ b/ports/cmake/src/CMakeLists.txt
+@@ -1,3 +1,4 @@
++# Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg CMake FPU/pkg-config fixes; added this notice.
+ cmake_minimum_required(VERSION 3.12)
+ 
+ include(CheckCSourceCompiles)
+diff --git a/ports/cmake/src/libsyn123/CMakeLists.txt b/ports/cmake/src/libsyn123/CMakeLists.txt
+--- a/ports/cmake/src/libsyn123/CMakeLists.txt
++++ b/ports/cmake/src/libsyn123/CMakeLists.txt
+@@ -1,3 +1,4 @@
++# Modified by Tumiki (nanitaro), 2026-11-29: Applied vcpkg CMake FPU/pkg-config fixes; added this notice.
+ cmake_minimum_required(VERSION 3.12)
+ 
+ include_directories("${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/../../../src/libsyn123/")

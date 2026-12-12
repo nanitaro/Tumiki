@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <_FileDialogGuidSource>$(MSBuildProjectDirectory)\ViewModels\FileDialogClientGuids.cs</_FileDialogGuidSource>
+    <_FileDialogHistoryTemplate>$(MSBuildThisFileDirectory)Clear-FileDialogHistory.ps1.in</_FileDialogHistoryTemplate>
+    <_FileDialogHistoryGenerator>$(MSBuildThisFileDirectory)..\tools\New-FileDialogHistoryScript.ps1</_FileDialogHistoryGenerator>
+    <_FileDialogHistoryTargets>$(MSBuildThisFileFullPath)</_FileDialogHistoryTargets>
+  </PropertyGroup>
+
+  <Target Name="GenerateFileDialogHistoryScript"
+          Inputs="$(_FileDialogGuidSource);$(_FileDialogHistoryTemplate);$(_FileDialogHistoryGenerator);$(_FileDialogHistoryTargets)"
+          Outputs="$(IntermediateOutputPath)Clear-FileDialogHistory.ps1">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(_FileDialogHistoryGenerator)&quot; -SourcePath &quot;$(_FileDialogGuidSource)&quot; -TemplatePath &quot;$(_FileDialogHistoryTemplate)&quot; -OutputPath &quot;$(IntermediateOutputPath)Clear-FileDialogHistory.ps1&quot;" />
+  </Target>
+
+  <!-- SDK の標準コピー処理に含め、build とビルド省略時を含む publish の両方で配置する。 -->
+  <Target Name="IncludeFileDialogHistoryScript" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="GenerateFileDialogHistoryScript" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)Clear-FileDialogHistory.ps1"
+               Link="Clear-FileDialogHistory.ps1" TargetPath="Clear-FileDialogHistory.ps1"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+               ExcludeFromSingleFile="true" />
+      <FileWrites Include="$(IntermediateOutputPath)Clear-FileDialogHistory.ps1" />
+    </ItemGroup>
+  </Target>
+</Project>

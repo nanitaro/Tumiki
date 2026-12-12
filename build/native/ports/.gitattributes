@@ -1,0 +1,2 @@
+# vcpkg の port の差分ファイルは、元のソース (改行は LF) に git apply で当てるので、取り出しのときに改行を CRLF に変えない
+* -text

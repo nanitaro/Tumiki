@@ -1,0 +1,48 @@
+<Window x:Class="Tumiki.Views.MidiMonitorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        xmlns:views="clr-namespace:Tumiki.Views"
+        Title="{x:Static res:Strings.MidiMonitor_Title16}" Width="1280" Height="860" MinWidth="1040" MinHeight="720"
+        Background="#20252C" Foreground="#E5E8EB"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" PreviewKeyDown="OnPreviewKeyDown">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="LogVisibility" />
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,8">
+            <DockPanel>
+                <CheckBox Content="{x:Static res:Strings.Settings_MidiMonitor_ShowLog}" IsChecked="{Binding ShowLog}" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                <TextBlock x:Name="Status" FontWeight="Bold" />
+            </DockPanel>
+            <TextBlock Text="{x:Static res:Strings.MidiMonitor_Legend}"
+                       TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12" />
+        </StackPanel>
+        <views:MidiMonitorView x:Name="Monitor" Grid.Row="1" MinHeight="320"
+                               ToolTip="{x:Static res:Strings.MidiMonitor_RowToolTip}" />
+        <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Padding="8" Margin="0,8,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="100">
+                <TextBlock x:Name="Detail" TextWrapping="Wrap" MinHeight="52" FontFamily="Consolas, Meiryo" FontSize="12" />
+            </ScrollViewer>
+        </Border>
+        <StackPanel Grid.Row="3" Margin="0,8,0,0" Visibility="{Binding ShowLog, Converter={StaticResource LogVisibility}}">
+            <TextBlock Text="{x:Static res:Strings.MidiMonitor_LogTitle}" Margin="0,0,0,4" />
+            <ListBox ItemsSource="{Binding Messages}" Height="140" FontFamily="Consolas, Meiryo" FontSize="12"
+                     Background="#181C22" Foreground="#E5E8EB" BorderBrush="#454D56"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="2,0" />
+                        <Setter Property="MinHeight" Value="0" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </StackPanel>
+    </Grid>
+</Window>

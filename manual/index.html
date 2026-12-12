@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tumiki の日本語操作マニュアル。画面写真と配線図で、初期設定、プラグイン、MIDI、録音、セットリスト、パフォーマンス画面を解説します。">
+<meta name="color-scheme" content="light">
+<title>Tumiki 操作マニュアル</title>
+<link rel="stylesheet" href="assets/manual.css">
+<script src="assets/manual.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#content">本文へ移動</a>
+<aside class="sidebar" aria-label="マニュアルの目次と検索">
+<a class="brand" href="#top">Tumiki<small>操作マニュアル</small></a>
+<p class="lang"><span aria-current="true">日本語</span> | <a href="index.en.html" lang="en" hreflang="en">English</a></p>
+<label class="search-label" for="manual-search">本文を検索</label>
+<input class="search" id="manual-search" type="search" placeholder="録音、MIDI、パッチ…" autocomplete="off">
+<p class="hint" id="search-status" role="status" aria-live="polite">語句を入力すると、該当する章を表示します。</p>
+<nav class="toc" aria-label="目次"><a href="#start">01　はじめに・準備</a>
+<a href="#quickstart">02　最初の音を出す</a>
+<a href="#screen">03　画面の見方</a>
+<a href="#graph">04　ノードの追加・配線・整理</a>
+<a href="#audio">05　オーディオとデバイス</a>
+<a href="#plugins">06　プラグインを使う</a>
+<a href="#processing">07　音量・ミキサー・内蔵エフェクト</a>
+<a href="#midi">08　MIDI の演奏・変換・モニター</a>
+<a href="#transport">09　テンポ・トランスポート・MIDI 同期</a>
+<a href="#files">10　音声・MIDI ファイルの再生と録音</a>
+<a href="#meters">11　レベル・ラウドネス・解析</a>
+<a href="#patches">12　パッチとセットリスト</a>
+<a href="#performance">13　パフォーマンス画面</a>
+<a href="#remote">14　外部操作（MIDI / OSC）</a>
+<a href="#projects">15　保存・自動保存・バックアップ</a>
+<a href="#troubleshooting">16　困ったとき</a>
+<a href="#shortcuts">17　ショートカット一覧</a>
+<a href="#reference">18　制限・用語・本番前の確認</a></nav>
+<div class="tools"><button id="print-manual" type="button">印刷 / PDF 保存</button></div>
+<noscript><p class="hint">検索・拡大表示には JavaScript を使用します。本文はそのまま読めます。画像はクリックで別タブに開きます。</p></noscript>
+</aside>
+<main id="content">
+<header class="hero">
+<div class="eyebrow">CONNECT YOUR SOUND</div>
+<h1>Tumiki<br>操作マニュアル</h1>
+<p>音と MIDI をつないで、自分の機材を組み立てる。<br>最初の音出しから、録音・ライブの準備まで。</p>
+<div class="badges"><span>Windows</span><span>VST3 / VST2 / CLAP / LV2 / DirectX</span><span>画面画像 25 点 + 図解 10 点</span><span>オフライン対応</span></div>
+</header>
+<p class="intro">2026年12月8日時点のリポジトリ内の実装を基に作成。全18章。画像をクリックすると拡大します。このフォルダのまま保存すれば、ネット接続なしで読めます。</p>
+<div class="routes"><a href="#quickstart">まず音を出す<small>プラグイン不要の動作確認</small></a><a href="#files">演奏・音声を録音する<small>保存先と録音条件を確認</small></a><a href="#performance">ライブ画面を作る<small>必要な操作を大きく表示</small></a></div>
+<p id="no-results" class="no-results" hidden>該当する章がありません。別の語句で検索するか、検索欄を空にしてください。</p>
+<section id="start" aria-labelledby="start-heading"><h2 id="start-heading"><span class="num">01</span>はじめに・準備</h2>
+<p>Tumiki は、機器やプラグインを「ノード」として置き、線でつないで使う Windows 用のプラグインホストです。マイクにエフェクトをかける、MIDI 鍵盤で音源を鳴らす、音や MIDI を録音する、といった使い方ができます。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">準備するもの</th><th scope="col">内容</th></tr></thead><tbody><tr><td>パソコン</td><td>Windows 10 / 11、64bit 環境。書き込みできるフォルダに配布ファイルを展開します。</td></tr><tr><td>実行環境</td><td>現在の配布構成では <a href="https://dotnet.microsoft.com/download/dotnet/11.0" target="_blank" rel="noopener noreferrer">.NET 11 Desktop Runtime（x64）</a>が必要です。32bit プラグインを使う場合は <a href="https://dotnet.microsoft.com/download/dotnet/11.0" target="_blank" rel="noopener noreferrer">x86 版</a>も必要です。</td></tr><tr><td>音の出力</td><td>スピーカー、ヘッドホン、またはオーディオインターフェイス。初めは出力音量を下げて確認します。</td></tr><tr><td>プラグイン</td><td>VST3 / VST2 / CLAP / LV2 / DirectX (DX / DXi) に対応。最初の動作確認は内蔵のテスト信号で行えるため、プラグインは不要です。</td></tr><tr><td>MIDI 機器</td><td>鍵盤やコントローラーを使う場合に接続します。機器なしでも「画面の鍵盤」で演奏できます。</td></tr></tbody></table></div>
+<h3>起動する</h3>
+<ol><li>配布 ZIP をフォルダごと展開し、<code>Tumiki.exe</code> を起動します。<code>Tumiki.PluginHost.exe</code>、<code>PluginHost_x86</code> フォルダ、同梱 DLL なども、展開したまま同じ場所に置きます。</li><li>初回は Windows SDK コンポーネントの利用条件を確認します。内容に同意する場合は、画面の案内に従って進みます。</li><li>「オーディオ → オーディオ設定」で音の出力先を選びます。詳しくは <a href="#audio">オーディオとデバイス</a>を参照してください。</li></ol>
+<div class="callout"><strong>最初に覚える 3 つの言葉</strong><p><b>ノード</b>は機器や処理の箱、<b>ポート</b>は箱の左右にある接続口、<b>グラフ</b>はノードと配線をまとめた全体です。</p></div>
+<p>このマニュアルの画面画像は、現在のソースから表示した実際の画面です。説明用のノード名・曲名を設定しています。機器一覧、プラグイン、文字の大きさは環境により変わります。画像をクリックすると拡大できます。</p></section>
+<section id="quickstart" aria-labelledby="quickstart-heading"><h2 id="quickstart-heading"><span class="num">02</span>最初の音を出す</h2>
+<p>まずは、内蔵ノードだけで音の出口を確認します。機材やプラグインの設定を増やす前に、この配線で音が出ることを確かめてください。</p>
+<figure><a class="image-link" href="assets/images/first-sound.svg" target="_blank" rel="noopener"><img src="assets/images/first-sound.svg" alt="テスト信号からゲイン、レベルメーター、オーディオ出力へ、左右2本ずつ接続する配線図" loading="lazy"></a><figcaption>緑色は音の経路。ステレオでは 1（L）と 2（R）をそれぞれ接続します。</figcaption></figure>
+<ol><li><a href="#audio">オーディオ設定</a>で出力先を設定し、ヘッドホンやスピーカーの音量を下げます。</li><li><kbd>Ctrl</kbd> + <kbd>K</kbd> で「テスト信号」を検索し、<kbd>Enter</kbd> で追加します。同じ方法で「ゲイン」「レベルメーター」「オーディオ出力」を追加します。</li><li>ノードの見出しをドラッグし、図のように左から右へ並べます。</li><li>「テスト信号」の右側の 1 を「ゲイン」の左側の 1 へドラッグします。2 も同じようにつなぎます。その先も、左右の番号を対応させて接続します。</li><li>ゲインノードを選び、右側の「ゲイン」を下げます。例として <b>−12 dB</b> から確認します。テスト信号の初期レベルは −18 dB です。</li><li>オーディオ出力の設定で、マスター出力を使うようにします。ノードに <b>MASTER</b> と表示されることを確認します。</li><li><b>「▶ エンジン開始」</b>、または <kbd>F5</kbd> を押します。テスト信号の音が聞こえ、レベルメーターに変化があれば成功です。</li><li>再度 <kbd>F5</kbd> を押して停止し、<kbd>Ctrl</kbd> + <kbd>S</kbd> で <code>.tumiki</code> 形式で保存します。</li></ol>
+<div class="callout note"><strong>「エンジン開始」と「再生」は役割が違います</strong><p>エンジンは音と MIDI の処理全体を動かします。「再生」は、ファイルやテンポに連動した処理を進める操作です。テスト信号や通常の MIDI 演奏は、エンジンを開始すれば確認できます。</p></div>
+<figure class=""><a class="image-link" href="assets/images/overview.png" target="_blank" rel="noopener"><img src="assets/images/overview.png" alt="テスト信号、音量調整、出力レベル、マスター出力と録音先を配線したメイン画面" loading="lazy" decoding="async"></a><figcaption>配線の例。録音する場合は、ゲインの出力を録音ノードにも分岐します。画像はエンジン停止中です。</figcaption></figure>
+<p>音が出ない場合は、<a href="#troubleshooting">困ったとき</a>の「音が出ない」を順に確認してください。</p></section>
+<section id="screen" aria-labelledby="screen-heading"><h2 id="screen-heading"><span class="num">03</span>画面の見方</h2>
+<figure><a class="image-link" href="assets/images/screen-map.svg" target="_blank" rel="noopener"><img src="assets/images/screen-map.svg" alt="左にノード一覧、中央に配線、右に設定、中央上部にパッチと再生、下部に状態を配置した画面案内図" loading="lazy"></a><figcaption>画面の役割。実際の表示例は、前章の画面画像と見比べてください。</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">場所</th><th scope="col">役割と操作</th></tr></thead><tbody><tr><td>上部メニュー</td><td>ファイルの保存、編集、オーディオ設定、外部操作などを開きます。</td></tr><tr><td>左上の開始ボタン</td><td>エンジンの開始 / 停止。隣の「パニック」は鳴り続ける音を止めます。</td></tr><tr><td>左の「ノード」タブ</td><td>内蔵ノードを検索・分類・お気に入り・最近使った順で探します。ダブルクリック、または下の追加ボタンで配置します。</td></tr><tr><td>左の「プラグイン」タブ</td><td>プラグインの検索、絞り込み、追加。★ やタグで整理できます。</td></tr><tr><td>中央上・パッチの行</td><td>グラフ全体の切り替え、名前の変更、写して追加、セットリスト、MIDI 切替。</td></tr><tr><td>中央上・再生の行</td><td>再生 / 停止、先頭に戻す、テンポ、拍子、位置（小節 : 拍）。</td></tr><tr><td>中央のキャンバス</td><td>ノードを並べ、配線します。右ドラッグで移動、ホイールで拡大 / 縮小します。</td></tr><tr><td>右の「ノードの設定」</td><td>選択したノードの機器、音量、パラメータなどを変更します。項目が下まで見えない場合はスクロールします。</td></tr><tr><td>画面下の状態欄</td><td>エンジンの状態、接続操作の結果、音切れなどの警告を確認します。詳細はツールチップにも表示されます。「処理負荷」は、1 ブロックの処理にかかった時間がブロックの時間の何 % かを示し、100% に近づくと音切れします。オーディオの処理を行う 1 本のスレッドの値なので、タスクマネージャーの CPU 使用率（PC 全体の割合）とは一致しません。</td></tr></tbody></table></div>
+<p>入力欄で値を変更したら、<kbd>Enter</kbd> を押すか別の欄へ移ると反映されます。選択中のノードは枠が強調され、右の設定欄の内容も切り替わります。</p></section>
+<section id="graph" aria-labelledby="graph-heading"><h2 id="graph-heading"><span class="num">04</span>ノードの追加・配線・整理</h2>
+<h3>ノードを探して追加する</h3>
+<p><kbd>Ctrl</kbd> + <kbd>K</kbd> は、内蔵ノードとプラグインをまとめて検索する操作です。日本語名だけでなく、<code>gain</code> や「げいん」などでも探せます。空白で区切ると、入力した語句をすべて含むものに絞れます。</p>
+<ol><li><kbd>Ctrl</kbd> + <kbd>K</kbd> で検索欄を開きます。</li><li>名前、開発元、タグ、種類などを入力します。</li><li><kbd>↑</kbd> / <kbd>↓</kbd> で選び、<kbd>Enter</kbd> で追加します。閉じる場合は <kbd>Esc</kbd> を押します。</li></ol>
+<figure class=""><a class="image-link" href="assets/images/quick-add.png" target="_blank" rel="noopener"><img src="assets/images/quick-add.png" alt="ゲインを入力し、内蔵ノードの検索結果を表示した検索して追加の画面" loading="lazy" decoding="async"></a><figcaption>検索して追加。左の一覧から追加する方法と併用できます。</figcaption></figure>
+<h3>つなぐ・つなぎ直す</h3>
+<div class="legend"><span><span class="dot audio"></span>オーディオ：音そのもの</span><span><span class="dot midi"></span>MIDI：演奏や操作の情報</span></div>
+<p>ノードの<b>右側が出力、左側が入力</b>です。同じ種類のポートを、出力から入力へドラッグして接続します。音のポートと MIDI のポートはつなげません。MIDI で音源を鳴らすときは、音源プラグインが MIDI を音に変えます。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">操作</th><th scope="col">方法</th></tr></thead><tbody><tr><td>配線する</td><td>ポートから接続先のポートへドラッグします。ステレオは左右を別々につなぎます。</td></tr><tr><td>つながるノードを追加</td><td>ポートから何もない場所へドラッグして離すと、そのポートに接続できる候補だけが表示されます。選ぶと追加と接続が一緒に行われます。</td></tr><tr><td>接続先を変える</td><td>接続線にマウスを重ねると、入力側の端に丸いグリップが出ます。そこから別の入力ポートへドラッグします。</td></tr><tr><td>線を削除</td><td>接続線を右クリックし「接続を削除」を選びます。</td></tr><tr><td>ポートの配線を外す</td><td><kbd>Alt</kbd> を押しながらポートをクリックします。</td></tr><tr><td>分岐する</td><td>同じ出力ポートから別の入力ポートにも配線します。再生用と録音用への分岐などに使えます。</td></tr></tbody></table></div>
+<div class="callout note"><p>処理が元のノードへ戻ってくる循環した配線は作れません。つなげないときは、ポートの種類と向き、および画面下の操作メッセージを確認してください。</p></div>
+<h3>複数のノードを整理する</h3>
+<p>キャンバスで範囲選択などにより複数のノードを選び、コピー / 貼り付け / 複製を使えます。名前を変えると、役割や外部操作の対象を区別しやすくなります。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">操作</th><th scope="col">方法と用途</th></tr></thead><tbody><tr><td>移動・名前変更</td><td>見出しをドラッグして移動。ノードを選んで <kbd>F2</kbd>、または右クリックの「名前を変更」。</td></tr><tr><td>複製</td><td><kbd>Ctrl</kbd> + <kbd>D</kbd>。コピーは <kbd>Ctrl</kbd> + <kbd>C</kbd>、貼り付けは <kbd>Ctrl</kbd> + <kbd>V</kbd>。キャンバスにフォーカスがあるときに使います。</td></tr><tr><td>元に戻す / やり直す</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd>。配線やノード編集の取り消しに使います。</td></tr><tr><td>サブグラフにまとめる</td><td>複数選択して <kbd>Ctrl</kbd> + <kbd>G</kbd>。1 つの箱として扱えます。中を編集する場合は <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> でほどきます。</td></tr><tr><td>コメント / 枠</td><td>説明文と色を設定できます。枠にすると中のノードをまとめて移動でき、配線を見たまま整理できます。</td></tr><tr><td>削除</td><td>選択して <kbd>Delete</kbd>、または右クリックの「削除」。</td></tr></tbody></table></div>
+<figure class="panel"><a class="image-link" href="assets/images/comment.png" target="_blank" rel="noopener"><img src="assets/images/comment.png" alt="コメントと枠の文、色、幅、高さを設定するノード設定欄" loading="lazy" decoding="async"></a><figcaption>コメント / 枠。サブグラフとは異なり、中の配線を表示したまま整理できます。</figcaption></figure>
+<h3>バイパスとミュート</h3>
+<p><b>バイパス</b>（<kbd>Ctrl</kbd> + <kbd>B</kbd>）は、処理を通さず比較するために使います。<b>ミュート</b>（<kbd>Ctrl</kbd> + <kbd>M</kbd>）は、そのノードの出力を止めます。切り替えには約 10 ms のフェードが入ります。音源プラグインはバイパスできないため、ミュートを使ってください。</p></section>
+<section id="audio" aria-labelledby="audio-heading"><h2 id="audio-heading"><span class="num">05</span>オーディオとデバイス</h2>
+<div class="index-links"><a href="#flow-non-asio">ASIO以外の信号の流れ</a><a href="#flow-asio">ASIOの信号の流れ</a><a href="#flow-midi">MIDIの信号の流れ</a></div>
+<h3 id="flow-non-asio">概念図：ASIO以外のオーディオ信号</h3>
+<p>マスター出力の API が WASAPI / WinMM / DirectSound の場合の代表的な流れです。入力デバイスから届いた音をリングバッファ（一時的な受け渡し用の領域）にため、マスター出力から要求された分だけ、エンジンが一定のブロック単位で処理します。追加の出力は、それぞれのデバイスの周期で専用リングから読み出します。</p>
+<figure><a class="image-link" href="assets/images/audio-flow-non-asio.svg" target="_blank" rel="noopener"><img src="assets/images/audio-flow-non-asio.svg" alt="ASIO以外のオーディオ信号。入力機器からNAudio、float変換と入力リング、エンジン、出力バスを経由してマスターと追加出力へ流れる。マスターの要求だけがエンジンを進める。" loading="lazy"></a><figcaption>ASIO以外：緑の実線は音声データ、橙の破線は処理要求。Fs はサンプルレート、B は処理ブロック長、L はデバイスへのバッファ時間の要求です。図をクリックすると拡大できます。</figcaption></figure>
+<p>内部の音声は <b>32bit float</b> です。機器との受け渡しではチャンネルを交互に並べ、グラフ内ではチャンネルごとの配列で処理します。入力・出力の形式変換と、サンプルレートを変える処理は別です。独立した入力のサンプルレートがエンジンと一致しない場合はエラーになり、Tumiki が自動でリサンプルすることはありません。</p>
+<h3 id="flow-asio">概念図：ASIOのオーディオ信号</h3>
+<p>ASIO をマスターにする場合は、同じ ASIO ドライバのコールバック（機器からの周期的な呼び出し）の中で、入力の受け取り・グラフの処理・出力の書き込みが進みます。エンジンのサンプルレートとブロック長には、ドライバが確定した値を使います。</p>
+<figure><a class="image-link" href="assets/images/audio-flow-asio.svg" target="_blank" rel="noopener"><img src="assets/images/audio-flow-asio.svg" alt="ASIOのオーディオ信号。同じドライバのコールバック内で入力をfloat化してリングに入れ、エンジンで処理し、出力リングからASIO形式へ変換して出力バッファへ書く。" loading="lazy"></a><figcaption>ASIO：入出力を同じ周期で扱います。入力・出力リングは存在しますが、マスターの全二重入力には、独立したデバイス向けの蓄積待ちを入れません。</figcaption></figure>
+<p>「マスター入力」は、この ASIO ドライバの入力を使う指定です。追加の独立した機器を使う場合も、グラフの処理を進める基準はマスターのままです。上の2図はマスターの API を基準に分けた代表例で、ノードごとに指定する機器の API は混在できます。</p>
+<h3>マスターデバイスを設定する</h3>
+<p>グラフ全体の処理は、1 つの<b>マスターデバイス</b>を基準に進みます。「オーディオ → オーディオ設定」で、出力先と音声形式を設定します。</p>
+<div class="gallery"><figure class="dialog-shot"><a class="image-link" href="assets/images/audio-settings.png" target="_blank" rel="noopener"><img src="assets/images/audio-settings.png" alt="マスター出力のAPI、デバイス、サンプルレート、ビット深度、ディザ、ブロック長、バッファ長を選ぶ画面" loading="lazy" decoding="async"></a><figcaption>オーディオ設定。候補は選択したデバイスの対応状況で変わります。</figcaption></figure>
+<div><h3>基本の設定順</h3><ol><li>サウンド API を選びます。</li><li>使用する出力デバイスを選びます。</li><li>サンプルレートとビット深度を選びます。</li><li>ブロックとバッファの長さを設定します。</li><li>「OK」で確定し、テスト信号で音を確認します。</li></ol><p>機器に対応しない形式ではエラーが出ます。表示された候補の組み合わせを使用してください。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">API</th><th scope="col">使い方・注意点</th></tr></thead><tbody><tr><td>WASAPI 共有</td><td>Windows の共有出力を使用します。ほかのアプリの音と一緒に使う構成で検討できます。</td></tr><tr><td>WASAPI 排他</td><td>出力デバイスを排他的に使用します。ほかのアプリで同じ機器が使われていると開始できないことがあります。</td></tr><tr><td>ASIO</td><td>対応オーディオインターフェイスの ASIO ドライバを使用します。バッファ長はドライバ側の値が使われます。</td></tr><tr><td>WinMM / DirectSound</td><td>WinMM は入力・出力、DirectSound は出力に使用できます。</td></tr><tr><td>WASAPI ループバック</td><td>再生されている音を入力するための経路です。入力ノード側で設定します。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">設定項目</th><th scope="col">意味</th></tr></thead><tbody><tr><td>サンプルレート</td><td>1 秒間の音の細かさ。候補は 44.1 / 48 / 88.2 / 96 / 176.4 / 192 kHz を基に、機器の対応状況に応じて表示されます。</td></tr><tr><td>ビット深度</td><td>自動、32bit float、32 / 24 / 16bit PCM。実際に選べる形式は機器と API によります。</td></tr><tr><td>ディザリング</td><td>整数 PCM に変換するときの微小なノイズ処理。「なし」「TPDF」などから選びます。効かない形式では操作できません。使えないサンプルレートでは TPDF へ切り替わる旨が表示されます。</td></tr><tr><td>無音のときはディザを止める</td><td>入力が完全な無音の間はディザの出力を止めます。</td></tr><tr><td>ブロックの長さ</td><td>一度に処理するサンプル数です。小さくすると処理の頻度が増えます。ASIO ではドライバのバッファ長に従います。</td></tr><tr><td>バッファの長さ</td><td>WinMM / DirectSound / WASAPI のバッファ時間です。短いほど遅れを抑えやすく、長いほど音切れを避けやすくなります。</td></tr></tbody></table></div>
+<h3>入力・出力ノードの設定</h3>
+<p>「オーディオ入力」「オーディオ出力」を選び、右側の設定で API とデバイスを指定します。出力でマスターを使うと <b>MASTER</b>、入力でマスターを使うと <b>MASTER IN</b> の表示が付きます。</p>
+<div class="callout note"><strong>MASTER IN は ASIO 入力です</strong><p>マスター入力は、マスターデバイスの ASIO 入力を使います。マスターが ASIO 以外の場合は無音になります。WASAPI などでマイクを使う場合は、入力ノードでそのデバイスを指定してください。</p></div>
+<h3>別アプリの音を取り込む</h3>
+<p>入力ノードで「プロセスのループバック入力」を選ぶと、「Tumiki 以外のすべて」「指定したウィンドウ」「指定した実行ファイル」から対象を選べます。対象が見つからない場合は、対象アプリを起動してから「一覧を更新」します。入力からゲイン、メーター、録音へ配線してください。</p>
+<p>取り込んだ音を同じ出力へ戻す構成では、音の二重再生や循環に注意してください。録音だけが目的なら、録音先への経路を確認してから動作させます。</p>
+<h3>音切れと遅れを調整する</h3>
+<ol><li>画面下の警告欄で、バッファ不足などの回数と理由を確認します。</li><li>音切れする場合は、まずバッファを少し長くして再確認します。負荷の高いプラグインを一時的に外す方法もあります。</li><li>演奏の遅れが気になる場合は、安定して動く範囲でバッファを短くします。</li></ol>
+<p>WASAPI 排他では、バッファを長くすると通知が止まる機器があります。この症状の場合は、逆にバッファを短くして確認してください。</p></section>
+<section id="plugins" aria-labelledby="plugins-heading"><h2 id="plugins-heading"><span class="num">06</span>プラグインを使う</h2>
+<h3>検索フォルダを指定する</h3>
+<ol><li>「オプション → プラグイン検索フォルダ」を開きます。</li><li>使用するフォルダにチェックを付け、必要に応じてインストール先を追加します。追加したフォルダでは VST3、VST2、CLAP、LV2 のすべてを検索します。DirectX (DX / DXi) は、フォルダではなく Windows への登録から探します。CLAP は、既定の場所 (Common Files\CLAP、%LOCALAPPDATA%\Programs\Common\CLAP、環境変数 CLAP_PATH) も探します。LV2 は、既定の場所 (%APPDATA%\LV2、Common Files\LV2、環境変数 LV2_PATH) も探します。CLAP と LV2 の既定の場所は、フォルダがまだ無くても「CLAP 既定」「LV2 既定」として一覧に灰色で出ます。LV2 のスキャンは説明のファイル (.ttl) を読むだけで、DLL は読み込みません。</li><li>「OK」を押すと、スキャンし直します。チェックを外したフォルダのプラグインは、一覧から消えます。起動時にも変更を調べます。VST3 は、エディタを開けるかも別プロセスで確かめるため、初めてのスキャンでは 1 つにつき数秒かかります (次からは、変わったものだけです)。プラグインによっては、スキャン中に認証などの画面を出すことがあります。</li><li>検索やメーカー・種類・形式・タグによる絞り込みで目的のプラグインを探し、ダブルクリックなどで追加します。</li></ol>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/search-paths.png" target="_blank" rel="noopener"><img src="assets/images/search-paths.png" alt="プラグインの検索対象フォルダをチェックし、追加・削除する画面" loading="lazy" decoding="async"></a><figcaption>プラグイン検索フォルダ。検索から外したい標準フォルダはチェックを外します。</figcaption></figure>
+<figure class=""><a class="image-link" href="assets/images/plugin-browser.png" target="_blank" rel="noopener"><img src="assets/images/plugin-browser.png" alt="プラグインの一覧と形式・メーカー・種類・タグの絞り込みを表示したメイン画面" loading="lazy" decoding="async"></a><figcaption>プラグイン一覧。表示される内容はインストール状況とスキャン結果により異なります。</figcaption></figure>
+<h3>音源とエフェクトのつなぎ方</h3>
+<figure><a class="image-link" href="assets/images/instrument.svg" target="_blank" rel="noopener"><img src="assets/images/instrument.svg" alt="MIDI入力または画面の鍵盤から音源プラグインへMIDIを送り、ゲインを通して音を出す配線図" loading="lazy"></a><figcaption>音源プラグインには MIDI を入力し、出てきたオーディオを出力先へ送ります。</figcaption></figure>
+<p>音源プラグインは「MIDI 入力 → 音源 → オーディオ出力」、エフェクトは「オーディオ入力 → エフェクト → オーディオ出力」が基本です。必要に応じてゲインやメーターを間に入れます。補助入力があるプラグインは、表示されたポート名を確認して接続します。</p>
+<h3>エディタとパラメータ</h3>
+<p>ノードを選び、右の「エディタを開く」でプラグイン独自の画面を開きます。「汎用エディタを開く」では、公開されているパラメータを一覧で調整できます。右の「パラメータ」欄からも値を変更できます。</p>
+<p>キャンバスでプラグインのノードをダブルクリックしても、エディタを開けます（独自の画面を持たないプラグインは汎用エディタ）。ノードの右クリックのメニューからは、「エディタを開く」と「汎用エディタを開く」のどちらも選べます（独自の画面を持たないプラグインは「汎用エディタを開く」だけ）。</p>
+<p>汎用エディタのスライダーは、<kbd>Shift</kbd> を押しながらドラッグすると、同じマウス移動量での変化が通常の1/10になり、細かく調整できます。ドラッグの途中でも切り替えられます。段階式の項目は、プラグインが定義する段階に合わせて変わります。</p>
+<p>汎用エディタの窓は、パラメータが4個までならその数、5個以上なら5個がちょうど見える高さで開きます。窓の大きさを変えると、ノードごとにプロジェクトファイルへ保存され、次に開くときにその大きさで開きます。</p>
+<p>パラメータ一覧では、<kbd>↑</kbd> / <kbd>↓</kbd> で項目を選択し、<kbd>←</kbd> / <kbd>→</kbd> で値を調整します。つまみを選んだ後も同じ操作です。連続値は内部の正規化値（0〜1）の0.01単位、<kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> は0.001単位で調整します。段階式は Shift の有無によらず1段ずつ変わります。</p>
+<p>プラグインが自分の画面でズームや大きさを変えると、エディタの窓もその大きさに合わせて変わります。大きさを変えられるプラグインは、窓の縁のドラッグや最大化で画面を広げられます。広げたあとにプラグイン側でズームすると、窓は再びプラグインの大きさに戻ります。</p>
+<p>表示が小さい、または大きい場合は、エディタの表示スケール設定を調整します。パフォーマンス画面へ埋め込んだエディタでも、題名の右クリックから設定できます。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">動作形式</th><th scope="col">内容</th></tr></thead><tbody><tr><td>64bit プラグイン</td><td>本体の中で動作します。対応するエディタはパフォーマンス画面へ埋め込めます。</td></tr><tr><td>32bit プラグイン</td><td>ブリッジという別プロセスで動作します。1 ブリッジにつき 1 プラグインです。エディタは別窓で開きます。古いプラグインが Windows のレジストリ (HKLM) や Program Files に書く設定は、Windows の仕組みで、ユーザーごとの領域 (VirtualStore) に保存されます。例えば Synth1 DXi の Panel Size は、変えたあとにエディタを閉じて開き直すと反映され、Tumiki を再起動しても保たれます。元に戻すには、レジストリの <code>HKCU\Software\Classes\VirtualStore\MACHINE\SOFTWARE\WOW6432Node\Daichi\Synth1</code> を削除します。</td></tr></tbody></table></div>
+<h3>音色を保存する</h3>
+<p>「プリセットを保存… / 読み込む…」でプリセットファイルを扱えます (VST3 は .vstpreset、VST2 は .fxp / .fxb、CLAP は決まった形式がないため Tumiki 独自の .tumikiclap、LV2 は独自の .tumikilv2、DirectX は同じく独自の .tumikidx)。「ユーザープリセット」では、現在の状態に名前を付けて保存し、一覧から読み込めます。★ やタグはプラグインを探すための整理で、音色を保存する操作とは別です。</p>
+<h3>MIDI で音色やつまみを変える</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">設定</th><th scope="col">操作</th></tr></thead><tbody><tr><td>プログラムチェンジ</td><td>右の同名の欄 (見出しをクリックすると開きます) で方法を選びます。まず「自動」で確認し、必要に応じて VST3 のプログラム用パラメータ、VST2 の effSetProgram、MIDI のまま渡す、プログラムマップだけ、無視する、に切り替えます。CLAP にはプログラムがないため、プラグインが知らせるプリセットの一覧 (preset-discovery) をプログラムとして扱います。「自動」は MIDI のまま渡し、「プリセットを読み込む (CLAP)」を選ぶと、プログラムチェンジの番号のプリセットを読み込みます (プログラム用パラメータの方式は出ません)。LV2 は、プラグインのプリセット (なければ KXStudio の programs 拡張の音色) をプログラムとして扱い、「プリセットを読み込む (LV2)」で切り替えます。</td></tr><tr><td>プログラムマップ</td><td>「今の状態を割り当てる」または「プリセットファイルを割り当てる…」で、プログラム番号から読み込む状態を決めます。</td></tr><tr><td>MIDI ラーン</td><td>対象のパラメータを選び、「ラーン」を押して CC を動かします。エンジンを動かし、そのノードの MIDI 入力に信号が届くよう配線します。</td></tr></tbody></table></div>
+<p>このプログラムチェンジは<b>プラグインの音色</b>を変えます。グラフ全体を変える「MIDI 切替…」については、<a href="#patches">パッチとセットリスト</a>を参照してください。</p>
+<h3>プラグインを差し替える・復旧する</h3>
+<p>ノードを右クリックし、「別のプラグインに差し替え」を選ぶと、同じ名前のポートの接続を保って交換できます。元のプラグインの状態は引き継がれません。ポート名が違う接続は、交換後に確認してください。操作は元に戻せます。</p>
+<p>ブリッジが落ちた場合は、そのノードが無音になります。設定欄の「ブリッジを再起動」で立て直せます。読み込み中のクラッシュ後に自動で読み込まなくなった場合は、<a href="#troubleshooting">読み込まないプラグインの復旧</a>を参照してください。</p></section>
+<section id="processing" aria-labelledby="processing-heading"><h2 id="processing-heading"><span class="num">07</span>音量・ミキサー・内蔵エフェクト</h2>
+<h3>ゲイン・ミキサー・タイミング調整</h3>
+<p>内蔵ノードの数値設定は、表示値をクリックすると数値を直接入力できます。タイミング調整の設定は従来どおり入力欄へ入力します。<kbd>Enter</kbd> またはフォーカス移動で確定し、<kbd>Esc</kbd> で取り消します。スライダーは項目ごとの刻みに揃い、方向キーで1段ずつ、<kbd>Shift</kbd> を押しながらのドラッグで細かく調整できます。ゲインは0.1 dB、テスト信号の周波数は1 Hz、タイミング調整は0.001 msまたは1サンプル単位です。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">ノード</th><th scope="col">設定と用途</th></tr></thead><tbody><tr><td>ゲイン</td><td>音量を dB で調整します。0 dB は音量を変えず、負の値は下げます。チャンネル数も指定できます。OSC の gain 操作とパフォーマンス画面のゲイン区画は、このノードが対象です。</td></tr><tr><td>ミキサー</td><td>複数の入力をまとめます。入力数、チャンネル数、全体のゲインを設定します。複数音源を足すと音量が増えるため、メーターで確認してください。</td></tr><tr><td>タイミング調整</td><td>音と MIDI を指定時間だけ遅らせます。単位は ms / サンプル、上限は 10 秒です。MIDI ポート数も指定できます。意図的な時間差を作るため、遅延補償でこの差が打ち消されない設計です。</td></tr></tbody></table></div>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/mixer.png" target="_blank" rel="noopener"><img src="assets/images/mixer.png" alt="ミキサーの入力数、チャンネル数、ゲイン設定" loading="lazy" decoding="async"></a><figcaption>ミキサーの設定。</figcaption></figure><figure class="panel"><a class="image-link" href="assets/images/delay.png" target="_blank" rel="noopener"><img src="assets/images/delay.png" alt="タイミング調整のチャンネル数、MIDIポート数、時間単位と換算表示" loading="lazy" decoding="async"></a><figcaption>「タイミング調整」は経路の時間合わせに使います。エコー効果を作る「ディレイ」とは別のノードです。</figcaption></figure></div>
+<h3>内蔵エフェクトを追加する</h3>
+<p>左のノード一覧を「エフェクト」に絞るか、<kbd>Ctrl</kbd> + <kbd>K</kbd> で検索します。オーディオ経路に挿入し、選択したノードの右側で各パラメータを調整します。比較にはバイパスを使います。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">ノード</th><th scope="col">主な用途</th></tr></thead><tbody><tr><td>コンプレッサー</td><td>大きな音を抑えて強弱の差を整えます。しきい値、比率、アタック、リリースなどを画面で調整します。</td></tr><tr><td>リミッター</td><td>大きすぎるピークを抑えます。出力の最終確認にメーターを併用します。</td></tr><tr><td>ゲート</td><td>小さな音を抑えます。声の語尾や弱い演奏まで切れていないか確認します。</td></tr><tr><td>ディエッサー</td><td>声の歯擦音など、目立つ高音を抑えます。</td></tr><tr><td>トランジェントシェイパー</td><td>音の立ち上がりや余韻を整えます。</td></tr><tr><td>自動ゲイン（AGC）</td><td>入力の変化に応じて音量を自動調整します。</td></tr><tr><td>4 バンド EQ</td><td>低域シェルフ、2 つの中域ピーキング、高域シェルフで音質を調整します。</td></tr><tr><td>リバーブ / FDN リバーブ</td><td>残響を加え、空間の広がりを作ります。</td></tr><tr><td>ディレイ</td><td>遅れた音を重ね、エコーを作ります。</td></tr><tr><td>コーラス / フランジャー / フェイザー</td><td>音に揺れや厚み、うねりを加えます。</td></tr><tr><td>トレモロ</td><td>音量を周期的に変えます。</td></tr><tr><td>サチュレーション / ビットクラッシャー</td><td>歪みや、粗いデジタル音の質感を加えます。</td></tr><tr><td>ステレオ幅 / パン / モノ化</td><td>左右の広がり、定位、モノラル化を調整します。</td></tr><tr><td>ステレオツール</td><td>左右の入れ替えや極性の反転を行います。</td></tr><tr><td>DC ブロッカー</td><td>信号の DC 成分を除去します。</td></tr><tr><td>ピッチシフト</td><td>音の高さを変えます。MIDI のトランスポーズとは処理対象が違います。</td></tr><tr><td>ノイズ抑制 / コンフォートノイズ</td><td>ノイズを抑える処理 / 微小なノイズを加える処理です。</td></tr></tbody></table></div>
+<figure class="panel"><a class="image-link" href="assets/images/compressor.png" target="_blank" rel="noopener"><img src="assets/images/compressor.png" alt="コンプレッサーのパラメータをスライダーと数値で調整する設定欄" loading="lazy" decoding="async"></a><figcaption>内蔵エフェクトは、ノードを選ぶと右にパラメータが表示されます。</figcaption></figure>
+<h3>マイクを加工する配線例</h3>
+<figure><a class="image-link" href="assets/images/microphone.svg" target="_blank" rel="noopener"><img src="assets/images/microphone.svg" alt="オーディオ入力からノイズ抑制、コンプレッサー、ゲインを通し、出力と録音へ分岐する図" loading="lazy"></a><figcaption>マイク加工の一例。エフェクトは 1 つずつ追加し、処理前後を聞き比べます。</figcaption></figure>
+<p>入力をそのまま出力へつないだ経路が別に残っていると、加工前後の音が重なります。意図した経路だけが出力へ届くよう確認してください。</p></section>
+<section id="midi" aria-labelledby="midi-heading"><h2 id="midi-heading"><span class="num">08</span>MIDI の演奏・変換・モニター</h2>
+<h3 id="flow-midi">概念図：MIDI信号の流れ</h3>
+<p>MIDI は、ノートや CC、プログラムチェンジ、SysEx などの演奏・操作情報です。受信したメッセージには時刻を付けてキューにため、今回の音声ブロックに対応する分だけ取り出します。グラフ内では、ブロック先頭からの位置（Offset）を保ちながら、配線先へ渡します。</p>
+<figure><a class="image-link" href="assets/images/midi-signal-flow.svg" target="_blank" rel="noopener"><img src="assets/images/midi-signal-flow.svg" alt="MIDI信号。WinMMまたはWinRTで受信し時刻付きキューに保存、受信時刻を音声サンプル位置へ対応付け、グラフから音源または外部MIDI出力へ送る。外部出力は予約キューと専用送信スレッドを使う。" loading="lazy"></a><figcaption>MIDI：橙の実線は演奏情報、緑の実線は音源が生成した音声。音声マスターのブロック処理に合わせて入力を取り出し、外部出力は予定時刻に送信します。</figcaption></figure>
+<p>音源プラグインへ渡すとオーディオ信号が生成されます。外部 MIDI 出力へ渡す場合は、送信時刻を付けて予約し、専用スレッドから機器へ送ります。画面の鍵盤や MIDI ファイル再生も、グラフ内から MIDI を供給します。MIDI クロックによるテンポ同期中も、音声処理自体を進める基準はオーディオのマスターです。音声側の動作は<a href="#flow-non-asio">ASIO以外</a>・<a href="#flow-asio">ASIO</a>の図を参照してください。</p>
+<h3>MIDI 機器で音源を鳴らす</h3>
+<ol><li>「MIDI 入力」を追加し、右の設定で API（WinMM / WinRT）とデバイスを選びます。</li><li>音源プラグインを追加します。</li><li>MIDI 入力の橙色ポートから、音源の MIDI 入力へ配線します。</li><li>音源のオーディオ出力を、ゲインやメーターを経由してオーディオ出力へつなぎます。</li><li>エンジンを開始し、鍵盤を弾きます。</li></ol>
+<h4>MIDI 入力のタイミング（安定 / 低遅延）</h4>
+<p>MIDI 入力ノードの設定欄の「タイミング」で、受け取り方を選べます。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">タイミング</th><th scope="col">特徴</th></tr></thead><tbody><tr><td>安定（揺らぎを抑える）</td><td>既定。届いた間隔をそのまま保って音源へ渡します。リズムが揺れない代わりに、遅れは少し長くなります。外部のシーケンサーなど、タイミングの正確さが大事なときに向きます。</td></tr><tr><td>低遅延（多少揺れる）</td><td>届いた MIDI を、次の処理の先頭ですぐ使います。平均では早く鳴る代わりに、タイミングがオーディオの処理の間隔ぶん（例: WASAPI 共有で約 10 ms）揺れます。鍵盤を弾くときに向きます。</td></tr></tbody></table></div>
+<p>エンジンの動作中に切り替えても、音は途切れません。状態欄には「MIDI 入力の遅れ」が表示され、低遅延のときは範囲（最小〜最大）で表示されます。同じデバイスを複数の MIDI 入力ノードで使う場合、どれか 1 つでも低遅延にすると、そのデバイスは低遅延になります。オーディオのバッファの分の遅れは、どちらのタイミングでも縮みません。さらに縮めたいときは、オーディオ設定でバッファとブロックを短くします。</p>
+<p>MIDI 出力ノードは、演奏情報を外部機器へ送るために使います。MIDI だけを送っても、Tumiki のオーディオ出力からは音は出ません。外部音源の音を取り込む場合は、その音声出力をオーディオ入力へ接続します。</p>
+<h3>画面の鍵盤を使う</h3>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/keyboard.png" target="_blank" rel="noopener"><img src="assets/images/keyboard.png" alt="オクターブ、ベロシティ、チャンネルと2オクターブの鍵盤を表示する設定欄" loading="lazy" decoding="async"></a><figcaption>画面の鍵盤。ノードの MIDI 出力を音源へ配線してから使用します。</figcaption></figure>
+<div><ol><li>「画面の鍵盤」を追加し、音源へつなぎます。</li><li>ノードを選択して、右側に鍵盤を表示します。</li><li>エンジンを開始し、マウスで鍵盤を押します。</li><li>PC キーボードで弾く場合は、鍵盤部分をクリックしてフォーカスを移します。</li></ol><p>下の段は <kbd>Z</kbd>〜<kbd>M</kbd> と <kbd>S</kbd> <kbd>D</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd>、上の段は <kbd>Q</kbd>〜<kbd>U</kbd> と <kbd>2</kbd> <kbd>3</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> です。オクターブ、ベロシティ、チャンネルは設定欄で変えられます。</p></div></div>
+<h3>MIDI の道具を挟む</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ノード</th><th scope="col">設定・使い方</th></tr></thead><tbody><tr><td>MIDI チャンネル変換</td><td>変換元と変換先のチャンネルを選びます。「すべて」「今のまま」の選択肢があり、対象外の信号を通すかも設定します。</td></tr><tr><td>MIDI チャンネルフィルター</td><td>通すチャンネルを 1〜16 から複数選択します。チャンネル番号は変えません。「すべて選択」「すべて解除」が使え、既定は全選択です。SysEx・クロックなど、チャンネルを持たない信号は独立して通過を設定できます（既定はオン）。演奏中に選択を外すと、そのノードが通した発音中のノートを止め、サステインとソステヌートを解除します。</td></tr><tr><td>MIDI トランスポーズ</td><td>ノートを半音単位で移調します。1 オクターブは 12 半音です。「ドラムのチャンネルをずらさない」を有効にすると、GS / XG の明示指定（後着優先）、バンク指定（CC0 が 120 / 127）、ドラムチャンネルの順に判定して移調から除外します。通常音色の明示指定も優先します。ドラムチャンネルは 1～16 から選択でき、既定値は 10 です。</td></tr><tr><td>MIDI ベロシティ</td><td>鍵盤を弾く強さに相当する値を調整します。弱い入力を持ち上げるなど、演奏の反応を整える用途に使います。</td></tr><tr><td>MIDI 鍵盤の振り分け</td><td>分割するノート番号を選び、低域と高域を別々の出口へ送ります。</td></tr><tr><td>MIDI CC 変換</td><td>元と先の CC 番号、出力値の範囲、対象チャンネルを設定します。元の CC を捨てる設定や、ほかの CC を通す設定もあります。</td></tr><tr><td>MIDI アルペジエーター</td><td>テンポに合わせて押した音を順番に出します。音符の長さ、鳴らす順、音域 (オクターブ)、ゲート (音の長さ)、ラッチ (鍵盤を離しても続ける)、対象のチャンネルを設定します。</td></tr><tr><td>MIDI リセット</td><td>GM / GM2 / GS / XG などのリセットを送信します。詳しくは下記を参照してください。</td></tr></tbody></table></div>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/midi-split.png" target="_blank" rel="noopener"><img src="assets/images/midi-split.png" alt="分割するノート番号を選ぶMIDI鍵盤の振り分け設定" loading="lazy" decoding="async"></a><figcaption>鍵盤の振り分け。各出口を別の音源へつなげます。</figcaption></figure><figure class="panel"><a class="image-link" href="assets/images/arpeggiator.png" target="_blank" rel="noopener"><img src="assets/images/arpeggiator.png" alt="速さ、パターン、オクターブ、ゲート、ラッチを選ぶアルペジエーター設定" loading="lazy" decoding="async"></a><figcaption>アルペジエーター。テンポに合わせて鳴り、トランスポートの停止中も動きます。</figcaption></figure></div>
+<figure><a class="image-link" href="assets/images/midi-split-flow.svg" target="_blank" rel="noopener"><img src="assets/images/midi-split-flow.svg" alt="MIDI入力を鍵盤の振り分けで低域と高域に分け、別々の音源をミキサーでまとめる配線図" loading="lazy"></a><figcaption>スプリット演奏の例。MIDI を分け、音源が出した音をミキサーでまとめます。</figcaption></figure>
+<h3>複数の MIDI ポートを持つ音源</h3>
+<p>対応音源では、MIDI 入力がポートごとに表示されます。複数のポートを使う場合は、それぞれへ MIDI 入力を配線します。通常、1 つの MIDI 入力デバイスは 16 チャンネルです。プログラムマップや MIDI ラーンは、最初のポートが対象になります。</p>
+<h3>MIDI モニターで信号を調べる</h3>
+<p>MIDI 入力を「MIDI モニター」にも分岐し、ノート、CC、プログラムチェンジ、SysEx の受信を確認します。SysEx は名前と 16 進数で表示されます。音色やドラムの割り当てがおかしい場合は、GM / GS / XG のリセットや設定メッセージが届いているかを確認してください。</p>
+<p>設定欄の「16ch モニターを開く」で、全16チャンネルの鍵盤、Program、Bank、最新のベロシティ、保持中のノート数、Volume、Expression、Pan、Pitch Bend を別ウィンドウに表示します。押鍵中は緑、サステイン保持中は橙、未受信の値は「—」です。行をクリックするか上下キーで選択すると、Modulation、Sustain、Reverb / Chorus 送信量、プレッシャーなどの詳細を確認できます。音色名は GM の参考名で、音源の実際の音色名や実音量・残響を示すものではありません。</p>
+<p>「ログを表示」のチェックで、設定欄と別ウィンドウの受信ログを切り替えます。表示設定はプロジェクトに保存されます。非表示でも受信と状態の追跡は続き、再表示すると最新40件が表示されます。画面を閉じている間も状態は追跡されますが、モニターを通る前の演奏情報は復元できません。</p>
+<h3>MIDI リセットを送る</h3>
+<ol><li>「MIDI リセット」の出力を、音源プラグインまたは MIDI 出力へつなぎます。</li><li>ノードを選び、リセットの種類を選びます。必要な場合はデバイス ID を <code>00</code>〜<code>7F</code> の 16 進数で指定します。</li><li>送るバイト列のプレビューを確認し、エンジン動作中に「送信」を押します。</li></ol>
+<figure class="panel"><a class="image-link" href="assets/images/midi-reset.png" target="_blank" rel="noopener"><img src="assets/images/midi-reset.png" alt="リセット種類、デバイスID、送信するSysExと送信ボタンを表示する設定欄" loading="lazy" decoding="async"></a><figcaption>MIDI リセット。エンジン停止中は送信できません。</figcaption></figure>
+<p>「パニック」は鳴り続ける音を止める操作です。音源のモードや音色設定をリセットする場合は、MIDI リセットを使います。</p></section>
+<section id="transport" aria-labelledby="transport-heading"><h2 id="transport-heading"><span class="num">09</span>テンポ・トランスポート・MIDI 同期</h2>
+<p>中央上部の「▶ 再生」で音楽上の位置を進め、「⏮」で先頭へ戻します。テンポは BPM、拍子は分子 / 分母、位置は「小節 : 拍」で表示されます。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">エンジン</th><th scope="col">トランスポート</th><th scope="col">主な状態</th></tr></thead><tbody><tr><td>停止</td><td>停止</td><td>オーディオと MIDI の処理は停止しています。</td></tr><tr><td>動作中</td><td>停止</td><td>通常の音声処理や MIDI 演奏は可能です。トランスポート追従のファイル再生・録音は待機します。</td></tr><tr><td>動作中</td><td>再生中</td><td>通常の処理に加え、トランスポート追従の再生・録音が進みます。</td></tr></tbody></table></div>
+<h3>メトロノームを使う</h3>
+<p>「メトロノーム」を追加して音声出力へつなぎ、音量、小節頭の強調、停止中も鳴らすかを設定します。テンポに合わせて動きます。「テスト信号」は周波数とレベルを指定して一定の信号を出すための別ノードです。</p>
+<figure><a class="image-link" href="assets/images/transport-flow.svg" target="_blank" rel="noopener"><img src="assets/images/transport-flow.svg" alt="エンジン停止、動作中かつ再生停止、動作中かつ再生中の3状態とファイルの動作条件" loading="lazy"></a><figcaption>エンジンとトランスポートの関係。通常の演奏と、再生に追従するファイルの動作を分けて確認します。</figcaption></figure><h3>MIDI クロックを送る・外部に合わせる</h3>
+<p>「オーディオ → MIDI 同期」を開きます。</p>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/midi-sync.png" target="_blank" rel="noopener"><img src="assets/images/midi-sync.png" alt="MIDIクロックを送る出力先と、追従する入力先および開始停止の追従設定" loading="lazy" decoding="async"></a><figcaption>MIDI クロックの同期。送出と追従を設定します。</figcaption></figure>
+<ol><li><b>Tumiki を基準にする場合：</b>「クロックを送る」で出力先を選択します。画面のテンポと再生に合わせて、クロックや開始 / 停止などを送ります。</li><li><b>外部機器を基準にする場合：</b>追従を有効にし、API と入力デバイスを選びます。必要に応じて「開始・停止・続きに従って、再生を始めたり止めたりする」を有効にします。</li><li>「OK」で確定し、エンジンを開始して確認します。</li></ol>
+<div class="callout note"><p>外部の MIDI クロックに追従している間は、画面のテンポ・再生操作を使えません。外部操作のテンポや再生 / 停止も無視されます。画面の同期状態表示を確認してください。</p></div>
+<h3>MIDI ファイルのテンポとの優先関係</h3>
+<p>通常の MIDI ファイル再生は画面のテンポに従います。「画面のテンポをファイルに合わせる」を有効にした 1 ノードから、ファイル内のテンポ変化を反映できます。外部 MIDI クロックが届いている間は、外部クロックが優先されます。</p></section>
+<section id="files" aria-labelledby="files-heading"><h2 id="files-heading"><span class="num">10</span>音声・MIDI ファイルの再生と録音</h2>
+<div class="index-links"><a href="#audio-play">音声を再生</a><a href="#audio-record">音声を録音</a><a href="#midi-play">MIDI を再生</a><a href="#midi-record">MIDI を録音</a></div>
+<h3 id="audio-play">音声ファイルを再生する</h3>
+<ol><li>「ファイル再生」を追加し、右側の「参照…」から音声ファイルを選びます。</li><li>音声の出力を、ゲインやメーターを経由してオーディオ出力へつなぎます。</li><li>再生条件を選び、必要に応じて「繰り返す」を有効にします。</li><li>エンジンを開始します。トランスポート追従の場合は「▶ 再生」も押します。</li></ol>
+<div class="table-wrap"><table><thead><tr><th scope="col">再生条件</th><th scope="col">動作</th></tr></thead><tbody><tr><td>トランスポート再生中だけ流す（既定）</td><td>エンジンが動作し、トランスポートも再生中のときに流します。</td></tr><tr><td>エンジン動作中は流す</td><td>エンジンを開始するたびに先頭から再生します。トランスポートの再生 / 停止には従いません。</td></tr></tbody></table></div>
+<figure class="panel"><a class="image-link" href="assets/images/file-player.png" target="_blank" rel="noopener"><img src="assets/images/file-player.png" alt="音声ファイルの選択、再生条件、繰り返しを設定するファイル再生の欄" loading="lazy" decoding="async"></a><figcaption>ファイル再生。ファイル全体をメモリに読み込む方式のため、長さは 20 分までです。</figcaption></figure>
+<h3 id="audio-record">音声を録音する</h3>
+<figure><a class="image-link" href="assets/images/recording.svg" target="_blank" rel="noopener"><img src="assets/images/recording.svg" alt="加工後の音をスピーカーへの出力とファイル録音へ分岐する図" loading="lazy"></a><figcaption>録音ノードには入力だけがあります。聞くための出力経路と、保存するための経路を分けてつなぎます。</figcaption></figure>
+<ol><li>「ファイル録音」を追加します。</li><li>録りたい位置の出力を、録音ノードの <b>L / R</b> へ接続します。加工後を録るならエフェクトの後、元の音を録るなら入力の直後から分岐します。</li><li>「参照…」で保存先を指定します。</li><li>ファイル形式、サンプルレート、ビット深度などを選び、形式エラーが出ていないことを確認します。</li><li>「エンジン動作中は録る」または「トランスポート再生中だけ録る」のどちらかを選びます。</li><li>エンジンを開始し、必要に応じてトランスポートも再生します。「● 録音中」の表示で実際の録音開始を確認します。</li><li>録音のチェックを外すか、エンジンを停止して録音を終了します。保存先でファイルを確認します。</li></ol>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/file-recorder.png" target="_blank" rel="noopener"><img src="assets/images/file-recorder.png" alt="音声録音の保存先、形式、サンプルレート、ビット深度と2種類の録音条件" loading="lazy" decoding="async"></a><figcaption>ファイル録音。設定欄が長い場合はスクロールして確認します。</figcaption></figure>
+<div><h4>選べる形式と設定</h4><p>WAV / AIFF / FLAC / MP3 / AAC / M4A / WMA / Ogg Vorbis / Opus などに対応します。実際の候補は使用できる形式に応じて表示されます。</p><p>形式により、ビットレート、FLAC 圧縮レベル、Vorbis 品質、MP3 の CBR / ABR / VBR や VBR 品質などの欄が変わります。</p><p>サンプルレート・ビット深度・ディザを「マスターデバイスに合わせる」にすると、その設定に従います。ディザが効かない形式では、欄が操作できなくなります。</p><div class="callout"><p>すでにあるファイルは上書きせず、名前に番号を付けた新しいファイルへ録音します。</p></div></div></div>
+<h3>「待機中」と「録音中」を見分ける</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">状態</th><th scope="col">意味と確認</th></tr></thead><tbody><tr><td>両方の録音チェックがオフ</td><td>録音しません。保存先を選ぶだけでは録音は始まりません。</td></tr><tr><td>待機中</td><td>録音が有効でも、エンジンやトランスポートなどの条件が揃っていません。</td></tr><tr><td>● 録音中</td><td>実際に録音しています。表示される経過時間などを確認します。</td></tr></tbody></table></div>
+<p>2 つの録音条件は排他的です。一方を選ぶと他方が外れます。両方とも外すと録音を止めます。</p>
+<h3 id="midi-play">MIDI ファイルを再生する</h3>
+<p>「MIDI ファイル再生」を追加し、<code>.mid</code> を選びます。出力を音源プラグインの MIDI 入力へつなぎ、音源の音声出力をスピーカー側へつなぎます。再生条件と繰り返しは音声ファイルと同様です。</p>
+<p>通常は画面のテンポに従います。曲のテンポ変化を使いたい場合は「画面のテンポをファイルに合わせる」を選びます。同時に反映できるノードは 1 つです。読み込める MIDI ファイルには 16 MB・200 万イベントの上限があります。</p>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/midi-player.png" target="_blank" rel="noopener"><img src="assets/images/midi-player.png" alt="MIDIファイル選択、再生条件、ループ、テンポ追従の設定" loading="lazy" decoding="async"></a><figcaption>MIDI ファイルの出力は演奏データです。音を出すための音源が必要です。</figcaption></figure>
+<figure class="panel"><a class="image-link" href="assets/images/midi-recorder.png" target="_blank" rel="noopener"><img src="assets/images/midi-recorder.png" alt="MIDI録音の保存先、分解能、録音条件を選ぶ設定欄" loading="lazy" decoding="async"></a><figcaption>MIDI ファイル録音。録音中は経過時間とイベント数を確認できます。</figcaption></figure></div>
+<h3 id="midi-record">MIDI を録音する</h3>
+<ol><li>「MIDI ファイル録音」を追加し、録りたい MIDI 出力を接続します。音源にも分岐すれば演奏しながら聞けます。</li><li>保存先の <code>.mid</code> と分解能（96 / 120 / 480 / 960 / 1920）を選びます。</li><li>録音条件をどちらか一方選び、エンジンと必要なトランスポートを動かします。</li><li>「● 録音中」とイベント数を確認します。</li><li>録音のチェックを外すか、エンジンを止めます。このときファイルへ書き出します。</li></ol>
+<div class="callout note"><strong>MIDI 録音は音声の録音ではありません</strong><p>保存するのはノートや操作情報です。演奏した音そのものを残す場合は、音源の音声出力を「ファイル録音」にも接続します。MIDI ファイル録音は、ノートや CC などに加えて SysEx（GM / GS / XG のリセットなど）も記録します。MIDI クロックや再生・停止などのシステムメッセージは記録しません。</p></div></section>
+<section id="meters" aria-labelledby="meters-heading"><h2 id="meters-heading"><span class="num">11</span>レベル・ラウドネス・解析</h2>
+<h3>どのメーターを使うか</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ノード</th><th scope="col">確認できること</th><th scope="col">置く場所の例</th></tr></thead><tbody><tr><td>レベルメーター</td><td>チャンネルごとの音量やピークを確認します。</td><td>入力直後、エフェクトの前後、最終出力の直前。</td></tr><tr><td>ラウドネスメーター</td><td>瞬間・短時間・全体のラウドネス、LRA、True Peak を確認します。</td><td>音源やミックスの後、最終出力の前。</td></tr><tr><td>アナライザー</td><td>スペクトラムや波形を表示します。</td><td>調べたい信号の直後。</td></tr><tr><td>MIDI モニター</td><td>ノート、CC、プログラムチェンジ、SysEx などを確認します。</td><td>MIDI 入力や変換ノードの後から分岐。</td></tr></tbody></table></div>
+<p>音量メーターだけで経路を判断せず、その先が実際の出力へつながっていることも確認します。複数の音を混ぜた後は、個々の入力よりレベルが高くなることがあります。</p>
+<div class="gallery"><figure class="panel"><a class="image-link" href="assets/images/loudness.png" target="_blank" rel="noopener"><img src="assets/images/loudness.png" alt="Momentary、Short-term、Integrated、LRA、True Peakとリセット操作のあるラウドネス設定欄" loading="lazy" decoding="async"></a><figcaption>ラウドネスメーター。未測定の値は「—」で表示されます。</figcaption></figure><figure class="panel"><a class="image-link" href="assets/images/analyzer.png" target="_blank" rel="noopener"><img src="assets/images/analyzer.png" alt="スペクトラムと波形の表示を選ぶアナライザー設定" loading="lazy" decoding="async"></a><figcaption>アナライザー。画像はエンジン停止中です。</figcaption></figure></div>
+<h3>ラウドネスの表示</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">表示</th><th scope="col">読み方</th></tr></thead><tbody><tr><td>Momentary（LUFS）</td><td>短い時間のラウドネスを確認します。</td></tr><tr><td>Short-term（LUFS）</td><td>もう少し長い時間でのラウドネスの変化を見ます。</td></tr><tr><td>Integrated（LUFS）</td><td>測定開始からの全体のラウドネスを確認します。</td></tr><tr><td>LRA（LU）</td><td>ラウドネスの変動幅を確認します。</td></tr><tr><td>True Peak（dBTP）</td><td>サンプル間を考慮したピークを確認します。</td></tr></tbody></table></div>
+<ol><li>測定する信号を入力し、エンジンを開始します。</li><li>曲頭から測り直す場合は「リセット」を押します。</li><li>再生中だけ測りたい場合は「トランスポート再生中だけ測る」を有効にし、トランスポートを再生します。</li><li>表示が「—」のままなら、信号、測定条件、測定時間を確認します。</li></ol></section>
+<section id="patches" aria-labelledby="patches-heading"><h2 id="patches-heading"><span class="num">12</span>パッチとセットリスト</h2>
+<p><b>パッチ</b>は、ノード・配線・プラグインの状態を含むグラフ全体の切り替え先です。1 つのプロジェクトに複数の曲や用途をまとめられます。</p>
+<h3>パッチを作る・切り替える</h3>
+<ol><li>まず、使いたいグラフを作ります。</li><li>中央上部の「＋ 写して追加」を押します。<b>最初の 1 回は、元のグラフも「パッチ 1」として残し、そのコピーを新しいパッチとして追加します。</b></li><li>名前欄に曲名や用途を入力します。</li><li>コピー先のグラフを編集します。さらに写して追加すれば、設定の違うパッチを作れます。</li><li>パッチの一覧から選んで切り替えます。編集中のグラフは、切り替えるときに現在のパッチへ反映されます。</li><li><kbd>Ctrl</kbd> + <kbd>S</kbd> でプロジェクト全体を保存します。</li></ol>
+<p>同じ設定のノードは切り替え時に作り直さず再利用されます。切り替えには短いフェードを使います。フェード長は「MIDI 切替…」で変更でき、既定は 30 ms、0 にするとフェードなしです。</p>
+<div class="callout note"><p>パッチ切り替えで編集の取り消し履歴はリセットされます。パッチの追加・削除・名前や曲順の変更は、通常のノード編集と同じように元に戻せる操作ではありません。大きく整理する前に、名前を付けて別保存してください。</p></div>
+<h3>セットリストを使う</h3>
+<p>パッチ行の「セットリスト…」、または「オーディオ → セットリスト」で開きます。メイン画面と独立した窓なので、別のモニターにも配置できます。位置と大きさは記憶されます。</p>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/setlist.png" target="_blank" rel="noopener"><img src="assets/images/setlist.png" alt="3曲のパッチ名、曲ごとのメモ、前へ次へボタン、ロックと並べ替えを表示したセットリスト" loading="lazy" decoding="async"></a><figcaption>セットリスト。大きな名前とボタンで、現在の曲と切り替え先を確認できます。</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">操作</th><th scope="col">動作</th></tr></thead><tbody><tr><td>「前へ」「次へ」</td><td>1 つ前 / 次のパッチへ切り替えます。<kbd>←</kbd> / <kbd>→</kbd> または <kbd>PageUp</kbd> / <kbd>PageDown</kbd> でも操作できます。</td></tr><tr><td>数字キー 1〜9</td><td>その表示番号のパッチへ切り替えます。メモ入力中は効きません。</td></tr><tr><td>曲の行をクリック</td><td>そのパッチへ直接切り替えます。</td></tr><tr><td>メモ</td><td>曲ごとのテンポや注意事項を書けます。パッチに保存されます。</td></tr><tr><td>▲ / ▼</td><td>曲順を 1 つずつ移動します。</td></tr><tr><td>端でぐるっと回る</td><td>有効なら最後の次は先頭、先頭の前は最後になります。既定では端で止まります。プロジェクトに保存します。</td></tr><tr><td>ロック</td><td>この窓のボタンとキーによる切り替えを止めます。MIDI / OSC は有効です。ロック状態は保存されません。</td></tr><tr><td>常に手前に表示</td><td>ほかの窓より手前に表示する設定です。</td></tr></tbody></table></div>
+<h3>MIDI のプログラムチェンジで切り替える</h3>
+<ol><li>パッチ行の「MIDI 切替…」を開きます。</li><li>「MIDI でパッチを切り替える」を有効にし、API、デバイス、受け取るチャンネルを選びます。</li><li>フェード長を設定して「OK」を押します。</li><li>エンジンを開始し、機器からプログラムチェンジを送ります。</li></ol>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/patch-switch.png" target="_blank" rel="noopener"><img src="assets/images/patch-switch.png" alt="MIDIでパッチを切り替える有効設定、デバイス、チャンネル、フェード長の設定画面" loading="lazy" decoding="async"></a><figcaption>グラフ全体の切り替え設定。プラグインの音色切り替えとは別の機能です。</figcaption></figure>
+<div class="callout note"><strong>表示番号と MIDI / OSC の番号</strong><p>画面の 1 曲目は、MIDI の PC 0、OSC の <code>/patch 0</code> に対応します。曲順を並べ替えると、番号と曲の対応も変わります。MIDI 機器によっては番号を 1 始まりで表示するため、実際に送る値を確認してください。</p></div></section>
+<section id="performance" aria-labelledby="performance-heading"><h2 id="performance-heading"><span class="num">13</span>パフォーマンス画面</h2>
+<p>ライブや配信中に見るメーターやつまみだけを、大きく並べる独立した窓です。「オーディオ → パフォーマンス画面」から開きます。</p>
+<figure class=""><a class="image-link" href="assets/images/performance.png" target="_blank" rel="noopener"><img src="assets/images/performance.png" alt="出力レベル、音量調整、ミュートを3区画に配置したパフォーマンス画面" loading="lazy" decoding="async"></a><figcaption>パフォーマンス画面の例。画像はエンジン停止中のため、メーターは動いていません。</figcaption></figure>
+<h3>画面を作る</h3>
+<ol><li>メイン画面で、表示したいノードを先に作成します。</li><li>パフォーマンス画面で「編集モード」を有効にし、「＋ 項目を追加…」を押します。</li><li>種類、ノード、必要に応じてパラメータを選び、追加します。</li><li>題名、区画の幅、並び順を調整します。題名をドラッグ、または ▲ / ▼ で並べ替えられます。幅は 1〜3 列です。</li><li>編集モードを終了して本番用の表示にし、必要に応じて <kbd>F11</kbd> で全画面にします。</li><li><kbd>Ctrl</kbd> + <kbd>S</kbd> でメイン画面のプロジェクトを保存します。</li></ol>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/performance-add.png" target="_blank" rel="noopener"><img src="assets/images/performance-add.png" alt="種類、今のパッチのノード、パラメータを選んで項目を追加する画面" loading="lazy" decoding="async"></a><figcaption>項目を追加。種類に対応するノードが今のグラフにない場合は、先に作成してください。</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th scope="col">区画の種類</th><th scope="col">対象と操作</th></tr></thead><tbody><tr><td>レベルメーター</td><td>レベルメーターノードの表示を大きくします。</td></tr><tr><td>ラウドネスメーター</td><td>ラウドネスメーターノードの値を表示します。</td></tr><tr><td>ゲイン</td><td>ゲインノードの音量を操作します。</td></tr><tr><td>パラメータ</td><td>プラグインや内蔵エフェクトが公開するつまみを操作します。</td></tr><tr><td>ミュート / バイパス</td><td>対象ノードの出力や処理を切り替えます。音源などバイパスできないノードにはミュートを使います。</td></tr><tr><td>プラグインの画面</td><td>本体内で動く 64bit プラグインのエディタを埋め込みます。ブリッジのプラグインは「別窓で開く」で使用します。</td></tr></tbody></table></div>
+<h3>本番とロックの違い</h3>
+<p>編集モードを終了すると、区画の追加・削除・並べ替えなどの編集を止めます。<b>「ロック」</b>は、さらにこの画面のつまみとボタンの操作も止めます。MIDI / OSC の外部操作は有効です。全画面は <kbd>F11</kbd>、戻すときは <kbd>Esc</kbd> または <kbd>F11</kbd> を使います。</p>
+<p>区画の構成はプロジェクト全体で共通です。パッチごとに別のレイアウトではありません。パッチを切り替えた先に対象ノードがない場合は、その区画で操作できない旨が表示されます。元のノードをコピーしてパッチを作ると、同じノードを指す構成にしやすくなります。</p>
+<p>編集モードとロック状態は保存されません。窓を開いたときと、本番前に状態を確認してください。</p></section>
+<section id="remote" aria-labelledby="remote-heading"><h2 id="remote-heading"><span class="num">14</span>外部操作（MIDI / OSC）</h2>
+<p>「オプション → 外部操作（OSC / MIDI）」で、ミュート、バイパス、ゲイン、再生 / 停止、テンポ、パニック、パッチ切り替えなどを外から操作できます。</p>
+<figure class="dialog-shot"><a class="image-link" href="assets/images/external-control.png" target="_blank" rel="noopener"><img src="assets/images/external-control.png" alt="OSC受信ポートとネットワーク設定、MIDI割り当ての機器・番号・操作を設定する画面" loading="lazy" decoding="async"></a><figcaption>外部操作。設定を変更したら「OK」で確定します。</figcaption></figure>
+<h3>MIDI の割り当て</h3>
+<ol><li>「割り当てを追加」を押します。</li><li>入力デバイス、チャンネル、種類（CC / ノート）と番号を選びます。</li><li>割り当てる操作を選び、必要に応じて対象ノードやパッチ番号を指定します。</li><li>実機の番号を覚えさせる場合は「ラーン」を押し、コントローラーを動かします。エンジンが動作し、そのデバイスが開いている必要があります。</li><li>「OK」で確定し、実際の操作を確認してプロジェクトを保存します。</li></ol>
+<p>プラグインのパラメータを CC で操作する「MIDI ラーン」は、<a href="#plugins">プラグイン設定</a>にもあります。外部操作はアプリ全体の再生やノードのミュートなど、プラグイン側のラーンはその音源・エフェクトのつまみが対象です。</p>
+<h3>OSC を設定する</h3>
+<ol><li>「OSC を受け取る」を有効にし、UDP ポートを指定します。既定は <b>9000</b> です。</li><li>同じパソコン内の送信アプリから、ループバックアドレスと設定したポートへ送信します。</li><li>タブレットなど別機器から使う場合は「ネットワークの、ほかの機器 (タブレットなど) からも受け取る」を有効にし、送信先を Tumiki のパソコンの IP アドレスにします。</li><li>「OK」で確定して受信状態を確認します。</li></ol>
+<div class="callout note"><p>既定は同じパソコン内だけから受信します。ほかの機器からの受信を有効にすると、同じネットワークの機器から操作できるため、信頼できるネットワークで使ってください。Windows のファイアウォール確認が出る場合があります。</p></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">OSC アドレス</th><th scope="col">引数・動作</th></tr></thead><tbody><tr><td><code>/transport/play</code> / <code>/transport/stop</code></td><td>トランスポートを再生 / 停止します。</td></tr><tr><td><code>/transport/toggle</code></td><td>再生と停止を切り替えます。</td></tr><tr><td><code>/tempo</code></td><td>数値の BPM。例：<code>/tempo 120</code>。</td></tr><tr><td><code>/panic</code></td><td>鳴っている音を止めます。</td></tr><tr><td><code>/patch</code></td><td>0 から始まるパッチ番号。例：<code>/patch 0</code> は 1 曲目。</td></tr><tr><td><code>/patch/next</code> / <code>/patch/prev</code></td><td>次 / 前のパッチへ。端で止まるか回るかは、セットリストの設定に従います。</td></tr><tr><td><code>/node/&lt;ノード名&gt;/mute</code></td><td><code>0</code> で解除、<code>1</code> でミュート。引数なしで切り替えます。</td></tr><tr><td><code>/node/&lt;ノード名&gt;/bypass</code></td><td><code>0</code> で解除、<code>1</code> でバイパス。引数なしで切り替えます。</td></tr><tr><td><code>/node/&lt;ノード名&gt;/gain</code></td><td>ゲインノードの dB 値。例：<code>/node/Vocal_Gain/gain -6</code>。</td></tr></tbody></table></div>
+<p>ノード名の空白は <code>_</code> に置き換えます。例：「Vocal Gain」なら <code>/node/Vocal_Gain/mute</code>。外部操作するノードには、区別できる名前を <kbd>F2</kbd> で付けてください。名前を変えていない内蔵ノードは、日本語と英語のどちらの名前でも指定できます (例：「ゲイン」と「Gain」)。</p>
+<p>外部 MIDI クロック追従中は、再生 / 停止とテンポの操作は無視されます。OSC の送信例は「アドレスと引数」を示したもので、端末に入力するコマンドではありません。OSC 対応アプリで送信してください。</p></section>
+<section id="projects" aria-labelledby="projects-heading"><h2 id="projects-heading"><span class="num">15</span>保存・自動保存・バックアップ</h2>
+<h3>プロジェクトを保存する</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">操作</th><th scope="col">ショートカットと動作</th></tr></thead><tbody><tr><td>新規</td><td><kbd>Ctrl</kbd> + <kbd>N</kbd>。新しいグラフを作ります。変更が残っていれば確認が出ます。</td></tr><tr><td>開く</td><td><kbd>Ctrl</kbd> + <kbd>O</kbd>。<code>.tumiki</code> ファイルを開きます。</td></tr><tr><td>保存</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd>。保存先がなければ、名前と場所を指定します。</td></tr><tr><td>名前を付けて保存</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>。別のファイルとして残します。</td></tr><tr><td>最近使ったファイル</td><td>「ファイル」メニューから開けます。「起動時に前回のプロジェクトを開く」も設定できます。</td></tr></tbody></table></div>
+<p><code>.tumiki</code> は JSON 形式のプロジェクトファイルです。ノード、配線、オーディオ設定、パッチ、テンポ・拍子、同期、外部操作、パフォーマンス画面などを保存します。トランスポートの再生中 / 停止や現在位置は保存しません。</p>
+<h3>保存されていない変更を確認する</h3>
+<p>タイトルの <b>*</b> は、未保存の変更がある印です。プラグインのエディタを開いている間は、約 0.5 秒ごとにパラメータの変化を確認します。ただし、公開パラメータに表れない内部の変更は検出できない場合があります。音色を変更した後は、印の有無にかかわらず保存してください。</p>
+<h3>自動保存から復元する</h3>
+<p>約 3 分ごとに自動保存します。正常終了できなかった場合は、次回起動時に復元するか確認されます。復元後は内容を確認し、通常の保存操作で残してください。</p>
+<h3 id="open-safety">他人から受け取ったプロジェクトを開くとき</h3>
+<p>プロジェクトには、プラグインのファイルの場所や録音の設定がそのまま書かれています。プラグインは利用者の権限でプログラムを動かすため、Tumiki は次のように確かめてから開きます。</p>
+<ul><li><b>プラグイン</b>：プラグインの一覧 (スキャンで見つけたもの) にあるものだけを読み込みます。それ以外の場所のプラグインは読み込まず、つなぎ先と状態を残したまま、音を出さないノードとして置き、開いたときに警告を出します。自分で入れたものなら、「プラグイン検索フォルダ」にその場所を足してスキャンし直すと、そのまま読み込まれます。ノードの設定欄の「信頼して読み込む」でも読み込めます (許可は覚えます)。</li><li><b>録音の待機・OSC のネットワーク受信・ネットワーク上のファイル</b>：これらが含まれていると、開く前に「プロジェクトを開く前の確認」が出ます。他人から受け取ったファイルなら「安全に開く」を選びます。録音の待機を解き、OSC をこのパソコンの中だけにし、ネットワーク上のファイル (<code>\\サーバー\共有\…</code> や URL など、このパソコンのドライブにないもの) を読みません。パスは残るので、設定欄でファイルを選び直せば使えます。なお、URL (<code>http://…</code> など) は、確認の選び方によらず読み込みません。</li><li>自分で保存したファイルと、「そのまま開く」を選んだファイルは覚えて、次からは尋ねません。ほかで中身が書き換えられると、また尋ねます。</li></ul>
+<div class="callout"><strong>移動・バックアップするとき</strong><p>プロジェクトと併せて、参照する音声・MIDI ファイル、プラグインとそのライブラリ、必要なプリセットを保管します。プロジェクトはプラグイン本体や外部の音声ファイルをまとめた配布パッケージではありません。</p></div>
+<h3>UserData の役割</h3>
+<p>アプリ実行ファイルの隣の <code>UserData</code> に、個人設定や自動保存、プリセットなどを保存します。アプリのフォルダを移動する場合は、必要に応じてこのフォルダも一緒にバックアップしてください。</p>
+<div class="callout"><strong>アプリを置く場所</strong><p>Tumiki のフォルダは、ほかのユーザーが書き込めない場所 (自分のユーザーフォルダの中など) に置いてください。ほかのユーザーも書き込めるフォルダ (ドライブの直下に作ったフォルダなど) に置くと、実行ファイルや <code>UserData</code> の設定 (プラグインの一覧など) を書き換えられるおそれがあります。</p></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">場所・内容</th><th scope="col">用途</th></tr></thead><tbody><tr><td><code>UserData/presets</code></td><td>ユーザープリセット。</td></tr><tr><td><code>UserData/pluginmeta.json</code></td><td>プラグインのお気に入り、タグ、最近使った情報。</td></tr><tr><td><code>UserData/nodemeta.json</code></td><td>内蔵ノードのお気に入り、最近使った情報。</td></tr><tr><td><code>UserData/autosave</code></td><td>自動保存による復旧用のデータ。</td></tr><tr><td><code>UserData/plugintrust.json</code></td><td>「信頼して読み込む」で許可したプラグイン。</td></tr><tr><td><code>UserData/trustedprojects.json</code></td><td>開く前の確認を出さないプロジェクト (自分で保存したもの、「そのまま開く」を選んだもの)。</td></tr><tr><td><code>UserData/logs</code></td><td>ログ出力を有効にした場合の記録。</td></tr><tr><td>セットリスト・パフォーマンス画面の配置設定</td><td>各窓の位置と大きさ。</td></tr></tbody></table></div>
+<p>プラグインが見つからないパソコンで開く場合は警告を確認し、必要なプラグインを入れるか、代替プラグインへ差し替えて配線を確認します。</p></section>
+<section id="troubleshooting" aria-labelledby="troubleshooting-heading"><h2 id="troubleshooting-heading"><span class="num">16</span>困ったとき</h2>
+<p>まず、エンジンの状態と画面下の警告欄を確認します。問題を切り分ける場合は、別名でプロジェクトを保存してから試すと、元の設定を残せます。</p>
+<details open><summary>音が出ない</summary>
+<ol><li>左上が「エンジン開始」なら停止中です。<kbd>F5</kbd> で開始します。</li><li>オーディオ設定のマスターデバイスが、実際に聞く機器になっているか確認します。Windows や機器側の音量も確認します。</li><li>最終出力へ左右とも配線されているか、途中のノードがミュートされていないかを確認します。</li><li>メーターを入力から順に置き、どの地点まで信号が来ているか調べます。</li><li>MIDI 演奏なら、MIDI モニターで受信を確認し、音源の MIDI 入力と音声出力の両方を確認します。</li><li>MASTER IN を使っている場合は、マスターが ASIO か確認します。ASIO でなければ入力ノード側のデバイスを指定します。</li><li>ファイル再生は、再生条件とトランスポートの状態を確認します。</li><li>内蔵テスト信号の最小構成で音が出るか試します。</li></ol>
+</details>
+<details><summary>音が切れる・遅れる・ノイズが出る</summary>
+<p>状態欄のバッファ不足などを確認し、バッファ長、ドライバ、負荷の高いプラグインを順に調べます。音割れの場合はゲインとミキサーの出力レベルを下げます。WASAPI 排他でバッファを長くすると動かなくなる機器では、短くして確認します。鍵盤を弾いたときの遅れが気になる場合は、MIDI 入力ノードの「タイミング」を「低遅延」にする方法もあります。</p>
+</details>
+<details><summary>ファイルが再生されない・録音が始まらない</summary>
+<p>ファイルの指定、接続、エンジンの開始を確認します。「トランスポート再生中だけ」の場合は「▶ 再生」も必要です。録音は両方のチェックが外れていると動きません。保存先や形式のエラーを解消し、「待機中」から「● 録音中」へ変わることを確認してください。</p>
+</details>
+<details><summary>MIDI ファイルを再生しても音が出ない</summary>
+<p>MIDI ファイルには演奏情報が入っています。「MIDI ファイル再生 → 音源プラグイン → オーディオ出力」の経路を作ります。チャンネル、音色、音源側の出力設定も確認します。</p>
+</details>
+<details><summary>プラグインが一覧に出ない</summary>
+<p>インストール先が検索フォルダに登録され、チェックされているか確認して再スキャンします。VST2 / VST3 / CLAP / LV2 / DirectX の対応形式と、32bit を使う場合の x86 実行環境を確認してください。</p>
+</details>
+<details><summary>「スキャンで見つけたものではないプラグインは、読み込んでいません」と出る</summary>
+<p>プロジェクトに書かれたプラグインが、プラグインの一覧にない場所のものです。自分で入れたプラグインなら、「オプション → プラグイン検索フォルダ」にその場所を足してスキャンし直すと、自動で読み込まれます。別のパソコンで作ったプロジェクトで、プラグインの場所が違う場合は、「別のプラグインに差し替え...」で一覧のものに差し替えます。信頼できるファイルだと分かっている場合だけ、設定欄の「信頼して読み込む」を使ってください。詳しくは<a href="#open-safety">他人から受け取ったプロジェクトを開くとき</a>を参照してください。</p>
+</details>
+<details><summary>プラグインの読み込みで落ちた・次回から読み込まれない</summary>
+<p>読み込み中にクラッシュしたプラグインは、次回起動時に通知され、自動では読み込まれない状態になります。ノードは接続と以前の状態を残し、無音で置かれます。</p>
+<p>プラグインを更新するなど原因へ対処してから、ノード設定の「解除して読み込む」、または「オプション → 読み込まないプラグイン」で解除します。別のプラグインに差し替える方法もあります。</p>
+</details>
+<details><summary>32bit プラグインが停止した</summary>
+<p>ブリッジ側だけが停止した場合、本体は継続し、該当ノードは無音になります。設定の「ブリッジを再起動」を試してください。繰り返す場合は、そのプラグインを外した構成でも確認します。</p>
+</details>
+<details><summary>音が鳴り続ける</summary>
+<p>「パニック」または <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> を押します。エンジンを止めずに、鳴っている音を止めます。ラッチ、サステイン、MIDI の配線も確認してください。</p>
+<p>通常のエンジン停止では、音源のリリースや残響が約 1 秒かけて消える場合があります。再開時に停止前の音は持ち越しません。音の消え方はプラグインによって異なります。</p>
+</details>
+<details><summary>テンポや再生ボタンを操作できない</summary>
+<p>外部 MIDI クロックへ追従している可能性があります。「オーディオ → MIDI 同期」と、中央上部の同期表示を確認します。MIDI ファイルのテンポを使っている場合も、テンポの制御元を確認してください。</p>
+</details>
+<details><summary>セットリストやパフォーマンス画面を操作できない</summary>
+<p>ロックを確認します。セットリストのロックはボタンとキー、パフォーマンス画面のロックはつまみとボタンを止めます。パフォーマンス画面の並べ替えには編集モードが必要です。パッチ切り替え後に対象ノードがなくなった場合も、該当する区画は操作できません。</p>
+</details>
+<details><summary>OSC が届かない</summary>
+<p>受信の有効化、UDP ポート、送信先 IP アドレス、アドレスと引数、ノード名を確認します。別機器からの場合はリモート受信の設定と Windows のファイアウォールも確認します。ノード名の空白は <code>_</code> です。</p>
+</details>
+<h3>ログを使って調査する</h3>
+<ol><li>「オプション → ログを出力する」を有効にします。既定はオフです。</li><li>問題の操作を再現します。</li><li>「オプション → ログのフォルダを開く」で記録を確認します。</li></ol>
+<p>起動・終了、エンジン開始・停止、プラグインの読み込み、ブリッジの停止、プロジェクトの保存・読み込み、未処理例外などを記録します。ファイルは日ごとに作られ、14 日分を保持します。</p>
+<h3>表示言語</h3>
+<p>「オプション → 言語 / Language」で、日本語と英語を選べます。既定の「自動」は、Windows の表示言語が日本語なら日本語、それ以外なら英語です。切り替えは、Tumiki を再起動すると反映されます。英語の表示は、主画面と、別の窓・ダイアログのすべてに対応しています。「ヘルプ → マニュアル」と「ヘルプ → バージョン」の第三者ライセンスの説明も、表示言語に合わせて開きます。ログの内容と、プラグインなどが返すエラーの詳しい文は、日本語のまま (またはプラグインの言語のまま) です。ノードの検索は、どちらの言語の名前でも使えます。内蔵ノードの名前は、付けられたときのままなら、プロジェクトを開いたときの表示言語に合わせて変わります。自分で付けたノード名、プラグインの名前、パッチ名は変わりません。</p></section>
+<section id="shortcuts" aria-labelledby="shortcuts-heading"><h2 id="shortcuts-heading"><span class="num">17</span>ショートカット一覧</h2>
+<p>テキスト入力欄では、その欄の操作が優先されるキーがあります。ノード編集のキーはキャンバスへ、PC キーボード演奏は画面の鍵盤へフォーカスを移して使用します。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">キー</th><th scope="col">動作</th></tr></thead><tbody><tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd> / <kbd>O</kbd></td><td>新規 / 開く</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>保存</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td><td>名前を付けて保存</td></tr><tr><td><kbd>F5</kbd></td><td>エンジンの開始 / 停止</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>パニック</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>ノード / プラグインを検索して追加</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>元に戻す</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd> または <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>やり直す</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd></td><td>コピー / 貼り付け / 複製（キャンバス）</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd></td><td>選択ノードをサブグラフにまとめる</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd></td><td>サブグラフをほどく</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>M</kbd></td><td>バイパス / ミュート</td></tr><tr><td><kbd>F2</kbd></td><td>選択ノードの名前を変更</td></tr><tr><td><kbd>Delete</kbd></td><td>選択ノードを削除</td></tr><tr><td><kbd>Alt</kbd> + ポートをクリック</td><td>そのポートの接続を外す</td></tr><tr><td>右ドラッグ / ホイール</td><td>キャンバスの移動 / 拡大縮小</td></tr><tr><td><kbd>↑</kbd> / <kbd>↓</kbd>、<kbd>Enter</kbd>、<kbd>Esc</kbd></td><td>検索して追加の候補選択、追加、閉じる</td></tr><tr><td><kbd>←</kbd> / <kbd>→</kbd> または <kbd>PageUp</kbd> / <kbd>PageDown</kbd></td><td>セットリストの前 / 次（メモ入力中を除く）</td></tr><tr><td><kbd>1</kbd>〜<kbd>9</kbd></td><td>セットリストの表示番号へ切り替え</td></tr><tr><td><kbd>F11</kbd> / <kbd>Esc</kbd></td><td>パフォーマンス画面の全画面切り替え / 全画面解除</td></tr></tbody></table></div>
+<p>このマニュアル内は、左の本文検索で章を絞り込み、<kbd>Esc</kbd> で検索を解除できます。画像拡大中の <kbd>Esc</kbd> は拡大表示を閉じます。ブラウザーの <kbd>Ctrl</kbd> + <kbd>F</kbd> も使えます。</p></section>
+<section id="reference" aria-labelledby="reference-heading"><h2 id="reference-heading"><span class="num">18</span>制限・用語・本番前の確認</h2>
+<h3>主な制限</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">項目</th><th scope="col">現在の動作</th></tr></thead><tbody><tr><td>音声ファイル再生</td><td>ファイル全体をメモリへ読み込みます。20 分までです。</td></tr><tr><td>MIDI ファイル</td><td>読み込みは 16 MB・200 万イベントまで。MIDI ファイル録音は SysEx を含めて記録します（1 回の録音で SysEx は合計 1 MB まで）。MIDI クロックなどのシステムメッセージは記録しません。</td></tr><tr><td>サブグラフ</td><td>中をその場で編集できません。編集時はほどきます。</td></tr><tr><td>VST2 の補助バス</td><td>ピンのラベルで名前を付け、接続されているときに受け渡します。</td></tr><tr><td>ブリッジ</td><td>1 つのブリッジにつき 1 つのプラグインです。</td></tr><tr><td>パフォーマンス画面のエディタ</td><td>本体の中で動く 64bit プラグインを埋め込みます。別プロセスのプラグインは別窓です。</td></tr><tr><td>外部 MIDI の送信時刻</td><td>精度は OS とデバイスにも依存します。</td></tr></tbody></table></div>
+<h3>用語早見表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">用語</th><th scope="col">意味</th></tr></thead><tbody><tr><td>プラグインホスト</td><td>プラグイン (VST3、VST2、CLAP、LV2、DirectX) を読み込み、演奏や音声処理を行うアプリ。</td></tr><tr><td>オーディオ / MIDI</td><td>音そのもの / 音符や操作を伝える情報。色とポートの種類が異なります。</td></tr><tr><td>チャンネル</td><td>オーディオでは L / R などの音の経路、MIDI では 1〜16 の演奏情報の送り分け。</td></tr><tr><td>パッチ / プリセット</td><td>グラフ全体の切り替え先 / プラグインの音色や状態の保存。</td></tr><tr><td>CC / PC / SysEx</td><td>コントロールチェンジ / プログラムチェンジ / 機器固有の設定などに使う MIDI メッセージ。</td></tr><tr><td>BPM</td><td>1 分間の拍数。テンポを表します。</td></tr><tr><td>dB / LUFS / dBTP</td><td>レベルなどの比率 / ラウドネス / True Peak を表す単位。</td></tr><tr><td>バッファ</td><td>音の処理を安定させるために、一時的にためる領域。長さは遅れと安定性に関係します。</td></tr><tr><td>ブリッジ</td><td>32bit プラグインなどを、別プロセスで動かす仕組み。</td></tr></tbody></table></div>
+<h3>本番前の確認</h3>
+<ul class="checklist"><li>使用するオーディオ / MIDI 機器を接続し、出力先と音量を確認した。</li><li>全パッチを順番に切り替え、音源・配線・音量・曲名を確認した。</li><li>並べ替え後の MIDI / OSC 番号を確認した。</li><li>外部同期と、ファイルの再生 / 録音条件を確認した。</li><li>録音する場合は保存先と形式を選び、短く録ってファイルを確認した。</li><li>パフォーマンス画面の本番表示・全画面・ロックを確認した。</li><li>プロジェクトを保存し、必要な音源・素材・UserData をバックアップした。</li><li>パニックの場所と <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> を確認した。</li></ul>
+<h3>ライセンス</h3>
+<p>Tumiki の自作部分は MIT ライセンスで提供されます。アプリの「ヘルプ → バージョン」から全文と第三者通知を確認できます。VST および ASIO は Steinberg Media Technologies GmbH の商標です。</p></section>
+<footer class="footer">Tumiki 操作マニュアル · 2026-11-29<br>画面画像は説明用データを使ってアプリの WPF 画面から取得。配線図は操作を説明する模式図です。</footer>
+</main>
+<a href="#top" class="back-top" aria-label="ページ先頭に戻る">↑ 先頭へ</a>
+<dialog id="image-viewer" class="lightbox" aria-labelledby="viewer-heading"><div class="lightbox-bar"><strong id="viewer-heading">画像を拡大</strong><button type="button" aria-label="画像の拡大表示を閉じる">閉じる ×</button></div><img alt=""><p></p></dialog>
+</body>
+</html>
+
+
+

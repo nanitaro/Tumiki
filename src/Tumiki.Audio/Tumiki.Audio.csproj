@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- NAudio は NuGet ではなく、submodule (external/NAudio、v3.3.0 をもとに手元で拡張したもの) のプロジェクトを参照する -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Core\NAudio.Core.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Wasapi\NAudio.Wasapi.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.WinMM\NAudio.WinMM.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Asio\NAudio.Asio.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Dmo\NAudio.Dmo.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Midi\NAudio.Midi.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio\NAudio.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.SoundFile\NAudio.SoundFile.csproj" />
+    <ProjectReference Include="..\..\external\NAudio\src\NAudio.Sampler\NAudio.Sampler.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Numerics.Tensors" Version="11.0.0" />
+  </ItemGroup>
+  <!-- libsndfile とコーデックの DLL は NuGet ではなく、ソースからビルドしたもの (native\win-x64\) を、
+       exe のプロジェクトが build\NativeLibs.targets で出力に置く (配布する DLL に対応するソースを示すため) -->
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tumiki.Core\Tumiki.Core.csproj" />
+    <!-- SoX 由来のディザの係数 (LGPL-2.1-or-later)。MIT の本体と分けるため、別の DLL にしている -->
+    <ProjectReference Include="..\Tumiki.Dither\Tumiki.Dither.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tumiki.Tests" />
+    <InternalsVisibleTo Include="Tumiki.PluginHost" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\Strings.targets" />
+
+</Project>

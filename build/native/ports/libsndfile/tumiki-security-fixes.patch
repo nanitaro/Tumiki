@@ -1,0 +1,1915 @@
+Tumiki: libsndfile 1.2.2 に、上流 (https://github.com/libsndfile/libsndfile) の master の
+セキュリティの修正を当てる差分。上流は 1.2.2 (2023-08) のあと、新しいリリースを出していない。
+
+作り方: 1.2.2 のタグから、下のコミットを古い順に cherry-pick し、src/ の差分だけを取った
+(tests/ と CMakeLists.txt のテストの登録は、vcpkg が BUILD_TESTING=OFF でビルドするので入れない。
+ ce1c345f は programs/ の部分が衝突したので、src/ の部分だけ)。作業は .tmp\libsndfile-upstream で行った。
+
+  0754562e mat4/mat5: fix int overflow in dataend calculation
+  5d531930 ircam: fix int overflow in ircam_read_header()              CVE-2022-33065
+  39f2a4ff mat4/mat5: fix int overflow when calculating blockwidth     CVE-2022-33065
+  6be89067 common: fix int overflow in psf_binheader_readf()           CVE-2022-33065
+  9a829113 ima_adpcm: fix int overflow in ima_reader_init()            CVE-2022-33065
+  4755f5bd src/ogg: better error checking for vorbis. Fixes #1035      CVE-2024-50612
+  3d63704f ima_adpcm: fix signed integer overflow in sf.frames calculations   CVE-2026-37555
+  04e033ed fix: extend blockwidth integer overflow fix to remaining 20 format handlers
+  7ff854d1 ircam: use psf_lrintf when reading samplerate               CVE-2025-52194 (の箇所)
+  23f30839 Compute the header byte rate without overflowing int
+  201bdecc Widen the ADPCM block size and byte rate arithmetic too
+  474e4d32 common: Use memcpy for unaligned field stores               CVE-2026-88386
+  59f33be1 rf64, w64: ignore a second 'fmt ' chunk
+  ce1c345f fix multiple resource leakage (src/ のみ)
+  c3faa5bb mat4: reject negative channel counts and size the payload safely   CVE-2026-88372
+  59babedc aiff, wav, wavlike: index the cue array through a pointer
+  1ccd2a18 wavlike: copy only the labl bytes actually read into cue names     CVE-2026-109828 (の箇所)
+  a812ad8b wavlike: Skip PEAK chunk with unexpected size
+  8c4ad0af wav/w64: widen byte-rate arithmetic in NMS ADPCM and GSM610 writers
+  e82eb494 Fix divide-by-zero in byterate functions on empty files
+  3cda2c52 ima_adpcm: Fix seek to zero in write mode
+diff --git a/src/aiff.c b/src/aiff.c
+index a2bda8f4..85a7d311 100644
+--- a/src/aiff.c
++++ b/src/aiff.c
+@@ -403,6 +403,7 @@ aiff_read_header (SF_PRIVATE *psf, COMM_CHUNK *comm_fmt)
+ 	int			k, found_chunk = 0, done = 0, error = 0 ;
+ 	char		*cptr ;
+ 	int			instr_found = 0, mark_found = 0 ;
++	SF_CUE_POINT *cue_points = NULL ;
+ 
+ 	if (psf->filelength > 0xFFFFFFFFLL)
+ 		psf_log_printf (psf, "Warning : filelength > 0xffffffff. This is bad!!!!\n") ;
+@@ -813,6 +814,8 @@ aiff_read_header (SF_PRIVATE *psf, COMM_CHUNK *comm_fmt)
+ 						if ((psf->cues = psf_cues_alloc (mark_count)) == NULL)
+ 							return SFE_MALLOC_FAILED ;
+ 
++						cue_points = psf_cues_points (psf->cues) ;
++
+ 						for (n = 0 ; n < mark_count && bytesread < chunk_size ; n++)
+ 						{	uint32_t pstr_len ;
+ 							uint8_t ch ;
+@@ -820,12 +823,12 @@ aiff_read_header (SF_PRIVATE *psf, COMM_CHUNK *comm_fmt)
+ 							bytesread += psf_binheader_readf (psf, "E241", &mark_id, &position, &ch) ;
+ 							psf_log_printf (psf, "   Mark ID  : %u\n   Position : %u\n", mark_id, position) ;
+ 
+-							psf->cues->cue_points [n].indx = mark_id ;
+-							psf->cues->cue_points [n].position = 0 ;
+-							psf->cues->cue_points [n].fcc_chunk = MAKE_MARKER ('d', 'a', 't', 'a') ; /* always data */
+-							psf->cues->cue_points [n].chunk_start = 0 ;
+-							psf->cues->cue_points [n].block_start = 0 ;
+-							psf->cues->cue_points [n].sample_offset = position ;
++							cue_points [n].indx = mark_id ;
++							cue_points [n].position = 0 ;
++							cue_points [n].fcc_chunk = MAKE_MARKER ('d', 'a', 't', 'a') ; /* always data */
++							cue_points [n].chunk_start = 0 ;
++							cue_points [n].block_start = 0 ;
++							cue_points [n].sample_offset = position ;
+ 
+ 							pstr_len = (ch & 1) ? ch : ch + 1 ;
+ 
+@@ -841,7 +844,7 @@ aiff_read_header (SF_PRIVATE *psf, COMM_CHUNK *comm_fmt)
+ 
+ 							psf_log_printf (psf, "   Name     : %s\n", ubuf.scbuf) ;
+ 
+-							psf_strlcpy (psf->cues->cue_points [n].name, sizeof (psf->cues->cue_points [n].name), ubuf.cbuf) ;
++							psf_strlcpy (cue_points [n].name, sizeof (cue_points [n].name), ubuf.cbuf) ;
+ 
+ 							paiff->markstr [n].markerID = mark_id ;
+ 							paiff->markstr [n].position = position ;
+@@ -940,14 +943,14 @@ aiff_read_header (SF_PRIVATE *psf, COMM_CHUNK *comm_fmt)
+ 
+ 			for (j = 0 ; j < psf->cues->cue_count - (uint32_t) (psf->instrument->loop_count * 2) ; j ++)
+ 			{	/* This simply copies the information in cues above loop positions and writes it at current count instead */
+-				psf->cues->cue_points [j].indx = psf->cues->cue_points [j + psf->instrument->loop_count * 2].indx ;
+-				psf->cues->cue_points [j].position = psf->cues->cue_points [j + psf->instrument->loop_count * 2].position ;
+-				psf->cues->cue_points [j].fcc_chunk = psf->cues->cue_points [j + psf->instrument->loop_count * 2].fcc_chunk ;
+-				psf->cues->cue_points [j].chunk_start = psf->cues->cue_points [j + psf->instrument->loop_count * 2].chunk_start ;
+-				psf->cues->cue_points [j].block_start = psf->cues->cue_points [j + psf->instrument->loop_count * 2].block_start ;
+-				psf->cues->cue_points [j].sample_offset = psf->cues->cue_points [j + psf->instrument->loop_count * 2].sample_offset ;
++				cue_points [j].indx = cue_points [j + psf->instrument->loop_count * 2].indx ;
++				cue_points [j].position = cue_points [j + psf->instrument->loop_count * 2].position ;
++				cue_points [j].fcc_chunk = cue_points [j + psf->instrument->loop_count * 2].fcc_chunk ;
++				cue_points [j].chunk_start = cue_points [j + psf->instrument->loop_count * 2].chunk_start ;
++				cue_points [j].block_start = cue_points [j + psf->instrument->loop_count * 2].block_start ;
++				cue_points [j].sample_offset = cue_points [j + psf->instrument->loop_count * 2].sample_offset ;
+ 				for (str_index = 0 ; str_index < 256 ; str_index++)
+-					psf->cues->cue_points [j].name [str_index] = psf->cues->cue_points [j + psf->instrument->loop_count * 2].name [str_index] ;
++					cue_points [j].name [str_index] = cue_points [j + psf->instrument->loop_count * 2].name [str_index] ;
+ 				} ;
+ 			psf->cues->cue_count -= psf->instrument->loop_count * 2 ;
+ 			} else
+@@ -1461,10 +1464,11 @@ aiff_write_header (SF_PRIVATE *psf, int calc_length)
+ 	{	/* There are cues but no loops */
+ 		uint32_t idx ;
+ 		int totalStringLength = 0, stringLength ;
++		SF_CUE_POINT *cue_points = psf_cues_points (psf->cues) ;
+ 
+ 		/* Here we count how many bytes will the pascal strings need */
+ 		for (idx = 0 ; idx < psf->cues->cue_count ; idx++)
+-		{	stringLength = strlen (psf->cues->cue_points [idx].name) + 1 ; /* We'll count the first byte also of every pascal string */
++		{	stringLength = strlen (cue_points [idx].name) + 1 ; /* We'll count the first byte also of every pascal string */
+ 			totalStringLength += stringLength + (stringLength % 2 == 0 ? 0 : 1) ;
+ 			} ;
+ 
+@@ -1472,7 +1476,7 @@ aiff_write_header (SF_PRIVATE *psf, int calc_length)
+ 			BHWm (MARK_MARKER), BHW4 (2 + psf->cues->cue_count * (2 + 4) + totalStringLength), BHW2 (psf->cues->cue_count)) ;
+ 
+ 		for (idx = 0 ; idx < psf->cues->cue_count ; idx++)
+-			psf_binheader_writef (psf, "E24p", BHW2 (psf->cues->cue_points [idx].indx), BHW4 (psf->cues->cue_points [idx].sample_offset), BHWp (psf->cues->cue_points [idx].name)) ;
++			psf_binheader_writef (psf, "E24p", BHW2 (cue_points [idx].indx), BHW4 (cue_points [idx].sample_offset), BHWp (cue_points [idx].name)) ;
+ 		} ;
+ 
+ 	if (psf->strings.flags & SF_STR_LOCATE_START)
+diff --git a/src/alac.c b/src/alac.c
+index a6668f36..acd10993 100644
+--- a/src/alac.c
++++ b/src/alac.c
+@@ -223,7 +223,7 @@ alac_close	(SF_PRIVATE *psf)
+ static int
+ alac_byterate	(SF_PRIVATE *psf)
+ {
+-	if (psf->file.mode == SFM_READ)
++	if (psf->file.mode == SFM_READ && psf->sf.frames > 0)
+ 		return (psf->datalength * psf->sf.samplerate) / psf->sf.frames ;
+ 
+ 	return -1 ;
+@@ -438,14 +438,16 @@ alac_decode_block (SF_PRIVATE *psf, ALAC_PRIVATE *plac)
+ static int
+ alac_encode_block (ALAC_PRIVATE *plac)
+ {	ALAC_ENCODER *penc = &plac->u.encoder ;
++	PAKT_INFO *info ;
+ 	uint32_t num_bytes = 0 ;
+ 
+ 	alac_encode (penc, plac->partial_block_frames, plac->buffer, plac->byte_buffer, &num_bytes) ;
+ 
+ 	if (fwrite (plac->byte_buffer, 1, num_bytes, plac->enctmp) != num_bytes)
+ 		return 0 ;
+-	if ((plac->pakt_info = alac_pakt_append (plac->pakt_info, num_bytes)) == NULL)
++	if ((info = alac_pakt_append (plac->pakt_info, num_bytes)) == NULL)
+ 		return 0 ;
++	plac->pakt_info = info ;
+ 
+ 	plac->partial_block_frames = 0 ;
+ 
+@@ -803,7 +805,7 @@ alac_pakt_append (PAKT_INFO * info, uint32_t value)
+ static PAKT_INFO *
+ alac_pakt_read_decode (SF_PRIVATE * psf, uint32_t UNUSED (pakt_offset))
+ {	SF_CHUNK_INFO chunk_info ;
+-	PAKT_INFO * info = NULL ;
++	PAKT_INFO * info = NULL, * temp ;
+ 	uint8_t *pakt_data = NULL ;
+ 	uint32_t bcount, value = 1, pakt_size ;
+ 	SF_CHUNK_ITERATOR * chunk_iterator ;
+@@ -861,8 +863,9 @@ alac_pakt_read_decode (SF_PRIVATE * psf, uint32_t UNUSED (pakt_offset))
+ 
+ 		bcount += count ;
+ 
+-		if ((info = alac_pakt_append (info, value)) == NULL)
++		if ((temp = alac_pakt_append (info, value)) == NULL)
+ 			goto FreeExit ;
++		info = temp ;
+ 		} ;
+ 
+ 	free (pakt_data) ;
+diff --git a/src/au.c b/src/au.c
+index 62bd691d..f2cecee4 100644
+--- a/src/au.c
++++ b/src/au.c
+@@ -131,7 +131,7 @@ au_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = au_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_ULAW :	/* 8-bit Ulaw encoding. */
+@@ -444,7 +444,7 @@ au_read_header (SF_PRIVATE *psf)
+ 
+ 	psf_log_printf (psf, "  Channels    : %d\n", au_fmt.channels) ;
+ 
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 	if (! psf->sf.frames && psf->blockwidth)
+ 		psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;
+diff --git a/src/avr.c b/src/avr.c
+index 6c78ff69..255aa388 100644
+--- a/src/avr.c
++++ b/src/avr.c
+@@ -97,7 +97,7 @@ avr_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = avr_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	error = pcm_init (psf) ;
+ 
+@@ -170,7 +170,7 @@ avr_read_header (SF_PRIVATE *psf)
+ 	if (psf_ftell (psf) != psf->dataoffset)
+ 		psf_binheader_readf (psf, "j", psf->dataoffset - psf_ftell (psf)) ;
+ 
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 	if (psf->sf.frames == 0 && psf->blockwidth)
+ 		psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;
+@@ -195,7 +195,7 @@ avr_write_header (SF_PRIVATE *psf, int calc_length)
+ 		if (psf->dataend)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+-		psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++		psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+diff --git a/src/caf.c b/src/caf.c
+index a886bf56..a2916c33 100644
+--- a/src/caf.c
++++ b/src/caf.c
+@@ -138,7 +138,7 @@ caf_open (SF_PRIVATE *psf)
+ 		if (format != SF_FORMAT_CAF)
+ 			return	SFE_BAD_OPEN_FORMAT ;
+ 
+-		psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++		psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 		if (psf->file.mode != SFM_RDWR || psf->filelength < 44)
+ 		{	psf->filelength = 0 ;
+@@ -600,7 +600,7 @@ caf_write_header (SF_PRIVATE *psf, int calc_length)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+ 		if (psf->bytewidth > 0)
+-			psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++			psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+diff --git a/src/common.c b/src/common.c
+index 1c3d951d..9cd45d1f 100644
+--- a/src/common.c
++++ b/src/common.c
+@@ -18,6 +18,7 @@
+ 
+ #include <config.h>
+ 
++#include <limits.h>
+ #include <stdarg.h>
+ #include <string.h>
+ #if HAVE_UNISTD_H
+@@ -978,11 +979,42 @@ header_gets (SF_PRIVATE *psf, char *ptr, int bufsize)
+ 	return k ;
+ } /* header_gets */
+ 
++/*
++** Destination fields passed to psf_binheader_readf() live inside packed
++** on-disk header structs and are not guaranteed to be naturally aligned.
++** Storing through a cast pointer is undefined behaviour and faults on
++** strict-alignment targets, so route every multi-byte store through memcpy().
++*/
++static inline void
++store_uint (void *ptr, unsigned int value)
++{	memcpy (ptr, &value, sizeof (value)) ;
++} /* store_uint */
++
++static inline void
++store_ushort (void *ptr, unsigned short value)
++{	memcpy (ptr, &value, sizeof (value)) ;
++} /* store_ushort */
++
++static inline void
++store_count (void *ptr, sf_count_t value)
++{	memcpy (ptr, &value, sizeof (value)) ;
++} /* store_count */
++
++static inline void
++store_float (void *ptr, float value)
++{	memcpy (ptr, &value, sizeof (value)) ;
++} /* store_float */
++
++static inline void
++store_double (void *ptr, double value)
++{	memcpy (ptr, &value, sizeof (value)) ;
++} /* store_double */
++
+ int
+ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ {	va_list			argptr ;
+ 	sf_count_t		*countptr, countdata ;
+-	unsigned char	*ucptr, sixteen_bytes [16] = { 0 } ;
++	unsigned char	sixteen_bytes [16] = { 0 } ;
+ 	unsigned int 	*intptr, intdata ;
+ 	unsigned short	*shortptr ;
+ 	char			*charptr ;
+@@ -990,6 +1022,7 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 	double			*doubleptr ;
+ 	char			c ;
+ 	int				byte_count = 0, count = 0 ;
++	int				read_bytes = 0 ;
+ 
+ 	if (! format)
+ 		return psf_ftell (psf) ;
+@@ -998,6 +1031,7 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 
+ 	while ((c = *format++))
+ 	{
++		read_bytes = 0 ;
+ 		if (psf->header.indx + 16 >= psf->header.len && psf_bump_header_allocation (psf, 16))
+ 			break ;
+ 
+@@ -1012,92 +1046,88 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 
+ 			case 'm' : /* 4 byte marker value eg 'RIFF' */
+ 					intptr = va_arg (argptr, unsigned int*) ;
+-					*intptr = 0 ;
+-					ucptr = (unsigned char*) intptr ;
+-					byte_count += header_read (psf, ucptr, sizeof (int)) ;
+-					*intptr = GET_MARKER (ucptr) ;
++					store_uint (intptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (int)) ;
++					store_uint (intptr, GET_MARKER (sixteen_bytes)) ;
+ 					break ;
+ 
+ 			case 'h' :
+ 					intptr = va_arg (argptr, unsigned int*) ;
+-					*intptr = 0 ;
+-					ucptr = (unsigned char*) intptr ;
+-					byte_count += header_read (psf, sixteen_bytes, sizeof (sixteen_bytes)) ;
++					store_uint (intptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (sixteen_bytes)) ;
+ 					{	int k ;
+ 						intdata = 0 ;
+ 						for (k = 0 ; k < 16 ; k++)
+ 							intdata ^= sixteen_bytes [k] << k ;
+ 						}
+-					*intptr = intdata ;
++					store_uint (intptr, intdata) ;
+ 					break ;
+ 
+ 			case '1' :
+ 					charptr = va_arg (argptr, char*) ;
+ 					*charptr = 0 ;
+-					byte_count += header_read (psf, charptr, sizeof (char)) ;
++					read_bytes = header_read (psf, charptr, sizeof (char)) ;
+ 					break ;
+ 
+ 			case '2' : /* 2 byte value with the current endian-ness */
+ 					shortptr = va_arg (argptr, unsigned short*) ;
+-					*shortptr = 0 ;
+-					ucptr = (unsigned char*) shortptr ;
+-					byte_count += header_read (psf, ucptr, sizeof (short)) ;
++					store_ushort (shortptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (short)) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+-						*shortptr = GET_BE_SHORT (ucptr) ;
++						store_ushort (shortptr, GET_BE_SHORT (sixteen_bytes)) ;
+ 					else
+-						*shortptr = GET_LE_SHORT (ucptr) ;
++						store_ushort (shortptr, GET_LE_SHORT (sixteen_bytes)) ;
+ 					break ;
+ 
+ 			case '3' : /* 3 byte value with the current endian-ness */
+ 					intptr = va_arg (argptr, unsigned int*) ;
+-					*intptr = 0 ;
+-					byte_count += header_read (psf, sixteen_bytes, 3) ;
++					store_uint (intptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, 3) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+-						*intptr = GET_BE_3BYTE (sixteen_bytes) ;
++						store_uint (intptr, GET_BE_3BYTE (sixteen_bytes)) ;
+ 					else
+-						*intptr = GET_LE_3BYTE (sixteen_bytes) ;
++						store_uint (intptr, GET_LE_3BYTE (sixteen_bytes)) ;
+ 					break ;
+ 
+ 			case '4' : /* 4 byte value with the current endian-ness */
+ 					intptr = va_arg (argptr, unsigned int*) ;
+-					*intptr = 0 ;
+-					ucptr = (unsigned char*) intptr ;
+-					byte_count += header_read (psf, ucptr, sizeof (int)) ;
++					store_uint (intptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (int)) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+-						*intptr = psf_get_be32 (ucptr, 0) ;
++						store_uint (intptr, psf_get_be32 (sixteen_bytes, 0)) ;
+ 					else
+-						*intptr = psf_get_le32 (ucptr, 0) ;
++						store_uint (intptr, psf_get_le32 (sixteen_bytes, 0)) ;
+ 					break ;
+ 
+ 			case '8' : /* 8 byte value with the current endian-ness */
+ 					countptr = va_arg (argptr, sf_count_t *) ;
+-					*countptr = 0 ;
+-					byte_count += header_read (psf, sixteen_bytes, 8) ;
++					store_count (countptr, 0) ;
++					read_bytes = header_read (psf, sixteen_bytes, 8) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+ 						countdata = psf_get_be64 (sixteen_bytes, 0) ;
+ 					else
+ 						countdata = psf_get_le64 (sixteen_bytes, 0) ;
+-					*countptr = countdata ;
++					store_count (countptr, countdata) ;
+ 					break ;
+ 
+ 			case 'f' : /* Float conversion */
+ 					floatptr = va_arg (argptr, float *) ;
+-					*floatptr = 0.0 ;
+-					byte_count += header_read (psf, floatptr, sizeof (float)) ;
++					store_float (floatptr, 0.0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (float)) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+-						*floatptr = float32_be_read ((unsigned char*) floatptr) ;
++						store_float (floatptr, float32_be_read (sixteen_bytes)) ;
+ 					else
+-						*floatptr = float32_le_read ((unsigned char*) floatptr) ;
++						store_float (floatptr, float32_le_read (sixteen_bytes)) ;
+ 					break ;
+ 
+ 			case 'd' : /* double conversion */
+ 					doubleptr = va_arg (argptr, double *) ;
+-					*doubleptr = 0.0 ;
+-					byte_count += header_read (psf, doubleptr, sizeof (double)) ;
++					store_double (doubleptr, 0.0) ;
++					read_bytes = header_read (psf, sixteen_bytes, sizeof (double)) ;
+ 					if (psf->rwf_endian == SF_ENDIAN_BIG)
+-						*doubleptr = double64_be_read ((unsigned char*) doubleptr) ;
++						store_double (doubleptr, double64_be_read (sixteen_bytes)) ;
+ 					else
+-						*doubleptr = double64_le_read ((unsigned char*) doubleptr) ;
++						store_double (doubleptr, double64_le_read (sixteen_bytes)) ;
+ 					break ;
+ 
+ 			case 's' :
+@@ -1117,7 +1147,7 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 					charptr = va_arg (argptr, char*) ;
+ 					count = va_arg (argptr, size_t) ;
+ 					memset (charptr, 0, count) ;
+-					byte_count += header_read (psf, charptr, count) ;
++					read_bytes = header_read (psf, charptr, count) ;
+ 					break ;
+ 
+ 			case 'G' :
+@@ -1128,7 +1158,7 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 					if (psf->header.indx + count >= psf->header.len && psf_bump_header_allocation (psf, count))
+ 						break ;
+ 
+-					byte_count += header_gets (psf, charptr, count) ;
++					read_bytes = header_gets (psf, charptr, count) ;
+ 					break ;
+ 
+ 			case 'z' :
+@@ -1152,7 +1182,7 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 			case 'j' :	/* Seek to position from current position. */
+ 					count = va_arg (argptr, size_t) ;
+ 					header_seek (psf, count, SEEK_CUR) ;
+-					byte_count += count ;
++					read_bytes = count ;
+ 					break ;
+ 
+ 			case '!' : /* Clear buffer, forcing re-read. */
+@@ -1164,8 +1194,17 @@ psf_binheader_readf (SF_PRIVATE *psf, char const *format, ...)
+ 				psf->error = SFE_INTERNAL ;
+ 				break ;
+ 			} ;
++
++		if (read_bytes > 0 && byte_count > (INT_MAX - read_bytes))
++		{	psf_log_printf (psf, "Header size exceeds INT_MAX. Aborting.", c) ;
++			psf->error = SFE_INTERNAL ;
++			break ;
++		} else
++		{	byte_count += read_bytes ;
+ 		} ;
+ 
++		} ;	/*end while*/
++
+ 	va_end (argptr) ;
+ 
+ 	return byte_count ;
+diff --git a/src/common.h b/src/common.h
+index d92eabde..20bf02ec 100644
+--- a/src/common.h
++++ b/src/common.h
+@@ -439,7 +439,7 @@ typedef struct sf_private_tag
+ 	sf_count_t		datalength ;	/* Length in bytes of the audio data. */
+ 	sf_count_t		dataend ;		/* Offset to file tailer. */
+ 
+-	int				blockwidth ;	/* Size in bytes of one set of interleaved samples. */
++	sf_count_t		blockwidth ;	/* Size in bytes of one set of interleaved samples. */
+ 	int				bytewidth ;		/* Size in bytes of one sample (one channel). */
+ 
+ 	void			*dither ;
+@@ -989,6 +989,16 @@ SF_CUES * psf_cues_dup (const void * ptr, size_t datasize) ;
+ SF_CUES * psf_cues_alloc (uint32_t cue_count) ;
+ void psf_get_cues (SF_PRIVATE * psf, void * data, size_t datasize) ;
+ 
++/* The cue array is allocated with room for the actual cue count (see
++** psf_cues_alloc()), but the public SF_CUES type declares it with a fixed
++** length of 100.  Index it through a pointer so that compilers do not flag
++** accesses to the longer, correctly allocated array (issue #832).
++*/
++static inline SF_CUE_POINT *
++psf_cues_points (SF_CUES *cues)
++{	return cues->cue_points ;
++} /* psf_cues_points */
++
+ SF_INSTRUMENT * psf_instrument_alloc (void) ;
+ 
+ void	psf_sanitize_string (char * cptr, int len) ;
+diff --git a/src/dwvw.c b/src/dwvw.c
+index a015fceb..e3cd0c4e 100644
+--- a/src/dwvw.c
++++ b/src/dwvw.c
+@@ -174,7 +174,7 @@ dwvw_seek	(SF_PRIVATE *psf, int UNUSED (mode), sf_count_t offset)
+ static int
+ dwvw_byterate	(SF_PRIVATE *psf)
+ {
+-	if (psf->file.mode == SFM_READ)
++	if (psf->file.mode == SFM_READ && psf->sf.frames > 0)
+ 		return (psf->datalength * psf->sf.samplerate) / psf->sf.frames ;
+ 
+ 	return -1 ;
+diff --git a/src/flac.c b/src/flac.c
+index 073ce553..24233d19 100644
+--- a/src/flac.c
++++ b/src/flac.c
+@@ -691,6 +691,7 @@ flac_open	(SF_PRIVATE *psf)
+ 
+ 	FLAC_PRIVATE* pflac = calloc (1, sizeof (FLAC_PRIVATE)) ;
+ 	psf->codec_data = pflac ;
++	psf->container_close = flac_close ;
+ 
+ 	/* Set the default value here. Over-ridden later if necessary. */
+ 	pflac->compression = FLAC_DEFAULT_COMPRESSION_LEVEL ;
+@@ -727,7 +728,6 @@ flac_open	(SF_PRIVATE *psf)
+ 	psf->datalength = psf->filelength ;
+ 	psf->dataoffset = 0 ;
+ 
+-	psf->container_close = flac_close ;
+ 	psf->seek = flac_seek ;
+ 	psf->byterate = flac_byterate ;
+ 
+@@ -760,13 +760,13 @@ flac_close	(SF_PRIVATE *psf)
+ 	if (pflac->metadata != NULL)
+ 		FLAC__metadata_object_delete (pflac->metadata) ;
+ 
+-	if (psf->file.mode == SFM_WRITE)
++	if (pflac->fse != NULL)
+ 	{	FLAC__stream_encoder_finish (pflac->fse) ;
+ 		FLAC__stream_encoder_delete (pflac->fse) ;
+ 		free (pflac->encbuffer) ;
+ 		} ;
+ 
+-	if (psf->file.mode == SFM_READ)
++	if (pflac->fsd != NULL)
+ 	{	FLAC__stream_decoder_finish (pflac->fsd) ;
+ 		FLAC__stream_decoder_delete (pflac->fsd) ;
+ 		} ;
+@@ -860,9 +860,7 @@ flac_read_header (SF_PRIVATE *psf)
+ 
+ 	psf_log_printf (psf, "End\n") ;
+ 
+-	if (psf->error != 0)
+-		FLAC__stream_decoder_delete (pflac->fsd) ;
+-	else
++	if (psf->error == 0)
+ 	{	FLAC__uint64 position ;
+ 
+ 		FLAC__stream_decoder_get_decode_position (pflac->fsd, &position) ;
+diff --git a/src/htk.c b/src/htk.c
+index 1041a848..24dc23ee 100644
+--- a/src/htk.c
++++ b/src/htk.c
+@@ -76,7 +76,7 @@ htk_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = htk_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_PCM_16 :	/* 16-bit linear PCM. */
+@@ -216,7 +216,7 @@ htk_read_header (SF_PRIVATE *psf)
+ 
+ 	psf->datalength = psf->filelength - psf->dataoffset ;
+ 
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 	if (! psf->sf.frames && psf->blockwidth)
+ 		psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;
+diff --git a/src/ima_adpcm.c b/src/ima_adpcm.c
+index bc61f4e5..3dc22a35 100644
+--- a/src/ima_adpcm.c
++++ b/src/ima_adpcm.c
+@@ -164,7 +164,7 @@ ima_close	(SF_PRIVATE *psf)
+ 		if (pima->samplecount && pima->samplecount < pima->samplesperblock)
+ 			pima->encode_block (psf, pima) ;
+ 
+-		psf->sf.frames = pima->samplesperblock * pima->blockcount / psf->sf.channels ;
++		psf->sf.frames = (sf_count_t) pima->samplesperblock * pima->blockcount / psf->sf.channels ;
+ 		} ;
+ 
+ 	return 0 ;
+@@ -187,7 +187,7 @@ ima_reader_init (SF_PRIVATE *psf, int blockalign, int samplesperblock)
+ 	**	to avoid having to branch when pulling apart the nibbles.
+ 	*/
+ 	count = ((samplesperblock - 2) | 7) + 2 ;
+-	pimasize = sizeof (IMA_ADPCM_PRIVATE) + psf->sf.channels * (blockalign + samplesperblock + sizeof(short) * count) ;
++	pimasize = sizeof (IMA_ADPCM_PRIVATE) + psf->sf.channels * (blockalign + samplesperblock + sizeof (short) * count) ;
+ 
+ 	if (! (pima = calloc (1, pimasize)))
+ 		return SFE_MALLOC_FAILED ;
+@@ -232,13 +232,13 @@ ima_reader_init (SF_PRIVATE *psf, int blockalign, int samplesperblock)
+ 
+ 				pima->decode_block = wavlike_ima_decode_block ;
+ 
+-				psf->sf.frames = pima->samplesperblock * pima->blocks ;
++				psf->sf.frames = (sf_count_t) pima->samplesperblock * pima->blocks ;
+ 				break ;
+ 
+ 		case SF_FORMAT_AIFF :
+ 				psf_log_printf (psf, "still need to check block count\n") ;
+ 				pima->decode_block = aiff_ima_decode_block ;
+-				psf->sf.frames = pima->samplesperblock * pima->blocks / pima->channels ;
++				psf->sf.frames = (sf_count_t) pima->samplesperblock * pima->blocks / pima->channels ;
+ 				break ;
+ 
+ 		default :
+@@ -391,7 +391,7 @@ aiff_ima_encode_block (SF_PRIVATE *psf, IMA_ADPCM_PRIVATE *pima)
+ static int
+ wavlike_ima_decode_block (SF_PRIVATE *psf, IMA_ADPCM_PRIVATE *pima)
+ {	int		chan, k, predictor, blockindx, indx, indxstart, diff ;
+-	short	step, bytecode, stepindx [2] = { 0 };
++	short	step, bytecode, stepindx [2] = { 0 } ;
+ 
+ 	pima->blockcount ++ ;
+ 	pima->samplecount = 0 ;
+@@ -721,7 +721,12 @@ aiff_ima_seek (SF_PRIVATE *psf, int mode, sf_count_t offset)
+ 		} ;
+ 
+ 	if (offset == 0)
+-	{	psf_fseek (psf, psf->dataoffset, SEEK_SET) ;
++	{	if (!pima->decode_block)
++		{	psf->error = SFE_BAD_SEEK ;
++			return PSF_SEEK_ERROR ;
++			} ;
++
++		psf_fseek (psf, psf->dataoffset, SEEK_SET) ;
+ 		pima->blockcount = 0 ;
+ 		pima->decode_block (psf, pima) ;
+ 		pima->samplecount = 0 ;
+@@ -767,11 +772,13 @@ wavlike_ima_seek (SF_PRIVATE *psf, int mode, sf_count_t offset)
+ 		} ;
+ 
+ 	if (offset == 0)
+-	{	psf_fseek (psf, psf->dataoffset, SEEK_SET) ;
+-		pima->blockcount = 0 ;
+-		if (!pima->decode_block)
++	{	if (!pima->decode_block)
++		{	psf->error = SFE_BAD_SEEK ;
+ 			return PSF_SEEK_ERROR ;
++			} ;
+ 
++		psf_fseek (psf, psf->dataoffset, SEEK_SET) ;
++		pima->blockcount = 0 ;
+ 		pima->decode_block (psf, pima) ;
+ 		pima->samplecount = 0 ;
+ 		return 0 ;
+diff --git a/src/ircam.c b/src/ircam.c
+index 8e7cdba8..d0780d8a 100644
+--- a/src/ircam.c
++++ b/src/ircam.c
+@@ -161,7 +161,7 @@ ircam_read_header	(SF_PRIVATE *psf)
+ 
+ 	psf_log_printf (psf, "marker: 0x%X\n", marker) ;
+ 
+-	psf->sf.samplerate = (int) samplerate ;
++	psf->sf.samplerate = psf_lrintf (samplerate) ;
+ 
+ 	psf_log_printf (psf,	"  Sample Rate : %d\n"
+ 							"  Channels    : %d\n"
+@@ -171,35 +171,35 @@ ircam_read_header	(SF_PRIVATE *psf)
+ 	switch (encoding)
+ 	{	case IRCAM_PCM_16 :
+ 				psf->bytewidth = 2 ;
+-				psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++				psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 				psf->sf.format = SF_FORMAT_IRCAM | SF_FORMAT_PCM_16 ;
+ 				break ;
+ 
+ 		case IRCAM_PCM_32 :
+ 				psf->bytewidth = 4 ;
+-				psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++				psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 				psf->sf.format = SF_FORMAT_IRCAM | SF_FORMAT_PCM_32 ;
+ 				break ;
+ 
+ 		case IRCAM_FLOAT :
+ 				psf->bytewidth = 4 ;
+-				psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++				psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 				psf->sf.format = SF_FORMAT_IRCAM | SF_FORMAT_FLOAT ;
+ 				break ;
+ 
+ 		case IRCAM_ALAW :
+ 				psf->bytewidth = 1 ;
+-				psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++				psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 				psf->sf.format = SF_FORMAT_IRCAM | SF_FORMAT_ALAW ;
+ 				break ;
+ 
+ 		case IRCAM_ULAW :
+ 				psf->bytewidth = 1 ;
+-				psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++				psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 				psf->sf.format = SF_FORMAT_IRCAM | SF_FORMAT_ULAW ;
+ 				break ;
+diff --git a/src/mat4.c b/src/mat4.c
+index 0b1b414b..0a34704f 100644
+--- a/src/mat4.c
++++ b/src/mat4.c
+@@ -104,7 +104,7 @@ mat4_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = mat4_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_PCM_16 :
+@@ -206,6 +206,7 @@ mat4_read_header (SF_PRIVATE *psf)
+ {	char	buffer [256] ;
+ 	uint32_t marker, namesize ;
+ 	int		rows, cols, imag ;
++	sf_count_t	datasize ;
+ 	double	value ;
+ 	const char *marker_str ;
+ 	char	name [64] ;
+@@ -276,6 +277,10 @@ mat4_read_header (SF_PRIVATE *psf)
+ 	{	psf_log_printf (psf, "*** Error : zero channel count.\n") ;
+ 		return SFE_CHANNEL_COUNT_ZERO ;
+ 		}
++	else if (rows < 0)
++	{	psf_log_printf (psf, "*** Error : negative channel count %d.\n", rows) ;
++		return SFE_CHANNEL_COUNT_BAD ;
++		}
+ 	else if (rows > SF_MAX_CHANNELS)
+ 	{	psf_log_printf (psf, "*** Error : channel count %d > SF_MAX_CHANNELS.\n", rows) ;
+ 		return SFE_CHANNEL_COUNT ;
+@@ -315,12 +320,17 @@ mat4_read_header (SF_PRIVATE *psf)
+ 				return SFE_UNIMPLEMENTED ;
+ 		} ;
+ 
+-	if ((psf->filelength - psf->dataoffset) < psf->sf.channels * psf->sf.frames * psf->bytewidth)
++	/* rows and cols are 32 bit values taken from the file. Now that rows has
++	** been checked to be in the range [1, SF_MAX_CHANNELS] the product cannot
++	** overflow sf_count_t. */
++	datasize = (sf_count_t) rows * (sf_count_t) cols * psf->bytewidth ;
++
++	if ((psf->filelength - psf->dataoffset) < datasize)
+ 	{	psf_log_printf (psf, "*** File seems to be truncated. %D <--> %D\n",
+-				psf->filelength - psf->dataoffset, psf->sf.channels * psf->sf.frames * psf->bytewidth) ;
++				psf->filelength - psf->dataoffset, datasize) ;
+ 		}
+-	else if ((psf->filelength - psf->dataoffset) > psf->sf.channels * psf->sf.frames * psf->bytewidth)
+-		psf->dataend = psf->dataoffset + rows * cols * psf->bytewidth ;
++	else if ((psf->filelength - psf->dataoffset) > datasize)
++		psf->dataend = psf->dataoffset + datasize ;
+ 
+ 	psf->datalength = psf->filelength - psf->dataoffset - psf->dataend ;
+ 
+@@ -388,4 +398,3 @@ mat4_marker_to_str (int marker)
+ 	snprintf (str, sizeof (str) - 1, "%08X", marker) ;
+ 	return str ;
+ } /* mat4_marker_to_str */
+-
+diff --git a/src/mat5.c b/src/mat5.c
+index da5a6eca..20f0ea64 100644
+--- a/src/mat5.c
++++ b/src/mat5.c
+@@ -114,7 +114,7 @@ mat5_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = mat5_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_PCM_U8 :
+diff --git a/src/mpc2k.c b/src/mpc2k.c
+index 733f1f4b..730fdc87 100644
+--- a/src/mpc2k.c
++++ b/src/mpc2k.c
+@@ -80,7 +80,7 @@ mpc2k_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = mpc2k_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	error = pcm_init (psf) ;
+ 
+@@ -115,7 +115,7 @@ mpc2k_write_header (SF_PRIVATE *psf, int calc_length)
+ 		psf->dataoffset = HEADER_LENGTH ;
+ 		psf->datalength = psf->filelength - psf->dataoffset ;
+ 
+-		psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++		psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+@@ -192,7 +192,7 @@ mpc2k_read_header (SF_PRIVATE *psf)
+ 	psf->endian = SF_ENDIAN_LITTLE ;
+ 
+ 	psf->datalength = psf->filelength - psf->dataoffset ;
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 	psf->sf.frames = psf->datalength / psf->blockwidth ;
+ 
+ 	psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;
+diff --git a/src/nist.c b/src/nist.c
+index 657c4d41..bd17276d 100644
+--- a/src/nist.c
++++ b/src/nist.c
+@@ -70,7 +70,7 @@ nist_open	(SF_PRIVATE *psf)
+ 		if (psf->endian == 0 || psf->endian == SF_ENDIAN_CPU)
+ 			psf->endian = (CPU_IS_BIG_ENDIAN) ? SF_ENDIAN_BIG : SF_ENDIAN_LITTLE ;
+ 
+-		psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++		psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 		psf->sf.frames = 0 ;
+ 
+ 		if ((error = nist_write_header (psf, SF_FALSE)))
+@@ -224,7 +224,7 @@ nist_read_header (SF_PRIVATE *psf)
+ 		return SFE_NIST_BAD_ENCODING ;
+ 		} ;
+ 
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 	psf->datalength = psf->filelength - psf->dataoffset ;
+ 
+ 	psf_fseek (psf, psf->dataoffset, SEEK_SET) ;
+@@ -300,7 +300,7 @@ nist_write_header (SF_PRIVATE *psf, int calc_length)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+ 		if (psf->bytewidth > 0)
+-			psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++			psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	if (psf->endian == SF_ENDIAN_BIG)
+diff --git a/src/ogg.c b/src/ogg.c
+index 8cd4379d..534c8f72 100644
+--- a/src/ogg.c
++++ b/src/ogg.c
+@@ -211,12 +211,16 @@ ogg_read_first_page (SF_PRIVATE *psf, OGG_PRIVATE *odata)
+ 
+ int
+ ogg_write_page (SF_PRIVATE *psf, ogg_page *page)
+-{	int bytes ;
++{	int n ;
+ 
+-	bytes = psf_fwrite (page->header, 1, page->header_len, psf) ;
+-	bytes += psf_fwrite (page->body, 1, page->body_len, psf) ;
++	n = psf_fwrite (page->header, 1, page->header_len, psf) ;
++	if (n == page->header_len)
++		n += psf_fwrite (page->body, 1, page->body_len, psf) ;
+ 
+-	return bytes == page->header_len + page->body_len ;
++	if (n != page->body_len + page->header_len)
++		return -1 ;
++
++	return n ;
+ } /* ogg_write_page */
+ 
+ sf_count_t
+diff --git a/src/ogg_opus.c b/src/ogg_opus.c
+index c9383624..d8820bb3 100644
+--- a/src/ogg_opus.c
++++ b/src/ogg_opus.c
+@@ -827,15 +827,16 @@ ogg_opus_write_header (SF_PRIVATE *psf, int UNUSED (calc_length))
+ 
+ 	/* The first page MUST only contain the header, so flush it out now */
+ 	ogg_stream_packetin (&odata->ostream, &op) ;
+-	for ( ; (nn = ogg_stream_flush (&odata->ostream, &odata->opage)) ; )
+-	{	if (! (nn = ogg_write_page (psf, &odata->opage)))
++	while (ogg_stream_flush (&odata->ostream, &odata->opage))
++	{	nn = ogg_write_page (psf, &odata->opage) ;
++		if (nn < 0)
+ 		{	psf_log_printf (psf, "Opus : Failed to write header!\n") ;
+ 			if (psf->error)
+ 				return psf->error ;
+ 			return SFE_INTERNAL ;
+ 			} ;
+ 		psf->dataoffset += nn ;
+-		}
++		} ;
+ 
+ 	/*
+ 	** Metadata Tags (manditory)
+@@ -850,15 +851,16 @@ ogg_opus_write_header (SF_PRIVATE *psf, int UNUSED (calc_length))
+ 	vorbiscomment_write_tags (psf, &op, &opustags_ident, opus_get_version_string (), - (OGG_OPUS_COMMENT_PAD)) ;
+ 	op.packetno = 2 ;
+ 	ogg_stream_packetin (&odata->ostream, &op) ;
+-	for ( ; (nn = ogg_stream_flush (&odata->ostream, &odata->opage)) ; )
+-	{	if (! (nn = ogg_write_page (psf, &odata->opage)))
++	while (ogg_stream_flush (&odata->ostream, &odata->opage))
++	{	nn = ogg_write_page (psf, &odata->opage) ;
++		if (nn < 0)
+ 		{	psf_log_printf (psf, "Opus : Failed to write comments!\n") ;
+ 			if (psf->error)
+ 				return psf->error ;
+ 			return SFE_INTERNAL ;
+ 			} ;
+ 		psf->dataoffset += nn ;
+-		}
++		} ;
+ 
+ 	return 0 ;
+ } /* ogg_opus_write_header */
+@@ -1132,7 +1134,8 @@ ogg_opus_write_out (SF_PRIVATE *psf, OGG_PRIVATE *odata, OPUS_PRIVATE *oopus)
+ 		if (nbytes > 0)
+ 		{	oopus->u.encode.last_segments -= ogg_page_segments (&odata->opage) ;
+ 			oopus->pg_pos = oopus->pkt_pos ;
+-			ogg_write_page (psf, &odata->opage) ;
++			if (ogg_write_page (psf, &odata->opage) < 0)
++				return -1 ;
+ 			}
+ 		else
+ 			break ;
+@@ -1801,7 +1804,7 @@ ogg_opus_byterate (SF_PRIVATE *psf)
+ 			return (ppkt->bytes * 8000) / opus_packet_get_nb_samples (ppkt->packet, ppkt->bytes, 8000) ;
+ 			} ;
+ 
+-		if (psf->datalength != SF_COUNT_MAX)
++		if (psf->datalength != SF_COUNT_MAX && psf->sf.frames > 0)
+ 			return (psf->datalength * psf->sf.samplerate) / psf->sf.frames ;
+ 		} ;
+ 
+diff --git a/src/ogg_pcm.c b/src/ogg_pcm.c
+index f105214b..ac246645 100644
+--- a/src/ogg_pcm.c
++++ b/src/ogg_pcm.c
+@@ -107,7 +107,7 @@ ogg_pcm_open (SF_PRIVATE *psf)
+ 		} ;
+ 
+ 	psf->bytewidth = 1 ;
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ #if 0
+ 	psf->seek = opcm_seek ;
+diff --git a/src/ogg_speex.c b/src/ogg_speex.c
+index 546cf35d..43f6fc2e 100644
+--- a/src/ogg_speex.c
++++ b/src/ogg_speex.c
+@@ -123,7 +123,7 @@ ogg_speex_open (SF_PRIVATE *psf)
+ 		} ;
+ 
+ 	psf->bytewidth = 1 ;
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ #if 0
+ 	psf->seek = spx_seek ;
+diff --git a/src/ogg_vorbis.c b/src/ogg_vorbis.c
+index f9428ed1..c22a7db2 100644
+--- a/src/ogg_vorbis.c
++++ b/src/ogg_vorbis.c
+@@ -82,28 +82,6 @@
+ /* How many seconds in the future to not bother bisection searching for. */
+ #define VORBIS_SEEK_THRESHOLD 2
+ 
+-typedef int convert_func (SF_PRIVATE *psf, int, void *, int, int, float **) ;
+-
+-static int	vorbis_read_header (SF_PRIVATE *psf) ;
+-static int	vorbis_write_header (SF_PRIVATE *psf, int calc_length) ;
+-static int	vorbis_close (SF_PRIVATE *psf) ;
+-static int	vorbis_command (SF_PRIVATE *psf, int command, void *data, int datasize) ;
+-static int	vorbis_byterate (SF_PRIVATE *psf) ;
+-static int	vorbis_calculate_granulepos (SF_PRIVATE *psf, uint64_t *gp_out) ;
+-static int	vorbis_skip (SF_PRIVATE *psf, uint64_t target_gp) ;
+-static int	vorbis_seek_trysearch (SF_PRIVATE *psf, uint64_t target_gp) ;
+-static sf_count_t	vorbis_seek (SF_PRIVATE *psf, int mode, sf_count_t offset) ;
+-static sf_count_t	vorbis_read_s (SF_PRIVATE *psf, short *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_read_i (SF_PRIVATE *psf, int *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_read_f (SF_PRIVATE *psf, float *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_read_d (SF_PRIVATE *psf, double *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_write_s (SF_PRIVATE *psf, const short *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_write_i (SF_PRIVATE *psf, const int *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_write_f (SF_PRIVATE *psf, const float *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_write_d (SF_PRIVATE *psf, const double *ptr, sf_count_t len) ;
+-static sf_count_t	vorbis_read_sample (SF_PRIVATE *psf, void *ptr, sf_count_t lens, convert_func *transfn) ;
+-static int	vorbis_rnull (SF_PRIVATE *psf, int samples, void *vptr, int off , int channels, float **pcm) ;
+-
+ typedef struct
+ {	int id ;
+ 	const char *name ;
+@@ -145,6 +123,45 @@ typedef struct
+ 	sf_count_t last_page ;
+ } VORBIS_PRIVATE ;
+ 
++typedef int convert_func (SF_PRIVATE *psf, int, void *, int, int, float **) ;
++
++static int	vorbis_read_header (SF_PRIVATE *psf) ;
++static int	vorbis_write_header (SF_PRIVATE *psf, int calc_length) ;
++static int	vorbis_close (SF_PRIVATE *psf) ;
++static int	vorbis_command (SF_PRIVATE *psf, int command, void *data, int datasize) ;
++static int	vorbis_byterate (SF_PRIVATE *psf) ;
++static int	vorbis_calculate_granulepos (SF_PRIVATE *psf, uint64_t *gp_out) ;
++static int	vorbis_skip (SF_PRIVATE *psf, uint64_t target_gp) ;
++static int	vorbis_seek_trysearch (SF_PRIVATE *psf, uint64_t target_gp) ;
++static sf_count_t	vorbis_seek (SF_PRIVATE *psf, int mode, sf_count_t offset) ;
++static sf_count_t	vorbis_read_s (SF_PRIVATE *psf, short *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_read_i (SF_PRIVATE *psf, int *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_read_f (SF_PRIVATE *psf, float *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_read_d (SF_PRIVATE *psf, double *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_write_s (SF_PRIVATE *psf, const short *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_write_i (SF_PRIVATE *psf, const int *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_write_f (SF_PRIVATE *psf, const float *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_write_d (SF_PRIVATE *psf, const double *ptr, sf_count_t len) ;
++static sf_count_t	vorbis_read_sample (SF_PRIVATE *psf, void *ptr, sf_count_t lens, convert_func *transfn) ;
++static int	vorbis_write_samples (SF_PRIVATE *psf, OGG_PRIVATE *odata, VORBIS_PRIVATE *vdata, int in_frames) ;
++static int	vorbis_rnull (SF_PRIVATE *psf, int samples, void *vptr, int off , int channels, float **pcm) ;
++static void	vorbis_log_error (SF_PRIVATE *psf, int error) ;
++
++
++static void
++vorbis_log_error(SF_PRIVATE *psf, int error) {
++	switch (error)
++	{	case 0: return;
++		case OV_EIMPL:		psf->error = SFE_UNIMPLEMENTED ; break ;
++		case OV_ENOTVORBIS:	psf->error = SFE_MALFORMED_FILE ; break ;
++		case OV_EBADHEADER:	psf->error = SFE_MALFORMED_FILE ; break ;
++		case OV_EVERSION:	psf->error = SFE_UNSUPPORTED_ENCODING ; break ;
++		case OV_EFAULT:
++		case OV_EINVAL:
++		default: psf->error = SFE_INTERNAL ;
++		} ;
++} ;
++
+ static int
+ vorbis_read_header (SF_PRIVATE *psf)
+ {	OGG_PRIVATE *odata = (OGG_PRIVATE *) psf->container_data ;
+@@ -380,7 +397,6 @@ vorbis_write_header (SF_PRIVATE *psf, int UNUSED (calc_length))
+ 	{	ogg_packet header ;
+ 		ogg_packet header_comm ;
+ 		ogg_packet header_code ;
+-		int result ;
+ 
+ 		vorbis_analysis_headerout (&vdata->vdsp, &vdata->vcomment, &header, &header_comm, &header_code) ;
+ 		ogg_stream_packetin (&odata->ostream, &header) ; /* automatically placed in its own page */
+@@ -390,9 +406,9 @@ vorbis_write_header (SF_PRIVATE *psf, int UNUSED (calc_length))
+ 		/* This ensures the actual
+ 		 * audio data will start on a new page, as per spec
+ 		 */
+-		while ((result = ogg_stream_flush (&odata->ostream, &odata->opage)) != 0)
+-		{	ogg_write_page (psf, &odata->opage) ;
+-			} ;
++		while (ogg_stream_flush (&odata->ostream, &odata->opage))
++			if (ogg_write_page (psf, &odata->opage) < 0)
++				return -1 ;
+ 	}
+ 
+ 	return 0 ;
+@@ -402,6 +418,7 @@ static int
+ vorbis_close (SF_PRIVATE *psf)
+ {	OGG_PRIVATE* odata = psf->container_data ;
+ 	VORBIS_PRIVATE *vdata = psf->codec_data ;
++	int ret = 0 ;
+ 
+ 	if (odata == NULL || vdata == NULL)
+ 		return 0 ;
+@@ -412,34 +429,14 @@ vorbis_close (SF_PRIVATE *psf)
+ 	if (psf->file.mode == SFM_WRITE)
+ 	{
+ 		if (psf->write_current <= 0)
+-			vorbis_write_header (psf, 0) ;
+-
+-		vorbis_analysis_wrote (&vdata->vdsp, 0) ;
+-		while (vorbis_analysis_blockout (&vdata->vdsp, &vdata->vblock) == 1)
+-		{
+-
+-		/* analysis, assume we want to use bitrate management */
+-			vorbis_analysis (&vdata->vblock, NULL) ;
+-			vorbis_bitrate_addblock (&vdata->vblock) ;
++			ret = vorbis_write_header (psf, 0) ;
+ 
+-			while (vorbis_bitrate_flushpacket (&vdata->vdsp, &odata->opacket))
+-			{	/* weld the packet into the bitstream */
+-				ogg_stream_packetin (&odata->ostream, &odata->opacket) ;
+-
+-				/* write out pages (if any) */
+-				while (!odata->eos)
+-				{	int result = ogg_stream_pageout (&odata->ostream, &odata->opage) ;
+-					if (result == 0) break ;
+-					ogg_write_page (psf, &odata->opage) ;
+-
+-		/* this could be set above, but for illustrative purposes, I do
+-		   it here (to show that vorbis does know where the stream ends) */
+-
+-					if (ogg_page_eos (&odata->opage)) odata->eos = 1 ;
+-				}
+-			}
+-		}
+-	}
++		if (ret == 0)
++		{	/* A write of zero samples tells Vorbis the stream is done and to
++			   flush. */
++			ret = vorbis_write_samples (psf, odata, vdata, 0) ;
++			} ;
++		} ;
+ 
+ 	/* ogg_page and ogg_packet structs always point to storage in
+ 	   libvorbis.  They are never freed or manipulated directly */
+@@ -449,7 +446,7 @@ vorbis_close (SF_PRIVATE *psf)
+ 	vorbis_comment_clear (&vdata->vcomment) ;
+ 	vorbis_info_clear (&vdata->vinfo) ;
+ 
+-	return 0 ;
++	return ret ;
+ } /* vorbis_close */
+ 
+ int
+@@ -469,6 +466,8 @@ ogg_vorbis_open (SF_PRIVATE *psf)
+ 	if (psf->file.mode == SFM_RDWR)
+ 		return SFE_BAD_MODE_RW ;
+ 
++	psf->codec_close = vorbis_close ;
++
+ 	psf_log_printf (psf, "Vorbis library version : %s\n", vorbis_version_string ()) ;
+ 
+ 	if (psf->file.mode == SFM_READ)
+@@ -481,7 +480,6 @@ ogg_vorbis_open (SF_PRIVATE *psf)
+ 		psf->read_double	= vorbis_read_d ;
+ 		} ;
+ 
+-	psf->codec_close = vorbis_close ;
+ 	if (psf->file.mode == SFM_WRITE)
+ 	{
+ 		/* Set the default vorbis quality here. */
+@@ -688,33 +686,40 @@ vorbis_read_d (SF_PRIVATE *psf, double *ptr, sf_count_t lens)
+ /*==============================================================================
+ */
+ 
+-static void
++static int
+ vorbis_write_samples (SF_PRIVATE *psf, OGG_PRIVATE *odata, VORBIS_PRIVATE *vdata, int in_frames)
+-{
+-	vorbis_analysis_wrote (&vdata->vdsp, in_frames) ;
++{	int ret ;
++
++	if ((ret = vorbis_analysis_wrote (&vdata->vdsp, in_frames)) != 0)
++		return ret ;
+ 
+ 	/*
+ 	**	Vorbis does some data preanalysis, then divvies up blocks for
+ 	**	more involved (potentially parallel) processing. Get a single
+ 	**	block for encoding now.
+ 	*/
+-	while (vorbis_analysis_blockout (&vdata->vdsp, &vdata->vblock) == 1)
++	while ((ret = vorbis_analysis_blockout (&vdata->vdsp, &vdata->vblock)) == 1)
+ 	{
+ 		/* analysis, assume we want to use bitrate management */
+-		vorbis_analysis (&vdata->vblock, NULL) ;
+-		vorbis_bitrate_addblock (&vdata->vblock) ;
++		if ((ret = vorbis_analysis (&vdata->vblock, NULL)) != 0)
++			return ret ;
++		if ((ret = vorbis_bitrate_addblock (&vdata->vblock)) != 0)
++			return ret ;
+ 
+-		while (vorbis_bitrate_flushpacket (&vdata->vdsp, &odata->opacket))
++		while ((ret = vorbis_bitrate_flushpacket (&vdata->vdsp, &odata->opacket)) == 1)
+ 		{
+ 			/* weld the packet into the bitstream */
+-			ogg_stream_packetin (&odata->ostream, &odata->opacket) ;
++			if ((ret = ogg_stream_packetin (&odata->ostream, &odata->opacket)) != 0)
++				return ret ;
+ 
+ 			/* write out pages (if any) */
+ 			while (!odata->eos)
+-			{	int result = ogg_stream_pageout (&odata->ostream, &odata->opage) ;
+-				if (result == 0)
++			{	ret = ogg_stream_pageout (&odata->ostream, &odata->opage) ;
++				if (ret == 0)
+ 					break ;
+-				ogg_write_page (psf, &odata->opage) ;
++
++				if (ogg_write_page (psf, &odata->opage) < 0)
++					return -1 ;
+ 
+ 				/*	This could be set above, but for illustrative purposes, I do
+ 				**	it here (to show that vorbis does know where the stream ends) */
+@@ -722,16 +727,22 @@ vorbis_write_samples (SF_PRIVATE *psf, OGG_PRIVATE *odata, VORBIS_PRIVATE *vdata
+ 					odata->eos = 1 ;
+ 				} ;
+ 			} ;
++		if (ret != 0)
++			return ret ;
+ 		} ;
++	if (ret != 0)
++		return ret ;
+ 
+ 	vdata->gp += in_frames ;
++
++	return 0 ;
+ } /* vorbis_write_data */
+ 
+ 
+ static sf_count_t
+ vorbis_write_s (SF_PRIVATE *psf, const short *ptr, sf_count_t lens)
+ {
+-	int i, m, j = 0 ;
++	int i, m, j = 0, ret ;
+ 	OGG_PRIVATE *odata = (OGG_PRIVATE *) psf->container_data ;
+ 	VORBIS_PRIVATE *vdata = (VORBIS_PRIVATE *) psf->codec_data ;
+ 	int in_frames = lens / psf->sf.channels ;
+@@ -740,14 +751,17 @@ vorbis_write_s (SF_PRIVATE *psf, const short *ptr, sf_count_t lens)
+ 		for (m = 0 ; m < psf->sf.channels ; m++)
+ 			buffer [m][i] = (float) (ptr [j++]) / 32767.0f ;
+ 
+-	vorbis_write_samples (psf, odata, vdata, in_frames) ;
++	if ((ret = vorbis_write_samples (psf, odata, vdata, in_frames)))
++	{	vorbis_log_error (psf, ret) ;
++		return 0 ;
++		} ;
+ 
+ 	return lens ;
+ } /* vorbis_write_s */
+ 
+ static sf_count_t
+ vorbis_write_i (SF_PRIVATE *psf, const int *ptr, sf_count_t lens)
+-{	int i, m, j = 0 ;
++{	int i, m, j = 0, ret ;
+ 	OGG_PRIVATE *odata = (OGG_PRIVATE *) psf->container_data ;
+ 	VORBIS_PRIVATE *vdata = (VORBIS_PRIVATE *) psf->codec_data ;
+ 	int in_frames = lens / psf->sf.channels ;
+@@ -756,14 +770,17 @@ vorbis_write_i (SF_PRIVATE *psf, const int *ptr, sf_count_t lens)
+ 		for (m = 0 ; m < psf->sf.channels ; m++)
+ 			buffer [m][i] = (float) (ptr [j++]) / 2147483647.0f ;
+ 
+-	vorbis_write_samples (psf, odata, vdata, in_frames) ;
++	if ((ret = vorbis_write_samples (psf, odata, vdata, in_frames)))
++	{	vorbis_log_error (psf, ret) ;
++		return 0 ;
++		} ;
+ 
+ 	return lens ;
+ } /* vorbis_write_i */
+ 
+ static sf_count_t
+ vorbis_write_f (SF_PRIVATE *psf, const float *ptr, sf_count_t lens)
+-{	int i, m, j = 0 ;
++{	int i, m, j = 0, ret ;
+ 	OGG_PRIVATE *odata = (OGG_PRIVATE *) psf->container_data ;
+ 	VORBIS_PRIVATE *vdata = (VORBIS_PRIVATE *) psf->codec_data ;
+ 	int in_frames = lens / psf->sf.channels ;
+@@ -772,14 +789,17 @@ vorbis_write_f (SF_PRIVATE *psf, const float *ptr, sf_count_t lens)
+ 		for (m = 0 ; m < psf->sf.channels ; m++)
+ 			buffer [m][i] = ptr [j++] ;
+ 
+-	vorbis_write_samples (psf, odata, vdata, in_frames) ;
++	if ((ret = vorbis_write_samples (psf, odata, vdata, in_frames)) != 0)
++	{	vorbis_log_error (psf, ret) ;
++		return 0 ;
++		} ;
+ 
+ 	return lens ;
+ } /* vorbis_write_f */
+ 
+ static sf_count_t
+ vorbis_write_d (SF_PRIVATE *psf, const double *ptr, sf_count_t lens)
+-{	int i, m, j = 0 ;
++{	int i, m, j = 0, ret ;
+ 	OGG_PRIVATE *odata = (OGG_PRIVATE *) psf->container_data ;
+ 	VORBIS_PRIVATE *vdata = (VORBIS_PRIVATE *) psf->codec_data ;
+ 	int in_frames = lens / psf->sf.channels ;
+@@ -788,7 +808,10 @@ vorbis_write_d (SF_PRIVATE *psf, const double *ptr, sf_count_t lens)
+ 		for (m = 0 ; m < psf->sf.channels ; m++)
+ 			buffer [m][i] = (float) ptr [j++] ;
+ 
+-	vorbis_write_samples (psf, odata, vdata, in_frames) ;
++	if ((ret = vorbis_write_samples (psf, odata, vdata, in_frames)) != 0)
++	{	vorbis_log_error (psf, ret) ;
++		return 0 ;
++		} ;
+ 
+ 	return lens ;
+ } /* vorbis_write_d */
+@@ -884,7 +907,7 @@ vorbis_seek_trysearch (SF_PRIVATE *psf, uint64_t target_gp)
+ 		return 0 ;
+ 
+ 	/*	Search for a position a half large-block before our target. As Vorbis is
+-	**	lapped, every sample position come from two blocks, the "left" half of
++	**	lapped, every sample position comes from two blocks, the "left" half of
+ 	**	one block and the "right" half of the previous block.  The granule
+ 	**	position of an Ogg page of a Vorbis stream is the sample offset of the
+ 	**	last finished sample in the stream that can be decoded from a page.  A
+@@ -956,7 +979,7 @@ vorbis_seek (SF_PRIVATE *psf, int UNUSED (mode), sf_count_t offset)
+ static int
+ vorbis_byterate (SF_PRIVATE *psf)
+ {
+-	if (psf->file.mode == SFM_READ)
++	if (psf->file.mode == SFM_READ && psf->sf.frames > 0)
+ 		return (psf->datalength * psf->sf.samplerate) / psf->sf.frames ;
+ 
+ 	return -1 ;
+diff --git a/src/paf.c b/src/paf.c
+index 871931c6..6700ef1b 100644
+--- a/src/paf.c
++++ b/src/paf.c
+@@ -223,7 +223,7 @@ paf_read_header	(SF_PRIVATE *psf)
+ 
+ 					psf->sf.format |= SF_FORMAT_PCM_S8 ;
+ 
+-					psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++					psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 					psf->sf.frames = psf->datalength / psf->blockwidth ;
+ 					break ;
+ 
+@@ -233,7 +233,7 @@ paf_read_header	(SF_PRIVATE *psf)
+ 
+ 					psf->sf.format |= SF_FORMAT_PCM_16 ;
+ 
+-					psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++					psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 					psf->sf.frames = psf->datalength / psf->blockwidth ;
+ 					break ;
+ 
+diff --git a/src/pvf.c b/src/pvf.c
+index 714f5b38..bbbfab8d 100644
+--- a/src/pvf.c
++++ b/src/pvf.c
+@@ -72,7 +72,7 @@ pvf_open	(SF_PRIVATE *psf)
+ 
+ 	psf->container_close = pvf_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_PCM_S8 :	/* 8-bit linear PCM. */
+@@ -179,7 +179,7 @@ pvf_read_header (SF_PRIVATE *psf)
+ 	psf->endian = SF_ENDIAN_BIG ;
+ 
+ 	psf->datalength = psf->filelength - psf->dataoffset ;
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 	if (! psf->sf.frames && psf->blockwidth)
+ 		psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;
+diff --git a/src/raw.c b/src/raw.c
+index c8fcbfde..c2ea5caf 100644
+--- a/src/raw.c
++++ b/src/raw.c
+@@ -40,7 +40,7 @@ raw_open	(SF_PRIVATE *psf)
+ 	else if (CPU_IS_LITTLE_ENDIAN && (psf->endian == 0 || psf->endian == SF_ENDIAN_CPU))
+ 		psf->endian = SF_ENDIAN_LITTLE ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 	psf->dataoffset = 0 ;
+ 	psf->datalength = psf->filelength ;
+ 
+diff --git a/src/rf64.c b/src/rf64.c
+index 123db445..03fadef7 100644
+--- a/src/rf64.c
++++ b/src/rf64.c
+@@ -116,7 +116,7 @@ rf64_open (SF_PRIVATE *psf)
+ 	{	if (psf->is_pipe)
+ 			return SFE_NO_PIPE_WRITE ;
+ 
+-		psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++		psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 		if ((error = rf64_write_header (psf, SF_FALSE)))
+ 			return error ;
+@@ -257,6 +257,12 @@ rf64_read_header (SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 				break ;
+ 
+ 			case fmt_MARKER:
++					if (parsestage & HAVE_fmt)
++					{	psf_log_printf (psf, "*** Second 'fmt ' chunk?\n") ;
++						psf_binheader_readf (psf, "j", chunk_size) ;
++						break ;
++						} ;
++
+ 					psf_log_printf (psf, "%M : %u\n", marker, chunk_size) ;
+ 					if ((error = wavlike_read_fmt_chunk (psf, chunk_size)) != 0)
+ 						return error ;
+@@ -292,7 +298,8 @@ rf64_read_header (SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 					psf_log_printf (psf, "%M : %u\n", marker, chunk_size) ;
+ 					if ((error = wavlike_read_peak_chunk (psf, chunk_size)) != 0)
+ 						return error ;
+-					psf->peak_info->peak_loc = ((parsestage & HAVE_data) == 0) ? SF_PEAK_START : SF_PEAK_END ;
++					if (psf->peak_info != NULL)
++						psf->peak_info->peak_loc = ((parsestage & HAVE_data) == 0) ? SF_PEAK_START : SF_PEAK_END ;
+ 					break ;
+ 
+ 			case data_MARKER :
+@@ -545,7 +552,7 @@ rf64_write_fmt_chunk (SF_PRIVATE *psf)
+ 			/* fmt : format, channels, samplerate */
+ 			psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_EXTENSIBLE), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 			/*  fmt : bytespersec */
+-			psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++			psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 			/*  fmt : blockalign, bitwidth */
+ 			psf_binheader_writef (psf, "22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 
+@@ -655,7 +662,7 @@ rf64_write_header (SF_PRIVATE *psf, int calc_length)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+ 		if (psf->bytewidth > 0)
+-			psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++			psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+diff --git a/src/sd2.c b/src/sd2.c
+index f5ef9de2..b503dd32 100644
+--- a/src/sd2.c
++++ b/src/sd2.c
+@@ -143,7 +143,7 @@ sd2_open (SF_PRIVATE *psf)
+ 
+ 	psf->container_close = sd2_close ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_PCM_S8 :	/* 8-bit linear PCM. */
+diff --git a/src/svx.c b/src/svx.c
+index 342b0062..8ac73e48 100644
+--- a/src/svx.c
++++ b/src/svx.c
+@@ -88,7 +88,7 @@ svx_open	(SF_PRIVATE *psf)
+ 
+ 		psf->endian = SF_ENDIAN_BIG ;			/* All SVX files are big endian. */
+ 
+-		psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++		psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 		if (psf->blockwidth)
+ 			psf->sf.frames = psf->datalength / psf->blockwidth ;
+ 
+@@ -355,7 +355,7 @@ svx_write_header (SF_PRIVATE *psf, int calc_length)
+ 		if (psf->dataend)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+-		psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++		psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	psf->header.ptr [0] = 0 ;
+diff --git a/src/voc.c b/src/voc.c
+index 380d3a3f..98a5d3c7 100644
+--- a/src/voc.c
++++ b/src/voc.c
+@@ -126,7 +126,7 @@ voc_open	(SF_PRIVATE *psf)
+ 		psf->write_header = voc_write_header ;
+ 		} ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	psf->container_close = voc_close ;
+ 
+@@ -431,7 +431,7 @@ voc_write_header (SF_PRIVATE *psf, int calc_length)
+ 		if (psf->dataend)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+-		psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++		psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	subformat = SF_CODEC (psf->sf.format) ;
+diff --git a/src/w64.c b/src/w64.c
+index 14346cd2..fc4daebf 100644
+--- a/src/w64.c
++++ b/src/w64.c
+@@ -145,10 +145,10 @@ w64_open	(SF_PRIVATE *psf)
+ 
+ 		psf->endian = SF_ENDIAN_LITTLE ;		/* All W64 files are little endian. */
+ 
+-		psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++		psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 		if (subformat == SF_FORMAT_IMA_ADPCM || subformat == SF_FORMAT_MS_ADPCM)
+-		{	blockalign = wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++		{	blockalign = wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 			framesperblock = -1 ;
+ 
+ 			/*
+@@ -277,6 +277,11 @@ w64_read_header	(SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 					if ((parsestage & (HAVE_riff | HAVE_wave)) != (HAVE_riff | HAVE_wave))
+ 						return SFE_WAV_NO_FMT ;
+ 
++					if (parsestage & HAVE_fmt)
++					{	psf_log_printf (psf, "*** Second 'fmt ' chunk?\n") ;
++						break ;
++						} ;
++
+ 					psf_log_printf (psf, " fmt : %D\n", chunk_size) ;
+ 
+ 					/* size of 16 byte marker and 8 byte chunk_size value. */
+@@ -451,7 +456,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+ 		if (psf->bytewidth)
+-			psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++			psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+@@ -476,7 +481,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "e8224", BHW8 (fmt_size), BHW2 (WAVE_FORMAT_PCM), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "e4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "e4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "e22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 					break ;
+@@ -490,7 +495,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "e8224", BHW8 (fmt_size), BHW2 (WAVE_FORMAT_IEEE_FLOAT), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "e4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "e4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "e22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 
+@@ -505,7 +510,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "e8224", BHW8 (fmt_size), BHW2 (WAVE_FORMAT_MULAW), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "e4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "e4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "e22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (8)) ;
+ 
+@@ -520,7 +525,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "e8224", BHW8 (fmt_size), BHW2 (WAVE_FORMAT_ALAW), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "e4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "e4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "e22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (8)) ;
+ 
+@@ -531,9 +536,9 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 		case SF_FORMAT_IMA_ADPCM :
+ 					{	int		blockalign, framesperblock, bytespersec ;
+ 
+-						blockalign		= wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++						blockalign		= wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 						framesperblock	= 2 * (blockalign - 4 * psf->sf.channels) / psf->sf.channels + 1 ;
+-						bytespersec		= (psf->sf.samplerate * blockalign) / framesperblock ;
++						bytespersec		= ((sf_count_t) psf->sf.samplerate * blockalign) / framesperblock ;
+ 
+ 						/* fmt chunk. */
+ 						fmt_size = 24 + 2 + 2 + 4 + 4 + 2 + 2 + 2 + 2 ;
+@@ -556,9 +561,9 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 		case SF_FORMAT_MS_ADPCM :
+ 					{	int blockalign, framesperblock, bytespersec, extrabytes ;
+ 
+-						blockalign		= wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++						blockalign		= wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 						framesperblock	= 2 + 2 * (blockalign - 7 * psf->sf.channels) / psf->sf.channels ;
+-						bytespersec		= (psf->sf.samplerate * blockalign) / framesperblock ;
++						bytespersec		= ((sf_count_t) psf->sf.samplerate * blockalign) / framesperblock ;
+ 
+ 						/* fmt chunk. */
+ 						extrabytes	= 2 + 2 + WAVLIKE_MSADPCM_ADAPT_COEFF_COUNT * (2 + 2) ;
+@@ -585,7 +590,7 @@ w64_write_header (SF_PRIVATE *psf, int calc_length)
+ 		case SF_FORMAT_GSM610 :
+ 					{	int bytespersec ;
+ 
+-						bytespersec = (psf->sf.samplerate * WAVLIKE_GSM610_BLOCKSIZE) / WAVLIKE_GSM610_SAMPLES ;
++						bytespersec = ((sf_count_t) psf->sf.samplerate * WAVLIKE_GSM610_BLOCKSIZE) / WAVLIKE_GSM610_SAMPLES ;
+ 
+ 						/* fmt chunk. */
+ 						fmt_size = 24 + 2 + 2 + 4 + 4 + 2 + 2 + 2 + 2 ;
+diff --git a/src/wav.c b/src/wav.c
+index b8706869..37064b11 100644
+--- a/src/wav.c
++++ b/src/wav.c
+@@ -191,7 +191,7 @@ wav_open	(SF_PRIVATE *psf)
+ 		if (format != SF_FORMAT_WAV && format != SF_FORMAT_WAVEX)
+ 			return	SFE_BAD_OPEN_FORMAT ;
+ 
+-		psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++		psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 		/* RIFF WAVs are little-endian, RIFX WAVs are big-endian, default to little */
+ 		psf->endian = SF_ENDIAN (psf->sf.format) ;
+@@ -216,7 +216,7 @@ wav_open	(SF_PRIVATE *psf)
+ #endif
+ 
+ 		if (subformat == SF_FORMAT_IMA_ADPCM || subformat == SF_FORMAT_MS_ADPCM)
+-		{	blockalign = wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++		{	blockalign = wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 			framesperblock = -1 ; /* Corrected later. */
+ 			} ;
+ 
+@@ -476,7 +476,8 @@ wav_read_header	(SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 					psf_log_printf (psf, "%M : %u\n", marker, chunk_size) ;
+ 					if ((error = wavlike_read_peak_chunk (psf, chunk_size)) != 0)
+ 						return error ;
+-					psf->peak_info->peak_loc = ((parsestage & HAVE_data) == 0) ? SF_PEAK_START : SF_PEAK_END ;
++					if (psf->peak_info != NULL)
++						psf->peak_info->peak_loc = ((parsestage & HAVE_data) == 0) ? SF_PEAK_START : SF_PEAK_END ;
+ 					break ;
+ 
+ 			case cue_MARKER :
+@@ -484,6 +485,7 @@ wav_read_header	(SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 
+ 					{	uint32_t thisread, bytesread, cue_count, position, offset ;
+ 						int id, chunk_id, chunk_start, block_start, cue_index ;
++						SF_CUE_POINT *cue_points ;
+ 
+ 						bytesread = psf_binheader_readf (psf, "4", &cue_count) ;
+ 						psf_log_printf (psf, "%M : %u\n", marker, chunk_size) ;
+@@ -504,6 +506,7 @@ wav_read_header	(SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 						if ((psf->cues = psf_cues_alloc (cue_count)) == NULL)
+ 							return SFE_MALLOC_FAILED ;
+ 
++						cue_points = psf_cues_points (psf->cues) ;
+ 						cue_index = 0 ;
+ 
+ 						while (cue_count)
+@@ -521,13 +524,13 @@ wav_read_header	(SF_PRIVATE *psf, int *blockalign, int *framesperblock)
+ 							else if (cue_index == 10)
+ 								psf_log_printf (psf,	"   (Skipping)\n") ;
+ 
+-							psf->cues->cue_points [cue_index].indx = id ;
+-							psf->cues->cue_points [cue_index].position = position ;
+-							psf->cues->cue_points [cue_index].fcc_chunk = chunk_id ;
+-							psf->cues->cue_points [cue_index].chunk_start = chunk_start ;
+-							psf->cues->cue_points [cue_index].block_start = block_start ;
+-							psf->cues->cue_points [cue_index].sample_offset = offset ;
+-							psf->cues->cue_points [cue_index].name [0] = '\0' ;
++							cue_points [cue_index].indx = id ;
++							cue_points [cue_index].position = position ;
++							cue_points [cue_index].fcc_chunk = chunk_id ;
++							cue_points [cue_index].chunk_start = chunk_start ;
++							cue_points [cue_index].block_start = block_start ;
++							cue_points [cue_index].sample_offset = offset ;
++							cue_points [cue_index].name [0] = '\0' ;
+ 							cue_count -- ;
+ 							cue_index ++ ;
+ 							} ;
+@@ -797,7 +800,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_PCM), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 					break ;
+@@ -809,7 +812,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_IEEE_FLOAT), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth */
+ 					psf_binheader_writef (psf, "22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 
+@@ -822,7 +825,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_MULAW), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth, extrabytes */
+ 					psf_binheader_writef (psf, "222", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (8), BHW2 (0)) ;
+ 
+@@ -835,7 +838,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 					/* fmt : format, channels, samplerate */
+ 					psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_ALAW), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 					/*  fmt : bytespersec */
+-					psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++					psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 					/*  fmt : blockalign, bitwidth, extrabytes */
+ 					psf_binheader_writef (psf, "222", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (8), BHW2 (0)) ;
+ 
+@@ -846,9 +849,9 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 		case SF_FORMAT_IMA_ADPCM :
+ 					{	int blockalign, framesperblock, bytespersec ;
+ 
+-						blockalign		= wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++						blockalign		= wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 						framesperblock	= 2 * (blockalign - 4 * psf->sf.channels) / psf->sf.channels + 1 ;
+-						bytespersec		= (psf->sf.samplerate * blockalign) / framesperblock ;
++						bytespersec		= ((sf_count_t) psf->sf.samplerate * blockalign) / framesperblock ;
+ 
+ 						/* fmt chunk. */
+ 						fmt_size = 2 + 2 + 4 + 4 + 2 + 2 + 2 + 2 ;
+@@ -867,9 +870,9 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 		case SF_FORMAT_MS_ADPCM :
+ 					{	int	blockalign, framesperblock, bytespersec, extrabytes ;
+ 
+-						blockalign		= wavlike_srate2blocksize (psf->sf.samplerate * psf->sf.channels) ;
++						blockalign		= wavlike_srate2blocksize ((sf_count_t) psf->sf.samplerate * psf->sf.channels) ;
+ 						framesperblock	= 2 + 2 * (blockalign - 7 * psf->sf.channels) / psf->sf.channels ;
+-						bytespersec		= (psf->sf.samplerate * blockalign) / framesperblock ;
++						bytespersec		= ((sf_count_t) psf->sf.samplerate * blockalign) / framesperblock ;
+ 
+ 						/* fmt chunk. */
+ 						extrabytes	= 2 + 2 + WAVLIKE_MSADPCM_ADAPT_COEFF_COUNT * (2 + 2) ;
+@@ -912,7 +915,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 
+ 						bitwidth 	= subformat == SF_FORMAT_NMS_ADPCM_16 ? 2 : subformat == SF_FORMAT_NMS_ADPCM_24 ? 3 : 4 ;
+ 						blockalign 	= 20 * bitwidth + 2 ;
+-						bytespersec	= psf->sf.samplerate * blockalign / 160 ;
++						bytespersec	= ((sf_count_t) psf->sf.samplerate * blockalign) / 160 ;
+ 
+ 						/* fmt chunk. */
+ 						fmt_size = 2 + 2 + 4 + 4 + 2 + 2 ;
+@@ -934,7 +937,7 @@ wav_write_fmt_chunk (SF_PRIVATE *psf)
+ 
+ 						blockalign		= WAVLIKE_GSM610_BLOCKSIZE ;
+ 						framesperblock	= WAVLIKE_GSM610_SAMPLES ;
+-						bytespersec		= (psf->sf.samplerate * blockalign) / framesperblock ;
++						bytespersec		= ((sf_count_t) psf->sf.samplerate * blockalign) / framesperblock ;
+ 
+ 						/* fmt chunk. */
+ 						fmt_size = 2 + 2 + 4 + 4 + 2 + 2 + 2 + 2 ;
+@@ -1039,7 +1042,7 @@ wavex_write_fmt_chunk (SF_PRIVATE *psf)
+ 			/* fmt : format, channels, samplerate */
+ 			psf_binheader_writef (psf, "4224", BHW4 (fmt_size), BHW2 (WAVE_FORMAT_EXTENSIBLE), BHW2 (psf->sf.channels), BHW4 (psf->sf.samplerate)) ;
+ 			/*  fmt : bytespersec */
+-			psf_binheader_writef (psf, "4", BHW4 (psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
++			psf_binheader_writef (psf, "4", BHW4 ((sf_count_t) psf->sf.samplerate * psf->bytewidth * psf->sf.channels)) ;
+ 			/*  fmt : blockalign, bitwidth */
+ 			psf_binheader_writef (psf, "22", BHW2 (psf->bytewidth * psf->sf.channels), BHW2 (psf->bytewidth * 8)) ;
+ 
+@@ -1210,13 +1213,14 @@ wav_write_header (SF_PRIVATE *psf, int calc_length)
+ 
+ 	if (psf->cues != NULL)
+ 	{	uint32_t k ;
++		SF_CUE_POINT *cue_points = psf_cues_points (psf->cues) ;
+ 
+ 		psf_binheader_writef (psf, "em44", BHWm (cue_MARKER), BHW4 (4 + psf->cues->cue_count * 6 * 4), BHW4 (psf->cues->cue_count)) ;
+ 
+ 		for (k = 0 ; k < psf->cues->cue_count ; k++)
+-			psf_binheader_writef (psf, "e44m444", BHW4 (psf->cues->cue_points [k].indx), BHW4 (psf->cues->cue_points [k].position),
+-						BHWm (psf->cues->cue_points [k].fcc_chunk), BHW4 (psf->cues->cue_points [k].chunk_start),
+-						BHW4 (psf->cues->cue_points [k].block_start), BHW4 (psf->cues->cue_points [k].sample_offset)) ;
++			psf_binheader_writef (psf, "e44m444", BHW4 (cue_points [k].indx), BHW4 (cue_points [k].position),
++						BHWm (cue_points [k].fcc_chunk), BHW4 (cue_points [k].chunk_start),
++						BHW4 (cue_points [k].block_start), BHW4 (cue_points [k].sample_offset)) ;
+ 		} ;
+ 
+ 	if (psf->instrument != NULL)
+diff --git a/src/wavlike.c b/src/wavlike.c
+index 7acdc80e..60855fb0 100644
+--- a/src/wavlike.c
++++ b/src/wavlike.c
+@@ -559,14 +559,14 @@ wavlike_analyze (SF_PRIVATE *psf)
+ 			psf_log_printf (psf, "wavlike_analyze : found format : 0x%X\n", format) ;
+ 			psf->sf.format = (psf->sf.format & ~SF_FORMAT_SUBMASK) + format ;
+ 			psf->bytewidth = 4 ;
+-			psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++			psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 			break ;
+ 
+ 		case SF_FORMAT_PCM_24 :
+ 			psf_log_printf (psf, "wavlike_analyze : found format : 0x%X\n", format) ;
+ 			psf->sf.format = (psf->sf.format & ~SF_FORMAT_SUBMASK) + format ;
+ 			psf->bytewidth = 3 ;
+-			psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++			psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 			break ;
+ 
+ 		default :
+@@ -723,7 +723,7 @@ wavlike_format_str (int k)
+ } /* wavlike_format_str */
+ 
+ int
+-wavlike_srate2blocksize (int srate_chan_product)
++wavlike_srate2blocksize (sf_count_t srate_chan_product)
+ {	if (srate_chan_product < 12000)
+ 		return 256 ;
+ 	if (srate_chan_product < 23000)
+@@ -1060,13 +1060,14 @@ wavlike_subchunk_parse (SF_PRIVATE *psf, int chunk, uint32_t chunk_length)
+ 
+ 						if (psf->cues)
+  						{	unsigned int i = 0 ;
++							SF_CUE_POINT *cue_points = psf_cues_points (psf->cues) ;
+ 
+ 							/* find id to store label */
+-							while (i < psf->cues->cue_count && psf->cues->cue_points [i].indx != mark_id)
++							while (i < psf->cues->cue_count && cue_points [i].indx != mark_id)
+ 								i++ ;
+ 
+ 							if (i < psf->cues->cue_count)
+-								memcpy (psf->cues->cue_points [i].name, buffer, sizeof (psf->cues->cue_points [i].name)) ;
++								psf_strlcpy (cue_points [i].name, sizeof (cue_points [i].name), buffer) ;
+ 							} ;
+ 						} ;
+ 					break ;
+@@ -1209,9 +1210,14 @@ wavlike_read_peak_chunk (SF_PRIVATE * psf, size_t chunk_size)
+ 	uint32_t uk ;
+ 
+ 	if (chunk_size != WAVLIKE_PEAK_CHUNK_SIZE (psf->sf.channels))
+-	{	psf_binheader_readf (psf, "j", chunk_size) ;
+-		psf_log_printf (psf, "*** File PEAK chunk size doesn't fit with number of channels (%d).\n", psf->sf.channels) ;
+-		return SFE_WAV_BAD_PEAK ;
++	{	/* Some writers (e.g. Adobe Audition) write a PEAK chunk holding a
++		** single peak value for the whole file instead of one value per
++		** channel. The chunk is optional metadata, so skip it and continue
++		** reading the file instead of failing to open it.
++		*/
++		psf_binheader_readf (psf, "j", chunk_size) ;
++		psf_log_printf (psf, "*** File PEAK chunk size doesn't fit with number of channels (%d), skipping PEAK information.\n", psf->sf.channels) ;
++		return 0 ;
+ 		} ;
+ 
+ 	if (psf->peak_info)
+diff --git a/src/wavlike.h b/src/wavlike.h
+index 686287d8..3601e207 100644
+--- a/src/wavlike.h
++++ b/src/wavlike.h
+@@ -350,7 +350,7 @@ void	wavlike_msadpcm_write_adapt_coeffs (SF_PRIVATE *psf) ;
+ 
+ char const* wavlike_format_str (int k) ;
+ 
+-int		wavlike_srate2blocksize (int srate_chan_product) ;
++int		wavlike_srate2blocksize (sf_count_t srate_chan_product) ;
+ int		wavlike_read_fmt_chunk (SF_PRIVATE *psf, int fmtsize) ;
+ void	wavlike_write_guid (SF_PRIVATE *psf, const EXT_SUBFORMAT * subformat) ;
+ void	wavlike_analyze (SF_PRIVATE *psf) ;
+diff --git a/src/windows.c b/src/windows.c
+index c11ed9b4..44ce53ac 100644
+--- a/src/windows.c
++++ b/src/windows.c
+@@ -52,7 +52,8 @@ sf_wchar_open (LPCWSTR wpath, int mode, SF_INFO *sfinfo)
+ 		else
+ 			sf_errno = SF_ERR_UNSUPPORTED_ENCODING ;
+ 
+-		sf_close (psf) ;
++		free (psf->header.ptr) ;
++		free (psf) ;
+ 
+ 		return NULL ;
+ 		} ;
+diff --git a/src/wve.c b/src/wve.c
+index 4b9fc8aa..2fbc9180 100644
+--- a/src/wve.c
++++ b/src/wve.c
+@@ -75,7 +75,7 @@ wve_open (SF_PRIVATE *psf)
+ 		psf->write_header = wve_write_header ;
+ 		} ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	psf->container_close = wve_close ;
+ 
+@@ -164,7 +164,7 @@ wve_write_header (SF_PRIVATE *psf, int calc_length)
+ 		if (psf->dataend)
+ 			psf->datalength -= psf->filelength - psf->dataend ;
+ 
+-		psf->sf.frames = psf->datalength / (psf->bytewidth * psf->sf.channels) ;
++		psf->sf.frames = psf->datalength / ((sf_count_t) psf->bytewidth * psf->sf.channels) ;
+ 		} ;
+ 
+ 	/* Reset the current header length to zero. */
+diff --git a/src/xi.c b/src/xi.c
+index e8169471..ee254d5e 100644
+--- a/src/xi.c
++++ b/src/xi.c
+@@ -110,7 +110,7 @@ xi_open	(SF_PRIVATE *psf)
+ 
+ 	psf->sf.seekable = SF_FALSE ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	switch (subformat)
+ 	{	case SF_FORMAT_DPCM_8 :		/* 8-bit differential PCM. */
+@@ -161,7 +161,7 @@ dpcm_init (SF_PRIVATE *psf)
+ {	if (psf->bytewidth == 0 || psf->sf.channels == 0)
+ 		return SFE_INTERNAL ;
+ 
+-	psf->blockwidth = psf->bytewidth * psf->sf.channels ;
++	psf->blockwidth = (sf_count_t) psf->bytewidth * psf->sf.channels ;
+ 
+ 	if (psf->file.mode == SFM_READ || psf->file.mode == SFM_RDWR)
+ 	{	switch (psf->bytewidth)
+@@ -476,7 +476,7 @@ xi_read_header (SF_PRIVATE *psf)
+ 	psf->sf.channels = 1 ; /* Always mono */
+ 	psf->sf.samplerate = 44100 ; /* Always */
+ 
+-	psf->blockwidth = psf->sf.channels * psf->bytewidth ;
++	psf->blockwidth = (sf_count_t) psf->sf.channels * psf->bytewidth ;
+ 
+ 	if (! psf->sf.frames && psf->blockwidth)
+ 		psf->sf.frames = (psf->filelength - psf->dataoffset) / psf->blockwidth ;

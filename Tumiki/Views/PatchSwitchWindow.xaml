@@ -1,0 +1,24 @@
+<Window x:Class="Tumiki.Views.PatchSwitchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        Title="{x:Static res:Strings.PatchSwitch_Title}" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="{x:Static res:Strings.PatchSwitch_Help}" />
+        <CheckBox Content="{x:Static res:Strings.PatchSwitch_Enabled}" IsChecked="{Binding Enabled}" Margin="0,0,0,12" />
+        <TextBlock Text="MIDI API" />
+        <ComboBox ItemsSource="{Binding Apis}" SelectedItem="{Binding SelectedApi}" DisplayMemberPath="Label" Margin="0,2,0,8" />
+        <TextBlock Text="{x:Static res:Strings.Common_Device}" />
+        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Label" Margin="0,2,0,8" />
+        <TextBlock Text="{x:Static res:Strings.Settings_MidiIo_Channels}" />
+        <ComboBox ItemsSource="{Binding ChannelChoices}" SelectedItem="{Binding SelectedChannel}" DisplayMemberPath="Label" Margin="0,2,0,8" />
+        <TextBlock Text="{x:Static res:Strings.PatchSwitch_Fade}" />
+        <TextBox Text="{Binding FadeMs, UpdateSourceTrigger=LostFocus}" Margin="0,2,0,16" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Width="90" IsDefault="True" Click="OnOk" Margin="0,0,8,0" />
+            <Button Content="{x:Static res:Strings.Common_Cancel}" Width="90" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

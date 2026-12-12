@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 音声まわり (ノード名・分類・設定欄に出る状態の文) の文言の英語版。キーは Strings.resx (日本語) と同じものをすべて持つ (LocalizationTests が見張る) -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Category_Io" xml:space="preserve"><value>Input / Output</value></data>
+  <data name="Category_Process" xml:space="preserve"><value>Processing</value></data>
+  <data name="Category_Effects" xml:space="preserve"><value>Effects</value></data>
+  <data name="Category_MidiTools" xml:space="preserve"><value>MIDI Tools</value></data>
+  <data name="Category_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Category_Analysis" xml:space="preserve"><value>Analysis / Display</value></data>
+  <data name="Category_Sources" xml:space="preserve"><value>Generators</value></data>
+  <data name="Node_AudioInput" xml:space="preserve"><value>Audio Input</value></data>
+  <data name="Node_AudioOutput" xml:space="preserve"><value>Audio Output</value></data>
+  <data name="Node_MidiInput" xml:space="preserve"><value>MIDI Input</value></data>
+  <data name="Node_MidiOutput" xml:space="preserve"><value>MIDI Output</value></data>
+  <data name="Node_Gain" xml:space="preserve"><value>Gain</value></data>
+  <data name="Node_Mixer" xml:space="preserve"><value>Mixer</value></data>
+  <data name="Node_Delay" xml:space="preserve"><value>Timing Offset</value></data>
+  <data name="Node_Comment" xml:space="preserve"><value>Comment / Frame</value></data>
+  <data name="Node_Subgraph" xml:space="preserve"><value>Subgraph</value></data>
+  <data name="Node_MidiChannel" xml:space="preserve"><value>MIDI Channel Remap</value></data>
+  <data name="Node_MidiChannelFilter" xml:space="preserve"><value>MIDI Channel Filter</value></data>
+  <data name="Node_MidiTranspose" xml:space="preserve"><value>MIDI Transpose</value></data>
+  <data name="Node_MidiVelocity" xml:space="preserve"><value>MIDI Velocity</value></data>
+  <data name="Node_MidiSplit" xml:space="preserve"><value>MIDI Keyboard Split</value></data>
+  <data name="Node_MidiCc" xml:space="preserve"><value>MIDI CC Remap</value></data>
+  <data name="Node_MidiArpeggiator" xml:space="preserve"><value>MIDI Arpeggiator</value></data>
+  <data name="Node_MidiReset" xml:space="preserve"><value>MIDI Reset</value></data>
+  <data name="Node_FilePlayer" xml:space="preserve"><value>File Player</value></data>
+  <data name="Node_FileRecorder" xml:space="preserve"><value>File Recorder</value></data>
+  <data name="Node_MidiFilePlayer" xml:space="preserve"><value>MIDI File Player</value></data>
+  <data name="Node_MidiFileRecorder" xml:space="preserve"><value>MIDI File Recorder</value></data>
+  <data name="Node_LevelMeter" xml:space="preserve"><value>Level Meter</value></data>
+  <data name="Node_LoudnessMeter" xml:space="preserve"><value>Loudness Meter</value></data>
+  <data name="Node_Analyzer" xml:space="preserve"><value>Analyzer</value></data>
+  <data name="Node_MidiMonitor" xml:space="preserve"><value>MIDI Monitor</value></data>
+  <data name="Node_TestTone" xml:space="preserve"><value>Test Tone</value></data>
+  <data name="Node_SoundFont" xml:space="preserve"><value>SoundFont Player</value></data>
+  <data name="Node_Metronome" xml:space="preserve"><value>Metronome</value></data>
+  <data name="Node_Keyboard" xml:space="preserve"><value>On-screen Keyboard</value></data>
+  <data name="Effect_compressor" xml:space="preserve"><value>Compressor</value></data>
+  <data name="Effect_limiter" xml:space="preserve"><value>Limiter</value></data>
+  <data name="Effect_gate" xml:space="preserve"><value>Gate</value></data>
+  <data name="Effect_deesser" xml:space="preserve"><value>De-esser</value></data>
+  <data name="Effect_transient" xml:space="preserve"><value>Transient Shaper</value></data>
+  <data name="Effect_agc" xml:space="preserve"><value>Automatic Gain Control (AGC)</value></data>
+  <data name="Effect_eq4" xml:space="preserve"><value>4-Band EQ</value></data>
+  <data name="Effect_reverb" xml:space="preserve"><value>Reverb</value></data>
+  <data name="Effect_fdnreverb" xml:space="preserve"><value>FDN Reverb</value></data>
+  <data name="Effect_delay" xml:space="preserve"><value>Delay</value></data>
+  <data name="Effect_chorus" xml:space="preserve"><value>Chorus</value></data>
+  <data name="Effect_flanger" xml:space="preserve"><value>Flanger</value></data>
+  <data name="Effect_phaser" xml:space="preserve"><value>Phaser</value></data>
+  <data name="Effect_tremolo" xml:space="preserve"><value>Tremolo</value></data>
+  <data name="Effect_saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="Effect_bitcrusher" xml:space="preserve"><value>Bit Crusher</value></data>
+  <data name="Effect_stereowidth" xml:space="preserve"><value>Stereo Width</value></data>
+  <data name="Effect_pan" xml:space="preserve"><value>Pan</value></data>
+  <data name="Effect_monomaker" xml:space="preserve"><value>Mono Maker</value></data>
+  <data name="Effect_dcblocker" xml:space="preserve"><value>DC Blocker</value></data>
+  <data name="Effect_pitchshift" xml:space="preserve"><value>Pitch Shift</value></data>
+  <data name="Effect_noisesuppression" xml:space="preserve"><value>Noise Suppression</value></data>
+  <data name="Effect_comfortnoise" xml:space="preserve"><value>Comfort Noise</value></data>
+  <data name="Effect_stereotool" xml:space="preserve"><value>Stereo Tool</value></data>
+  <data name="Dither_None" xml:space="preserve"><value>None</value></data>
+  <data name="Dither_TpdfHighPass" xml:space="preserve"><value>TPDF (high-pass)</value></data>
+  <data name="Dither_Gaussian" xml:space="preserve"><value>Gaussian</value></data>
+  <data name="Dither_ShapedFirstOrder" xml:space="preserve"><value>Noise shaping, 1st order</value></data>
+  <data name="Dither_Lipshitz" xml:space="preserve"><value>Noise shaping, Lipshitz</value></data>
+  <data name="Dither_FWeighted" xml:space="preserve"><value>Noise shaping, F-weighted</value></data>
+  <data name="Dither_ModifiedEWeighted" xml:space="preserve"><value>Noise shaping, modified E-weighted</value></data>
+  <data name="Dither_ImprovedEWeighted" xml:space="preserve"><value>Noise shaping, improved E-weighted</value></data>
+  <data name="Dither_Shibata" xml:space="preserve"><value>Noise shaping, Shibata</value></data>
+  <data name="Dither_ShibataLow" xml:space="preserve"><value>Noise shaping, Shibata (low)</value></data>
+  <data name="Dither_ShibataHigh" xml:space="preserve"><value>Noise shaping, Shibata (high)</value></data>
+  <data name="Format_BitRateApprox" xml:space="preserve"><value>about {0:0.###} kbps</value></data>
+  <data name="Format_BitRate" xml:space="preserve"><value>{0:0.###} kbps</value></data>
+  <data name="Format_BitRateAuto" xml:space="preserve"><value>Auto bit rate</value></data>
+  <data name="Format_BitRateUnknown" xml:space="preserve"><value>Unknown bit rate</value></data>
+  <data name="Format_BitDepthUnknown" xml:space="preserve"><value>Unknown bit depth</value></data>
+  <data name="Arp_Rate8T" xml:space="preserve"><value>1/8 triplet</value></data>
+  <data name="Arp_Rate16T" xml:space="preserve"><value>1/16 triplet</value></data>
+  <data name="Arp_PatternUp" xml:space="preserve"><value>Up</value></data>
+  <data name="Arp_PatternDown" xml:space="preserve"><value>Down</value></data>
+  <data name="Arp_PatternUpDown" xml:space="preserve"><value>Up/Down</value></data>
+  <data name="Arp_PatternRandom" xml:space="preserve"><value>Random</value></data>
+  <data name="Arp_PatternPlayed" xml:space="preserve"><value>As Played</value></data>
+  <data name="Split_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Split_High" xml:space="preserve"><value>High</value></data>
+  <data name="File_NoFileSelected" xml:space="preserve"><value>No file selected</value></data>
+  <data name="File_NoFileInfo" xml:space="preserve"><value>No file selected</value></data>
+  <data name="File_Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="File_LoadingInfo" xml:space="preserve"><value>Loading…</value></data>
+  <data name="File_NoInfo" xml:space="preserve"><value>No file information</value></data>
+  <data name="File_CannotLoad" xml:space="preserve"><value>Cannot load: {0}</value></data>
+  <data name="File_TooLong" xml:space="preserve"><value>Too long (up to {0} minutes)</value></data>
+  <data name="File_Duration" xml:space="preserve"><value>{0:F1} s ({1} ch)</value></data>
+  <data name="File_NotRecording" xml:space="preserve"><value>Not recording</value></data>
+  <data name="File_Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="File_Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="File_CannotRecord" xml:space="preserve"><value>Cannot record: {0}</value></data>
+  <data name="File_UrlNotAllowed" xml:space="preserve"><value>URLs cannot be loaded. Please choose a file</value></data>
+  <data name="File_NetworkBlocked" xml:space="preserve"><value>Not loaded because the file is on a network. Please choose the file again</value></data>
+  <data name="MidiFile_Summary" xml:space="preserve"><value>{0} event(s), {1:F1} bars (assuming 4/4)</value></data>
+  <data name="MidiFile_WaitingEngineTransport" xml:space="preserve"><value>Waiting: recording starts when the engine starts and the transport plays</value></data>
+  <data name="MidiFile_WaitingEngine" xml:space="preserve"><value>Waiting: recording starts when the engine starts</value></data>
+  <data name="MidiFile_WaitingTransport" xml:space="preserve"><value>Waiting: recording starts when the transport plays</value></data>
+  <data name="MidiFile_RecordingWaiting" xml:space="preserve"><value>● Recording {0} / waiting for MIDI</value></data>
+  <data name="MidiFile_RecordingCount" xml:space="preserve"><value>● Recording {0} / {1} event(s)</value></data>
+  <data name="MidiFile_NoTarget" xml:space="preserve"><value>No destination file selected</value></data>
+  <data name="MidiFile_StoppedEmpty" xml:space="preserve"><value>Stopped (nothing was recorded)</value></data>
+  <data name="MidiFile_Written" xml:space="preserve"><value>Wrote: {0} ({1} event(s))</value></data>
+  <data name="MidiFile_WrittenDropped" xml:space="preserve"><value>Wrote: {0} ({1} event(s)), {2} did not fit and were discarded</value></data>
+  <data name="MidiFile_CannotWrite" xml:space="preserve"><value>Cannot write: {0}</value></data>
+  <data name="SoundFont_SizeLimit" xml:space="preserve"><value>This SoundFont exceeds NAudio&apos;s size limit and cannot be loaded. Choose one whose sample data is under 2 GiB per chunk.</value></data>
+  <data name="SoundFont_Sf2Info" xml:space="preserve"><value>SF2 / {0} preset(s)</value></data>
+  <data name="SoundFont_MissingSamples" xml:space="preserve"><value>Samples that could not be loaded: {0}</value></data>
+  <data name="SoundFont_ListSeparator" xml:space="preserve"><value>,</value></data>
+  <data name="SoundFont_SfzInfo" xml:space="preserve"><value>SFZ / {0} region(s)</value></data>
+  <data name="SoundFont_WavInfo" xml:space="preserve"><value>Single WAV sample</value></data>
+  <data name="SoundFont_ChooseFile" xml:space="preserve"><value>Choose a sound file.</value></data>
+  <data name="Loopback_NotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="Loopback_CannotFindTarget" xml:space="preserve"><value>Cannot look up the target: {0}</value></data>
+  <data name="Loopback_TargetNotFound" xml:space="preserve"><value>Target not found (waiting)</value></data>
+  <data name="Loopback_CannotStart" xml:space="preserve"><value>Cannot start capturing: {0}</value></data>
+  <data name="Loopback_RecordingAll" xml:space="preserve"><value>Capturing (everything except Tumiki)</value></data>
+  <data name="Loopback_RecordingTrees" xml:space="preserve"><value>Capturing ({0} process trees)</value></data>
+  <data name="Loopback_Stopped" xml:space="preserve"><value>Capturing stopped: {0}</value></data>
+  <data name="Loopback_TargetWindow" xml:space="preserve"><value>Window: {0} - {1}</value></data>
+  <data name="Loopback_TargetExecutable" xml:space="preserve"><value>Executable: {0}</value></data>
+  <data name="Loopback_TargetExcludeSelf" xml:space="preserve"><value>All sound except Tumiki</value></data>
+  <data name="Dither_FallbackNote" xml:space="preserve"><value> ({0} is not available at {1} Hz)</value></data>
+  <data name="Dither_MuteOnSilenceNote" xml:space="preserve"><value>, stops during silence</value></data>
+  <data name="Format_PaddedBits" xml:space="preserve"><value>{0}-bit {1} (in {2}-bit container)</value></data>
+  <data name="History_MoveNode" xml:space="preserve"><value>Move Node</value></data>
+  <data name="History_MoveNodes" xml:space="preserve"><value>Move {0} Nodes</value></data>
+  <data name="History_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="History_TempoFromFile" xml:space="preserve"><value>Follow File Tempo</value></data>
+  <data name="History_MasterOutput" xml:space="preserve"><value>Change Master Output</value></data>
+  <data name="History_AddNode" xml:space="preserve"><value>Add Node</value></data>
+  <data name="History_DeleteNode" xml:space="preserve"><value>Delete Node</value></data>
+  <data name="History_DeleteNodes" xml:space="preserve"><value>Delete {0} Nodes</value></data>
+  <data name="History_ReplaceNode" xml:space="preserve"><value>Replace Node</value></data>
+  <data name="History_ChangeSettings" xml:space="preserve"><value>Change Settings</value></data>
+  <data name="History_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="History_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="History_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Session_SubgraphName" xml:space="preserve"><value>Subgraph</value></data>
+  <data name="Session_PatchName" xml:space="preserve"><value>Patch {0}</value></data>
+  <data name="Session_NoNodesToGroup" xml:space="preserve"><value>No nodes are selected to group</value></data>
+  <data name="Session_CannotGroupDevice" xml:space="preserve"><value>&quot;{0}&quot; cannot be grouped because it connects to an audio or MIDI device</value></data>
+  <data name="Session_CannotGroupLoading" xml:space="preserve"><value>&quot;{0}&quot; cannot be grouped because it is still loading</value></data>
+  <data name="Session_NoOutputDevice" xml:space="preserve"><value>No output device was found</value></data>
+  <data name="Session_LoadFailed" xml:space="preserve"><value>Could not load</value></data>
+  <data name="Session_NodeLoadFailed" xml:space="preserve"><value>Could not load &quot;{0}&quot;: {1}</value></data>
+  <data name="Session_UnknownNodeType" xml:space="preserve"><value>Could not load because the node type is unknown: {0} ({1})</value></data>
+  <data name="Session_NodeCreateFailed" xml:space="preserve"><value>Could not create the node: {0} ({1})</value></data>
+  <data name="Session_ConnectionRestoreFailed" xml:space="preserve"><value>Could not restore a connection ({0})</value></data>
+  <data name="Session_UdpPort" xml:space="preserve"><value>UDP port {0}</value></data>
+  <data name="Diag_Engine" xml:space="preserve"><value>Engine</value></data>
+  <data name="Diag_Underflow" xml:space="preserve"><value>Buffer underflow</value></data>
+  <data name="Diag_Overflow" xml:space="preserve"><value>Buffer full / dropped</value></data>
+  <data name="Diag_LatencyTrim" xml:space="preserve"><value>Latency trim / dropped</value></data>
+  <data name="Diag_ProcessingOverrun" xml:space="preserve"><value>Processing overrun</value></data>
+  <data name="Diag_Discontinuity" xml:space="preserve"><value>Data discontinuity</value></data>
+  <data name="Diag_MidiLate" xml:space="preserve"><value>MIDI late</value></data>
+  <data name="Diag_MidiOverflow" xml:space="preserve"><value>MIDI messages dropped</value></data>
+  <data name="Diag_NotificationTimeout" xml:space="preserve"><value>WASAPI exclusive refill notification timeout</value></data>
+  <data name="Diag_DriverResync" xml:space="preserve"><value>Driver resync</value></data>
+  <data name="Diag_LastFrames" xml:space="preserve"><value> {0} frames ({1:F1} ms)</value></data>
+  <data name="Diag_StartupOnly" xml:space="preserve"><value>Audio issues: 0 ({0} at startup counted separately)</value></data>
+  <data name="Diag_TimeoutAdvice" xml:space="preserve"><value>WASAPI exclusive refill notifications stopped. Shorten the buffer length of {0}. /</value></data>
+  <data name="Diag_Summary" xml:space="preserve"><value>Audio issues: {0} | latest: {1} {2}{3} | {4} after start</value></data>
+  <data name="Diag_DetailsHeader" xml:space="preserve"><value>Audio issues: {0} / detected within 500 ms of start: {1} (counted separately)</value></data>
+  <data name="Diag_DetailsNote1" xml:space="preserve"><value>The detection count does not match the actual number of dropouts. One dropout can trigger several kinds of detection.</value></data>
+  <data name="Diag_DetailsNote2" xml:space="preserve"><value>Initial and refill waits for inputs, loopback silence, read shortfalls while waiting for a target, and stopping are not counted.</value></data>
+  <data name="Diag_DetailsNote3" xml:space="preserve"><value>A processing overrun is counted when preparing the audio a device requested takes longer than that audio lasts (a single slow block alone is not counted).</value></data>
+  <data name="Diag_EntryLine" xml:space="preserve"><value>{0} / {1}: {2} ({3} at startup)</value></data>
+  <data name="Diag_EntryFrames" xml:space="preserve"><value> / total {0} frames ({1:F1} ms)</value></data>
+  <data name="Diag_EntryLast" xml:space="preserve"><value> / last +{0}{1}</value></data>
+  <data name="Diag_EntryRemaining" xml:space="preserve"><value> / remaining at the time {0}/{1} frames</value></data>
+  <data name="Diag_EntryMaxProcessing" xml:space="preserve"><value> / max processing time per block {0:F2} ms</value></data>
+  <data name="Diag_EntryGap" xml:space="preserve"><value> / {0:F0} ms since the last notification when detected (count of notification wait timeouts; kept after resuming)</value></data>
+  <data name="Diag_EntryMidiMax" xml:space="preserve"><value> / max delay {0:F2} ms</value></data>
+  <data name="Diag_SourceDevice" xml:space="preserve"><value>Device &quot;{0}&quot; ({1})</value></data>
+  <data name="Diag_SourceInput" xml:space="preserve"><value>Input &quot;{0}&quot; ({1})</value></data>
+  <data name="Diag_SourceOutput" xml:space="preserve"><value>Output &quot;{0}&quot; ({1})</value></data>
+  <data name="Diag_SourceMidiInput" xml:space="preserve"><value>MIDI input &quot;{0}&quot; ({1})</value></data>
+  <data name="Diag_SourceMidiOutput" xml:space="preserve"><value>MIDI output &quot;{0}&quot; ({1})</value></data>
+  <data name="Diag_SourceLoopbackPid" xml:space="preserve"><value>Input &quot;{0}&quot; before mixing, PID {1} ({2})</value></data>
+  <data name="Diag_SourceRecorder" xml:space="preserve"><value>Recorder &quot;{0}&quot;</value></data>
+  <data name="Devices_AsioBusy" xml:space="preserve"><value>Stop the engine to query another ASIO driver.</value></data>
+  <data name="Monitor_NoteOn" xml:space="preserve"><value>{0} Note On {1} {2}</value></data>
+  <data name="Monitor_NoteOff" xml:space="preserve"><value>{0} Note Off {1}</value></data>
+  <data name="Monitor_PolyPressure" xml:space="preserve"><value>{0} Poly Pressure {1} {2}</value></data>
+  <data name="Monitor_ProgramChange" xml:space="preserve"><value>{0} Program Change {1} (shown as {2})</value></data>
+  <data name="Monitor_ChannelPressure" xml:space="preserve"><value>{0} Channel Pressure {1}</value></data>
+  <data name="Monitor_PitchBend" xml:space="preserve"><value>{0} Pitch Bend {1}</value></data>
+  <data name="Monitor_System" xml:space="preserve"><value>System {0:X2} {1:X2} {2:X2}</value></data>
+  <data name="Monitor_CcBankMsb" xml:space="preserve"><value> (Bank MSB)</value></data>
+  <data name="Monitor_CcBankLsb" xml:space="preserve"><value> (Bank LSB)</value></data>
+  <data name="Monitor_CcModulation" xml:space="preserve"><value> (Modulation)</value></data>
+  <data name="Monitor_CcVolume" xml:space="preserve"><value> (Volume)</value></data>
+  <data name="Monitor_CcPan" xml:space="preserve"><value> (Pan)</value></data>
+  <data name="Monitor_CcExpression" xml:space="preserve"><value> (Expression)</value></data>
+  <data name="Monitor_CcSustain" xml:space="preserve"><value> (Sustain)</value></data>
+  <data name="Monitor_CcAllSoundOff" xml:space="preserve"><value> (All Sound Off)</value></data>
+  <data name="Monitor_CcResetAll" xml:space="preserve"><value> (Reset All Controllers)</value></data>
+  <data name="Monitor_CcAllNotesOff" xml:space="preserve"><value> (All Notes Off)</value></data>
+  <data name="SysEx_Total" xml:space="preserve"><value> … ({0} bytes total)</value></data>
+  <data name="SysEx_GmOn" xml:space="preserve"><value>GM System On</value></data>
+  <data name="SysEx_GmOff" xml:space="preserve"><value>GM System Off</value></data>
+  <data name="SysEx_Gm2On" xml:space="preserve"><value>GM2 System On</value></data>
+  <data name="SysEx_DeviceInquiry" xml:space="preserve"><value>Device Inquiry</value></data>
+  <data name="SysEx_MasterVolume" xml:space="preserve"><value>Master Volume {0}</value></data>
+  <data name="SysEx_MasterBalance" xml:space="preserve"><value>Master Balance</value></data>
+  <data name="SysEx_MasterFineTuning" xml:space="preserve"><value>Master Fine Tuning</value></data>
+  <data name="SysEx_MasterCoarseTuning" xml:space="preserve"><value>Master Coarse Tuning</value></data>
+  <data name="SysEx_RolandDisplay" xml:space="preserve"><value>Roland Display</value></data>
+  <data name="SysEx_RolandDisplaySc55" xml:space="preserve"><value>Roland Display (SC-55, etc.)</value></data>
+  <data name="SysEx_RolandData" xml:space="preserve"><value>Roland (model {0:X2}) Data Set</value></data>
+  <data name="SysEx_GsReset" xml:space="preserve"><value>GS Reset</value></data>
+  <data name="SysEx_GsModeSingle" xml:space="preserve"><value>GS System Mode: Single (MODE-1)</value></data>
+  <data name="SysEx_GsModeDouble" xml:space="preserve"><value>GS System Mode: Double (MODE-2)</value></data>
+  <data name="SysEx_GsMode" xml:space="preserve"><value>GS System Mode</value></data>
+  <data name="SysEx_GsMasterVolume" xml:space="preserve"><value>GS Master Volume</value></data>
+  <data name="SysEx_GsMasterTuning" xml:space="preserve"><value>GS Master Tuning</value></data>
+  <data name="SysEx_GsMasterKeyShift" xml:space="preserve"><value>GS Master Key Shift</value></data>
+  <data name="SysEx_GsMasterPan" xml:space="preserve"><value>GS Master Pan</value></data>
+  <data name="SysEx_GsRhythmPart" xml:space="preserve"><value>GS Part {0} Rhythm Part: {1}</value></data>
+  <data name="SysEx_GsRhythmNone" xml:space="preserve"><value>Off (normal)</value></data>
+  <data name="SysEx_GsDrumMap" xml:space="preserve"><value>Drum Map {0}</value></data>
+  <data name="SysEx_GsPartProgram" xml:space="preserve"><value>GS Part {0} Program</value></data>
+  <data name="SysEx_GsPartSetting" xml:space="preserve"><value>GS Part {0} Setting (address {1:X2} {2:X2} {3:X2})</value></data>
+  <data name="SysEx_GsSystem" xml:space="preserve"><value>GS System Setting (address {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_GsDrumSetup" xml:space="preserve"><value>GS Drum Setup (address {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_GsData" xml:space="preserve"><value>GS Data Set (address {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_XgOn" xml:space="preserve"><value>XG System On</value></data>
+  <data name="SysEx_XgAllReset" xml:space="preserve"><value>XG All Parameter Reset</value></data>
+  <data name="SysEx_XgDrumReset" xml:space="preserve"><value>XG Drum Setup Reset</value></data>
+  <data name="SysEx_XgPartMode" xml:space="preserve"><value>XG Part {0} Mode: {1}</value></data>
+  <data name="SysEx_XgNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="SysEx_XgDrum" xml:space="preserve"><value>Drum {0}</value></data>
+  <data name="SysEx_XgData" xml:space="preserve"><value>XG Data Set (address {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SoundFont_PresetList" xml:space="preserve"><value>Preset List</value></data>
+  <data name="SoundFont_RegionList" xml:space="preserve"><value>Instrument Layout (Regions, Keyswitches, etc.)</value></data>
+  <data name="SoundFont_RegionSummary" xml:space="preserve"><value>Playable: {0} region(s) / defined: {1} region(s)</value></data>
+  <data name="SoundFont_InitialCc" xml:space="preserve"><value>
+Initial CC:</value></data>
+  <data name="SoundFont_NoRegions" xml:space="preserve"><value>No playable sample regions. Check the referenced files and codecs.</value></data>
+  <data name="SoundFont_UnsupportedFile" xml:space="preserve"><value>Choose an SF2, SFZ, or WAV file.</value></data>
+  <data name="SoundFont_KeyswitchRange" xml:space="preserve"><value>Range {0}-{1}</value></data>
+  <data name="SoundFont_KeyswitchLast" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="SoundFont_KeyswitchDefault" xml:space="preserve"><value>Default {0}</value></data>
+  <data name="SoundFont_CcTrigger" xml:space="preserve"><value>CC{0} trigger={1}-{2}</value></data>
+  <data name="SoundFont_Sequence" xml:space="preserve"><value>Sequence {0}/{1}</value></data>
+  <data name="SoundFont_Random" xml:space="preserve"><value>Random {0}-{1}</value></data>
+  <data name="SoundFont_NoSample" xml:space="preserve"><value>No sample</value></data>
+  <data name="SoundFont_Disabled" xml:space="preserve"><value>Disabled (end=-1)</value></data>
+  <data name="SoundFont_SampleLoaded" xml:space="preserve"><value>Sample loaded</value></data>
+  <data name="SoundFont_SampleFailed" xml:space="preserve"><value>Sample failed to load</value></data>
+  <data name="SoundFont_KindDrum" xml:space="preserve"><value>Drum</value></data>
+  <data name="SoundFont_KindMelody" xml:space="preserve"><value>Melodic</value></data>
+  <data name="SoundFont_PresetDetail" xml:space="preserve"><value>Bank: {0}
+Program: {1}
+Name: {2}
+Type: {3}</value></data>
+  <data name="Control_OscFailed" xml:space="preserve"><value>Cannot receive OSC (UDP {0}): {1}</value></data>
+  <data name="Devices_NoFormats" xml:space="preserve"><value>No supported output format was found.</value></data>
+  <data name="Devices_FormatsFailed" xml:space="preserve"><value>Cannot get the supported formats: {0}</value></data>
+  <data name="Devices_RateChanged" xml:space="preserve"><value>Changed the master device / engine sample rate from {0} Hz to {1} Hz</value></data>
+  <data name="Devices_AsioNoInput" xml:space="preserve"><value>This ASIO driver was opened without inputs</value></data>
+  <data name="Subgraph_Input" xml:space="preserve"><value>Input</value></data>
+  <data name="Subgraph_Output" xml:space="preserve"><value>Output</value></data>
+  <data name="Subgraph_UnknownInner" xml:space="preserve"><value>Could not create an inner node because its type is unknown: {0} ({1})</value></data>
+  <data name="Subgraph_InnerFailed" xml:space="preserve"><value>Could not create an inner node: {0} ({1})</value></data>
+  <data name="Subgraph_InnerConnectionFailed" xml:space="preserve"><value>Could not restore an inner connection</value></data>
+</root>

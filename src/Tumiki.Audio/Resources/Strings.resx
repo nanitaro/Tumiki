@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 音声まわり (ノード名・分類・設定欄に出る状態の文) の文言 (中立言語 = 日本語)。英語は Strings.en.resx。キーを足したら、両方に足すこと (LocalizationTests が見張る) -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Category_Io" xml:space="preserve"><value>入出力</value></data>
+  <data name="Category_Process" xml:space="preserve"><value>音の加工</value></data>
+  <data name="Category_Effects" xml:space="preserve"><value>エフェクト</value></data>
+  <data name="Category_MidiTools" xml:space="preserve"><value>MIDI の道具</value></data>
+  <data name="Category_Files" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Category_Analysis" xml:space="preserve"><value>解析・表示</value></data>
+  <data name="Category_Sources" xml:space="preserve"><value>信号を出す</value></data>
+  <data name="Node_AudioInput" xml:space="preserve"><value>オーディオ入力</value></data>
+  <data name="Node_AudioOutput" xml:space="preserve"><value>オーディオ出力</value></data>
+  <data name="Node_MidiInput" xml:space="preserve"><value>MIDI 入力</value></data>
+  <data name="Node_MidiOutput" xml:space="preserve"><value>MIDI 出力</value></data>
+  <data name="Node_Gain" xml:space="preserve"><value>ゲイン</value></data>
+  <data name="Node_Mixer" xml:space="preserve"><value>ミキサー</value></data>
+  <data name="Node_Delay" xml:space="preserve"><value>タイミング調整</value></data>
+  <data name="Node_Comment" xml:space="preserve"><value>コメント / 枠</value></data>
+  <data name="Node_Subgraph" xml:space="preserve"><value>サブグラフ</value></data>
+  <data name="Node_MidiChannel" xml:space="preserve"><value>MIDI チャンネル変換</value></data>
+  <data name="Node_MidiChannelFilter" xml:space="preserve"><value>MIDI チャンネルフィルター</value></data>
+  <data name="Node_MidiTranspose" xml:space="preserve"><value>MIDI トランスポーズ</value></data>
+  <data name="Node_MidiVelocity" xml:space="preserve"><value>MIDI ベロシティ</value></data>
+  <data name="Node_MidiSplit" xml:space="preserve"><value>MIDI 鍵盤の振り分け</value></data>
+  <data name="Node_MidiCc" xml:space="preserve"><value>MIDI CC 変換</value></data>
+  <data name="Node_MidiArpeggiator" xml:space="preserve"><value>MIDI アルペジエーター</value></data>
+  <data name="Node_MidiReset" xml:space="preserve"><value>MIDI リセット</value></data>
+  <data name="Node_FilePlayer" xml:space="preserve"><value>ファイル再生</value></data>
+  <data name="Node_FileRecorder" xml:space="preserve"><value>ファイル録音</value></data>
+  <data name="Node_MidiFilePlayer" xml:space="preserve"><value>MIDI ファイル再生</value></data>
+  <data name="Node_MidiFileRecorder" xml:space="preserve"><value>MIDI ファイル録音</value></data>
+  <data name="Node_LevelMeter" xml:space="preserve"><value>レベルメーター</value></data>
+  <data name="Node_LoudnessMeter" xml:space="preserve"><value>ラウドネスメーター</value></data>
+  <data name="Node_Analyzer" xml:space="preserve"><value>アナライザー</value></data>
+  <data name="Node_MidiMonitor" xml:space="preserve"><value>MIDI モニター</value></data>
+  <data name="Node_TestTone" xml:space="preserve"><value>テスト信号</value></data>
+  <data name="Node_SoundFont" xml:space="preserve"><value>サウンドフォント音源</value></data>
+  <data name="Node_Metronome" xml:space="preserve"><value>メトロノーム</value></data>
+  <data name="Node_Keyboard" xml:space="preserve"><value>画面の鍵盤</value></data>
+  <data name="Effect_compressor" xml:space="preserve"><value>コンプレッサー</value></data>
+  <data name="Effect_limiter" xml:space="preserve"><value>リミッター</value></data>
+  <data name="Effect_gate" xml:space="preserve"><value>ゲート</value></data>
+  <data name="Effect_deesser" xml:space="preserve"><value>ディエッサー</value></data>
+  <data name="Effect_transient" xml:space="preserve"><value>トランジェントシェイパー</value></data>
+  <data name="Effect_agc" xml:space="preserve"><value>自動ゲイン (AGC)</value></data>
+  <data name="Effect_eq4" xml:space="preserve"><value>4 バンド EQ</value></data>
+  <data name="Effect_reverb" xml:space="preserve"><value>リバーブ</value></data>
+  <data name="Effect_fdnreverb" xml:space="preserve"><value>FDN リバーブ</value></data>
+  <data name="Effect_delay" xml:space="preserve"><value>ディレイ</value></data>
+  <data name="Effect_chorus" xml:space="preserve"><value>コーラス</value></data>
+  <data name="Effect_flanger" xml:space="preserve"><value>フランジャー</value></data>
+  <data name="Effect_phaser" xml:space="preserve"><value>フェイザー</value></data>
+  <data name="Effect_tremolo" xml:space="preserve"><value>トレモロ</value></data>
+  <data name="Effect_saturation" xml:space="preserve"><value>サチュレーション</value></data>
+  <data name="Effect_bitcrusher" xml:space="preserve"><value>ビットクラッシャー</value></data>
+  <data name="Effect_stereowidth" xml:space="preserve"><value>ステレオ幅</value></data>
+  <data name="Effect_pan" xml:space="preserve"><value>パン</value></data>
+  <data name="Effect_monomaker" xml:space="preserve"><value>モノ化</value></data>
+  <data name="Effect_dcblocker" xml:space="preserve"><value>DC ブロッカー</value></data>
+  <data name="Effect_pitchshift" xml:space="preserve"><value>ピッチシフト</value></data>
+  <data name="Effect_noisesuppression" xml:space="preserve"><value>ノイズ抑制</value></data>
+  <data name="Effect_comfortnoise" xml:space="preserve"><value>コンフォートノイズ</value></data>
+  <data name="Effect_stereotool" xml:space="preserve"><value>ステレオツール</value></data>
+  <data name="Dither_None" xml:space="preserve"><value>なし</value></data>
+  <data name="Dither_TpdfHighPass" xml:space="preserve"><value>TPDF (高域寄り)</value></data>
+  <data name="Dither_Gaussian" xml:space="preserve"><value>ガウス</value></data>
+  <data name="Dither_ShapedFirstOrder" xml:space="preserve"><value>ノイズシェーピング 1 次</value></data>
+  <data name="Dither_Lipshitz" xml:space="preserve"><value>ノイズシェーピング Lipshitz</value></data>
+  <data name="Dither_FWeighted" xml:space="preserve"><value>ノイズシェーピング F 重み付け</value></data>
+  <data name="Dither_ModifiedEWeighted" xml:space="preserve"><value>ノイズシェーピング 修正 E 重み付け</value></data>
+  <data name="Dither_ImprovedEWeighted" xml:space="preserve"><value>ノイズシェーピング 改良 E 重み付け</value></data>
+  <data name="Dither_Shibata" xml:space="preserve"><value>ノイズシェーピング Shibata</value></data>
+  <data name="Dither_ShibataLow" xml:space="preserve"><value>ノイズシェーピング Shibata (弱)</value></data>
+  <data name="Dither_ShibataHigh" xml:space="preserve"><value>ノイズシェーピング Shibata (強)</value></data>
+  <data name="Format_BitRateApprox" xml:space="preserve"><value>約 {0:0.###} kbps</value></data>
+  <data name="Format_BitRate" xml:space="preserve"><value>{0:0.###} kbps</value></data>
+  <data name="Format_BitRateAuto" xml:space="preserve"><value>ビットレート自動</value></data>
+  <data name="Format_BitRateUnknown" xml:space="preserve"><value>ビットレート不明</value></data>
+  <data name="Format_BitDepthUnknown" xml:space="preserve"><value>ビット深度不明</value></data>
+  <data name="Arp_Rate8T" xml:space="preserve"><value>1/8 三連</value></data>
+  <data name="Arp_Rate16T" xml:space="preserve"><value>1/16 三連</value></data>
+  <data name="Arp_PatternUp" xml:space="preserve"><value>上へ</value></data>
+  <data name="Arp_PatternDown" xml:space="preserve"><value>下へ</value></data>
+  <data name="Arp_PatternUpDown" xml:space="preserve"><value>上下</value></data>
+  <data name="Arp_PatternRandom" xml:space="preserve"><value>ランダム</value></data>
+  <data name="Arp_PatternPlayed" xml:space="preserve"><value>押した順</value></data>
+  <data name="Split_Low" xml:space="preserve"><value>低</value></data>
+  <data name="Split_High" xml:space="preserve"><value>高</value></data>
+  <data name="File_NoFileSelected" xml:space="preserve"><value>ファイルが選ばれていません</value></data>
+  <data name="File_NoFileInfo" xml:space="preserve"><value>ファイル未選択</value></data>
+  <data name="File_Loading" xml:space="preserve"><value>読み込み中...</value></data>
+  <data name="File_LoadingInfo" xml:space="preserve"><value>読み込み中…</value></data>
+  <data name="File_NoInfo" xml:space="preserve"><value>ファイル情報なし</value></data>
+  <data name="File_CannotLoad" xml:space="preserve"><value>読み込めません: {0}</value></data>
+  <data name="File_TooLong" xml:space="preserve"><value>長すぎます ({0} 分まで)</value></data>
+  <data name="File_Duration" xml:space="preserve"><value>{0:F1} 秒 ({1}ch)</value></data>
+  <data name="File_NotRecording" xml:space="preserve"><value>録音停止中</value></data>
+  <data name="File_Stopped" xml:space="preserve"><value>停止中</value></data>
+  <data name="File_Recording" xml:space="preserve"><value>録音中</value></data>
+  <data name="File_CannotRecord" xml:space="preserve"><value>録音できません: {0}</value></data>
+  <data name="File_UrlNotAllowed" xml:space="preserve"><value>URL は読み込めません。ファイルを選んでください</value></data>
+  <data name="File_NetworkBlocked" xml:space="preserve"><value>ネットワーク上のファイルのため、読んでいません。ファイルを選び直してください</value></data>
+  <data name="MidiFile_Summary" xml:space="preserve"><value>{0} 個のイベント、{1:F1} 小節 (4/4 とした長さ)</value></data>
+  <data name="MidiFile_WaitingEngineTransport" xml:space="preserve"><value>待機中: エンジンを開始し、トランスポートを再生すると録音します</value></data>
+  <data name="MidiFile_WaitingEngine" xml:space="preserve"><value>待機中: エンジンを開始すると録音します</value></data>
+  <data name="MidiFile_WaitingTransport" xml:space="preserve"><value>待機中: トランスポートを再生すると録音します</value></data>
+  <data name="MidiFile_RecordingWaiting" xml:space="preserve"><value>● 録音中 {0} / MIDI が届くのを待っています</value></data>
+  <data name="MidiFile_RecordingCount" xml:space="preserve"><value>● 録音中 {0} / {1} 個のイベント</value></data>
+  <data name="MidiFile_NoTarget" xml:space="preserve"><value>保存先のファイルが選ばれていません</value></data>
+  <data name="MidiFile_StoppedEmpty" xml:space="preserve"><value>停止中 (録った内容がありません)</value></data>
+  <data name="MidiFile_Written" xml:space="preserve"><value>書きました: {0} ({1} 個)</value></data>
+  <data name="MidiFile_WrittenDropped" xml:space="preserve"><value>書きました: {0} ({1} 個)、{2} 個は収まらず捨てました</value></data>
+  <data name="MidiFile_CannotWrite" xml:space="preserve"><value>書けません: {0}</value></data>
+  <data name="SoundFont_SizeLimit" xml:space="preserve"><value>このサウンドフォントは NAudio のサイズ制限を超えているため読み込めません。サンプルデータが 1 チャンクあたり 2 GiB 未満の音源を選んでください。</value></data>
+  <data name="SoundFont_Sf2Info" xml:space="preserve"><value>SF2 / {0} プリセット</value></data>
+  <data name="SoundFont_MissingSamples" xml:space="preserve"><value>読み込めないサンプル: {0}</value></data>
+  <data name="SoundFont_ListSeparator" xml:space="preserve"><value>、</value></data>
+  <data name="SoundFont_SfzInfo" xml:space="preserve"><value>SFZ / {0} 領域</value></data>
+  <data name="SoundFont_WavInfo" xml:space="preserve"><value>単一 WAV 音源</value></data>
+  <data name="SoundFont_ChooseFile" xml:space="preserve"><value>音源ファイルを選んでください。</value></data>
+  <data name="Loopback_NotStarted" xml:space="preserve"><value>開始前</value></data>
+  <data name="Loopback_CannotFindTarget" xml:space="preserve"><value>対象を調べられません: {0}</value></data>
+  <data name="Loopback_TargetNotFound" xml:space="preserve"><value>対象が見つかりません (待機中)</value></data>
+  <data name="Loopback_CannotStart" xml:space="preserve"><value>録音を始められません: {0}</value></data>
+  <data name="Loopback_RecordingAll" xml:space="preserve"><value>録音中 (Tumiki 以外のすべて)</value></data>
+  <data name="Loopback_RecordingTrees" xml:space="preserve"><value>録音中 ({0} 個のプロセスの木)</value></data>
+  <data name="Loopback_Stopped" xml:space="preserve"><value>録音が止まりました: {0}</value></data>
+  <data name="Loopback_TargetWindow" xml:space="preserve"><value>ウィンドウ: {0} - {1}</value></data>
+  <data name="Loopback_TargetExecutable" xml:space="preserve"><value>実行ファイル: {0}</value></data>
+  <data name="Loopback_TargetExcludeSelf" xml:space="preserve"><value>Tumiki 以外のすべての音</value></data>
+  <data name="Dither_FallbackNote" xml:space="preserve"><value> ({0} は {1} Hz では使えません)</value></data>
+  <data name="Dither_MuteOnSilenceNote" xml:space="preserve"><value>、無音で停止</value></data>
+  <data name="Format_PaddedBits" xml:space="preserve"><value>{0}bit {1} ({2}bit格納)</value></data>
+  <data name="History_MoveNode" xml:space="preserve"><value>ノードの移動</value></data>
+  <data name="History_MoveNodes" xml:space="preserve"><value>{0} 個のノードの移動</value></data>
+  <data name="History_Rename" xml:space="preserve"><value>名前の変更</value></data>
+  <data name="History_TempoFromFile" xml:space="preserve"><value>テンポをファイルに合わせる</value></data>
+  <data name="History_MasterOutput" xml:space="preserve"><value>マスター出力の切り替え</value></data>
+  <data name="History_AddNode" xml:space="preserve"><value>ノードの追加</value></data>
+  <data name="History_DeleteNode" xml:space="preserve"><value>ノードの削除</value></data>
+  <data name="History_DeleteNodes" xml:space="preserve"><value>{0} 個のノードの削除</value></data>
+  <data name="History_ReplaceNode" xml:space="preserve"><value>ノードの差し替え</value></data>
+  <data name="History_ChangeSettings" xml:space="preserve"><value>設定の変更</value></data>
+  <data name="History_Paste" xml:space="preserve"><value>貼り付け</value></data>
+  <data name="History_Group" xml:space="preserve"><value>まとめる</value></data>
+  <data name="History_Ungroup" xml:space="preserve"><value>ほどく</value></data>
+  <data name="Session_SubgraphName" xml:space="preserve"><value>サブグラフ</value></data>
+  <data name="Session_PatchName" xml:space="preserve"><value>パッチ {0}</value></data>
+  <data name="Session_NoNodesToGroup" xml:space="preserve"><value>まとめるノードが選ばれていません</value></data>
+  <data name="Session_CannotGroupDevice" xml:space="preserve"><value>「{0}」は、音や MIDI のデバイスにつながるノードなので、まとめられません</value></data>
+  <data name="Session_CannotGroupLoading" xml:space="preserve"><value>「{0}」は読み込み中なので、まとめられません</value></data>
+  <data name="Session_NoOutputDevice" xml:space="preserve"><value>出力デバイスが見つかりません</value></data>
+  <data name="Session_LoadFailed" xml:space="preserve"><value>読み込めませんでした</value></data>
+  <data name="Session_NodeLoadFailed" xml:space="preserve"><value>「{0}」を読み込めませんでした: {1}</value></data>
+  <data name="Session_UnknownNodeType" xml:space="preserve"><value>未知のノードの種類のため読み込めませんでした: {0} ({1})</value></data>
+  <data name="Session_NodeCreateFailed" xml:space="preserve"><value>ノードを作れませんでした: {0} ({1})</value></data>
+  <data name="Session_ConnectionRestoreFailed" xml:space="preserve"><value>接続を復元できませんでした ({0})</value></data>
+  <data name="Session_UdpPort" xml:space="preserve"><value>UDP ポート {0}</value></data>
+  <data name="Diag_Engine" xml:space="preserve"><value>エンジン</value></data>
+  <data name="Diag_Underflow" xml:space="preserve"><value>バッファ不足</value></data>
+  <data name="Diag_Overflow" xml:space="preserve"><value>バッファ満杯・破棄</value></data>
+  <data name="Diag_LatencyTrim" xml:space="preserve"><value>遅延調整・破棄</value></data>
+  <data name="Diag_ProcessingOverrun" xml:space="preserve"><value>処理時間超過</value></data>
+  <data name="Diag_Discontinuity" xml:space="preserve"><value>データ不連続</value></data>
+  <data name="Diag_MidiLate" xml:space="preserve"><value>MIDI遅延</value></data>
+  <data name="Diag_MidiOverflow" xml:space="preserve"><value>MIDIメッセージ破棄</value></data>
+  <data name="Diag_NotificationTimeout" xml:space="preserve"><value>WASAPI排他の補充通知タイムアウト</value></data>
+  <data name="Diag_DriverResync" xml:space="preserve"><value>ドライバ再同期</value></data>
+  <data name="Diag_LastFrames" xml:space="preserve"><value> {0}フレーム（{1:F1} ms）</value></data>
+  <data name="Diag_StartupOnly" xml:space="preserve"><value>音声異常 0回（起動時 {0}回は別集計）</value></data>
+  <data name="Diag_TimeoutAdvice" xml:space="preserve"><value>WASAPI排他の補充通知が停止しました。{0} のバッファ長を短くしてください。 / </value></data>
+  <data name="Diag_Summary" xml:space="preserve"><value>音声異常 {0}回｜最新: {1} {2}{3}｜開始後 {4}</value></data>
+  <data name="Diag_DetailsHeader" xml:space="preserve"><value>音声異常: {0}回 / 起動後500 msの検出: {1}回（別集計）</value></data>
+  <data name="Diag_DetailsNote1" xml:space="preserve"><value>検出回数は実際の音切れ回数とは一致しません。同じ音切れで複数種類の検出が起きる場合があります。</value></data>
+  <data name="Diag_DetailsNote2" xml:space="preserve"><value>入力の初期・再充填待ち、ループバックの無音・対象待機中の読み取り不足、停止処理は集計しません。</value></data>
+  <data name="Diag_DetailsNote3" xml:space="preserve"><value>処理時間超過は、デバイスが 1 回に求めた長さを用意するのに、その長さ以上かかった回数です (1 ブロックが遅いだけでは数えません)。</value></data>
+  <data name="Diag_EntryLine" xml:space="preserve"><value>{0} / {1}: {2}回（起動時 {3}回）</value></data>
+  <data name="Diag_EntryFrames" xml:space="preserve"><value> / 累計 {0}フレーム（{1:F1} ms）</value></data>
+  <data name="Diag_EntryLast" xml:space="preserve"><value> / 最終 +{0}{1}</value></data>
+  <data name="Diag_EntryRemaining" xml:space="preserve"><value> / 発生時残量 {0}/{1}フレーム</value></data>
+  <data name="Diag_EntryMaxProcessing" xml:space="preserve"><value> / 1 ブロックの最大処理時間 {0:F2} ms</value></data>
+  <data name="Diag_EntryGap" xml:space="preserve"><value> / 検出時の最終通知からの経過 {0:F0} ms（通知待機のタイムアウト回数。再開後も履歴を保持）</value></data>
+  <data name="Diag_EntryMidiMax" xml:space="preserve"><value> / 最大遅延 {0:F2} ms</value></data>
+  <data name="Diag_SourceDevice" xml:space="preserve"><value>デバイス「{0}」({1})</value></data>
+  <data name="Diag_SourceInput" xml:space="preserve"><value>入力「{0}」({1})</value></data>
+  <data name="Diag_SourceOutput" xml:space="preserve"><value>出力「{0}」({1})</value></data>
+  <data name="Diag_SourceMidiInput" xml:space="preserve"><value>MIDI入力「{0}」({1})</value></data>
+  <data name="Diag_SourceMidiOutput" xml:space="preserve"><value>MIDI出力「{0}」({1})</value></data>
+  <data name="Diag_SourceLoopbackPid" xml:space="preserve"><value>入力「{0}」混合前 PID {1} ({2})</value></data>
+  <data name="Diag_SourceRecorder" xml:space="preserve"><value>録音「{0}」</value></data>
+  <data name="Devices_AsioBusy" xml:space="preserve"><value>別のASIOドライバを照会するには、エンジンを停止してください。</value></data>
+  <data name="Monitor_NoteOn" xml:space="preserve"><value>{0} ノートオン {1} {2}</value></data>
+  <data name="Monitor_NoteOff" xml:space="preserve"><value>{0} ノートオフ {1}</value></data>
+  <data name="Monitor_PolyPressure" xml:space="preserve"><value>{0} ポリプレッシャー {1} {2}</value></data>
+  <data name="Monitor_ProgramChange" xml:space="preserve"><value>{0} プログラムチェンジ {1} (表示上は {2})</value></data>
+  <data name="Monitor_ChannelPressure" xml:space="preserve"><value>{0} チャンネルプレッシャー {1}</value></data>
+  <data name="Monitor_PitchBend" xml:space="preserve"><value>{0} ピッチベンド {1}</value></data>
+  <data name="Monitor_System" xml:space="preserve"><value>システム {0:X2} {1:X2} {2:X2}</value></data>
+  <data name="Monitor_CcBankMsb" xml:space="preserve"><value> (バンク MSB)</value></data>
+  <data name="Monitor_CcBankLsb" xml:space="preserve"><value> (バンク LSB)</value></data>
+  <data name="Monitor_CcModulation" xml:space="preserve"><value> (モジュレーション)</value></data>
+  <data name="Monitor_CcVolume" xml:space="preserve"><value> (ボリューム)</value></data>
+  <data name="Monitor_CcPan" xml:space="preserve"><value> (パン)</value></data>
+  <data name="Monitor_CcExpression" xml:space="preserve"><value> (エクスプレッション)</value></data>
+  <data name="Monitor_CcSustain" xml:space="preserve"><value> (サステイン)</value></data>
+  <data name="Monitor_CcAllSoundOff" xml:space="preserve"><value> (オールサウンドオフ)</value></data>
+  <data name="Monitor_CcResetAll" xml:space="preserve"><value> (リセットオールコントローラー)</value></data>
+  <data name="Monitor_CcAllNotesOff" xml:space="preserve"><value> (オールノートオフ)</value></data>
+  <data name="SysEx_Total" xml:space="preserve"><value> … (全体 {0} バイト)</value></data>
+  <data name="SysEx_GmOn" xml:space="preserve"><value>GM システム ON</value></data>
+  <data name="SysEx_GmOff" xml:space="preserve"><value>GM システム OFF</value></data>
+  <data name="SysEx_Gm2On" xml:space="preserve"><value>GM2 システム ON</value></data>
+  <data name="SysEx_DeviceInquiry" xml:space="preserve"><value>デバイス問い合わせ</value></data>
+  <data name="SysEx_MasterVolume" xml:space="preserve"><value>マスターボリューム {0}</value></data>
+  <data name="SysEx_MasterBalance" xml:space="preserve"><value>マスターバランス</value></data>
+  <data name="SysEx_MasterFineTuning" xml:space="preserve"><value>マスターファインチューニング</value></data>
+  <data name="SysEx_MasterCoarseTuning" xml:space="preserve"><value>マスターコースチューニング</value></data>
+  <data name="SysEx_RolandDisplay" xml:space="preserve"><value>Roland 画面表示</value></data>
+  <data name="SysEx_RolandDisplaySc55" xml:space="preserve"><value>Roland 画面表示 (SC-55 など)</value></data>
+  <data name="SysEx_RolandData" xml:space="preserve"><value>Roland (モデル {0:X2}) のデータ設定</value></data>
+  <data name="SysEx_GsReset" xml:space="preserve"><value>GS リセット</value></data>
+  <data name="SysEx_GsModeSingle" xml:space="preserve"><value>GS システムモード: シングル (MODE-1)</value></data>
+  <data name="SysEx_GsModeDouble" xml:space="preserve"><value>GS システムモード: ダブル (MODE-2)</value></data>
+  <data name="SysEx_GsMode" xml:space="preserve"><value>GS システムモード</value></data>
+  <data name="SysEx_GsMasterVolume" xml:space="preserve"><value>GS マスターボリューム</value></data>
+  <data name="SysEx_GsMasterTuning" xml:space="preserve"><value>GS マスターチューニング</value></data>
+  <data name="SysEx_GsMasterKeyShift" xml:space="preserve"><value>GS マスターキーシフト</value></data>
+  <data name="SysEx_GsMasterPan" xml:space="preserve"><value>GS マスターパン</value></data>
+  <data name="SysEx_GsRhythmPart" xml:space="preserve"><value>GS パート {0} のリズムパート指定: {1}</value></data>
+  <data name="SysEx_GsRhythmNone" xml:space="preserve"><value>なし (通常の音色)</value></data>
+  <data name="SysEx_GsDrumMap" xml:space="preserve"><value>ドラムマップ {0}</value></data>
+  <data name="SysEx_GsPartProgram" xml:space="preserve"><value>GS パート {0} の音色</value></data>
+  <data name="SysEx_GsPartSetting" xml:space="preserve"><value>GS パート {0} の設定 (アドレス {1:X2} {2:X2} {3:X2})</value></data>
+  <data name="SysEx_GsSystem" xml:space="preserve"><value>GS システム設定 (アドレス {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_GsDrumSetup" xml:space="preserve"><value>GS ドラムセットアップ (アドレス {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_GsData" xml:space="preserve"><value>GS データ設定 (アドレス {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SysEx_XgOn" xml:space="preserve"><value>XG システム ON</value></data>
+  <data name="SysEx_XgAllReset" xml:space="preserve"><value>XG オールパラメータリセット</value></data>
+  <data name="SysEx_XgDrumReset" xml:space="preserve"><value>XG ドラムセットアップリセット</value></data>
+  <data name="SysEx_XgPartMode" xml:space="preserve"><value>XG パート {0} のモード: {1}</value></data>
+  <data name="SysEx_XgNormal" xml:space="preserve"><value>通常の音色</value></data>
+  <data name="SysEx_XgDrum" xml:space="preserve"><value>ドラム {0}</value></data>
+  <data name="SysEx_XgData" xml:space="preserve"><value>XG データ設定 (アドレス {0:X2} {1:X2} {2:X2})</value></data>
+  <data name="SoundFont_PresetList" xml:space="preserve"><value>プリセット一覧</value></data>
+  <data name="SoundFont_RegionList" xml:space="preserve"><value>リージョン・キースイッチなどの音源構成一覧</value></data>
+  <data name="SoundFont_RegionSummary" xml:space="preserve"><value>再生可能: {0} 領域 / 定義: {1} 領域</value></data>
+  <data name="SoundFont_InitialCc" xml:space="preserve"><value>
+初期 CC: </value></data>
+  <data name="SoundFont_NoRegions" xml:space="preserve"><value>再生できるサンプル領域がありません。参照ファイルとコーデックを確認してください。</value></data>
+  <data name="SoundFont_UnsupportedFile" xml:space="preserve"><value>SF2、SFZ、WAV ファイルを選んでください。</value></data>
+  <data name="SoundFont_KeyswitchRange" xml:space="preserve"><value>範囲 {0}～{1}</value></data>
+  <data name="SoundFont_KeyswitchLast" xml:space="preserve"><value>選択 {0}</value></data>
+  <data name="SoundFont_KeyswitchDefault" xml:space="preserve"><value>初期 {0}</value></data>
+  <data name="SoundFont_CcTrigger" xml:space="preserve"><value>CC{0}トリガー={1}～{2}</value></data>
+  <data name="SoundFont_Sequence" xml:space="preserve"><value>順番 {0}/{1}</value></data>
+  <data name="SoundFont_Random" xml:space="preserve"><value>ランダム {0}～{1}</value></data>
+  <data name="SoundFont_NoSample" xml:space="preserve"><value>サンプル未指定</value></data>
+  <data name="SoundFont_Disabled" xml:space="preserve"><value>無効 (end=-1)</value></data>
+  <data name="SoundFont_SampleLoaded" xml:space="preserve"><value>サンプル読込済み</value></data>
+  <data name="SoundFont_SampleFailed" xml:space="preserve"><value>サンプル読込失敗</value></data>
+  <data name="SoundFont_KindDrum" xml:space="preserve"><value>ドラム</value></data>
+  <data name="SoundFont_KindMelody" xml:space="preserve"><value>メロディ</value></data>
+  <data name="SoundFont_PresetDetail" xml:space="preserve"><value>バンク: {0}
+プログラム: {1}
+名前: {2}
+種類: {3}</value></data>
+  <data name="Control_OscFailed" xml:space="preserve"><value>OSC (UDP {0}) を受け取れません: {1}</value></data>
+  <data name="Devices_NoFormats" xml:space="preserve"><value>対応する出力形式が見つかりません。</value></data>
+  <data name="Devices_FormatsFailed" xml:space="preserve"><value>対応形式を取得できません: {0}</value></data>
+  <data name="Devices_RateChanged" xml:space="preserve"><value>マスターデバイス・エンジンのサンプルレートを {0} Hz → {1} Hz に変更しました</value></data>
+  <data name="Devices_AsioNoInput" xml:space="preserve"><value>この ASIO ドライバは入力なしで開かれています</value></data>
+  <data name="Subgraph_Input" xml:space="preserve"><value>入力</value></data>
+  <data name="Subgraph_Output" xml:space="preserve"><value>出力</value></data>
+  <data name="Subgraph_UnknownInner" xml:space="preserve"><value>未知のノードの種類のため、中のノードを作れませんでした: {0} ({1})</value></data>
+  <data name="Subgraph_InnerFailed" xml:space="preserve"><value>中のノードを作れませんでした: {0} ({1})</value></data>
+  <data name="Subgraph_InnerConnectionFailed" xml:space="preserve"><value>中の接続を復元できませんでした</value></data>
+</root>

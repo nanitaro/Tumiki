@@ -1,0 +1,127 @@
+﻿# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 nanitaro
+
+<#
+.SYNOPSIS
+現在のユーザーについて、Tumiki の ClientGuid に紐づくダイアログの記憶を削除する。
+.DESCRIPTION
+Tumiki を終了してから実行する。管理者権限は不要。
+PowerShell 5.1 7.x両対応。
+GUID はビルド時にアプリのソースから埋め込まれている。
+最後のフォルダ、位置・サイズなど、GUID に紐づく状態全体を初期化する。
+Windows の最近使ったファイル一覧は対象外。
+Windows 公式 API の IFileDialog.SetClientGuid / ClearClientData を使用する。
+https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifiledialog-clearclientdata
+.EXAMPLE(ドライラン)
+powershell.exe -NoProfile -STA -File .\Clear-FileDialogHistory.ps1 -WhatIf
+.EXAMPLE
+powershell.exe -NoProfile -STA -File .\Clear-FileDialogHistory.ps1
+環境によっては-ExecutionPolicy Bypassも必要。
+#>
+[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
+    throw 'このスクリプトは Windows 専用です。'
+}
+if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
+    throw 'PowerShell を -STA オプション付きで起動してください。'
+}
+if (-not $WhatIfPreference -and (Get-Process -Name Tumiki -ErrorAction SilentlyContinue)) {
+    throw 'Tumiki を終了してから実行してください。'
+}
+
+$definitions = @(
+    # @CLIENT_GUIDS@
+)
+if ($definitions.Count -eq 0) {
+    throw 'ClientGuid が埋め込まれていません。ビルドで生成したスクリプトを使用してください。'
+}
+# 一件も削除しないうちに、すべての対象を検証する。
+$targets = @($definitions | ForEach-Object {
+    $clientGuid = [guid]::Parse($_.ClientGuid)
+    if ($clientGuid -eq [guid]::Empty) { throw '空の ClientGuid は削除対象にできません。' }
+    [pscustomobject]@{ Name = $_.Name; ClientGuid = $clientGuid }
+})
+if (@($targets.ClientGuid | Sort-Object -Unique).Count -ne $targets.Count) {
+    throw 'ClientGuid の定義に重複があります。'
+}
+
+if (-not ('Tumiki.Tools.FileDialogHistory' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+namespace Tumiki.Tools
+{
+    public static class FileDialogHistory
+    {
+        // IModalWindow.Show に続き、IFileDialog のメソッドを vtable 順で宣言する。
+        [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"),
+         InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IFileDialog
+        {
+            void Show(IntPtr owner);
+            void SetFileTypes(uint count, IntPtr filters);
+            void SetFileTypeIndex(uint index);
+            void GetFileTypeIndex(out uint index);
+            void Advise(IntPtr events, out uint cookie);
+            void Unadvise(uint cookie);
+            void SetOptions(uint options);
+            void GetOptions(out uint options);
+            void SetDefaultFolder(IntPtr folder);
+            void SetFolder(IntPtr folder);
+            void GetFolder(out IntPtr folder);
+            void GetCurrentSelection(out IntPtr item);
+            void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name);
+            void GetFileName(out IntPtr name);
+            void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+            void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+            void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string label);
+            void GetResult(out IntPtr item);
+            void AddPlace(IntPtr item, int placement);
+            void SetDefaultExtension([MarshalAs(UnmanagedType.LPWStr)] string extension);
+            void Close(int result);
+            void SetClientGuid([In] ref Guid guid);
+            void ClearClientData();
+        }
+
+        public static void Clear(Guid clientGuid)
+        {
+            if (clientGuid == Guid.Empty)
+                throw new ArgumentException("ClientGuid must not be empty.", "clientGuid");
+
+            // CLSID_FileOpenDialog。表示せずに状態だけを消す。
+            Type dialogType = Type.GetTypeFromCLSID(new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7"), true);
+            object instance = Activator.CreateInstance(dialogType);
+            try
+            {
+                IFileDialog dialog = (IFileDialog)instance;
+                dialog.SetClientGuid(ref clientGuid);
+                dialog.ClearClientData();
+            }
+            finally
+            {
+                Marshal.FinalReleaseComObject(instance);
+            }
+        }
+    }
+}
+'@
+}
+
+foreach ($target in $targets) {
+    $description = '{0} ({1})' -f $target.Name, $target.ClientGuid
+    if ($PSCmdlet.ShouldProcess($description, 'ダイアログの記憶状態を削除')) {
+        try {
+            [Tumiki.Tools.FileDialogHistory]::Clear($target.ClientGuid)
+            Write-Host "削除しました: $description"
+        }
+        catch {
+            throw "削除できませんでした: $description : $($_.Exception.Message)"
+        }
+    }
+}

@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    external/NAudio (submodule) は、本家の v3.3.0 のまま。Tumiki 用の拡張は patches/naudio/ の差分で、tools\Apply-NAudioPatch.ps1 で当てる。
+    当て忘れると、Vst3PluginOptions などが見つからない、分かりにくいコンパイルエラーが大量に出るので、先に分かる言葉で止める。
+    目印は、パッチが追加するファイル。
+  -->
+  <PropertyGroup>
+    <NAudioPatchMarker Condition="'$(NAudioPatchMarker)' == ''">$(MSBuildThisFileDirectory)..\external\NAudio\src\NAudio.Vst3\Vst3PluginOptions.cs</NAudioPatchMarker>
+  </PropertyGroup>
+
+  <Target Name="CheckNAudioPatch" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(NAudioPatchMarker)')"
+           Text="NAudio へのパッチが当たっていません。ビルドの前に実行してください:  powershell -File tools\Apply-NAudioPatch.ps1  (submodule が空なら、先に: git submodule update --init)" />
+  </Target>
+
+</Project>

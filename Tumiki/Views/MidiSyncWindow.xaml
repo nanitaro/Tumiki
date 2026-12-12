@@ -1,0 +1,48 @@
+<Window x:Class="Tumiki.Views.MidiSyncWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Tumiki.Resources"
+        Title="{x:Static res:Strings.MidiSync_Title}" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+    <StackPanel Margin="16">
+        <TextBlock Text="{x:Static res:Strings.MidiSync_Send}" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="{x:Static res:Strings.MidiSync_SendHelp}" />
+        <Border BorderBrush="Gray" BorderThickness="1" MaxHeight="160" Margin="0,0,0,8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Outputs}" Margin="4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,2" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+        <TextBlock Text="{x:Static res:Strings.MidiSync_NoOutputs}" Foreground="Gray" Margin="0,0,0,8"
+                   Visibility="{Binding HasNoOutputs, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        <CheckBox IsChecked="{Binding SendSongPosition}" Margin="0,0,0,4">
+            <TextBlock Text="{x:Static res:Strings.MidiSync_SongPosition}" TextWrapping="Wrap" />
+        </CheckBox>
+        <CheckBox Content="{x:Static res:Strings.MidiSync_ClockWhileStopped}" IsChecked="{Binding ClockWhileStopped}" Margin="0,0,0,16" />
+
+        <TextBlock Text="{x:Static res:Strings.MidiSync_Follow}" FontWeight="Bold" Margin="0,0,0,4" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="{x:Static res:Strings.MidiSync_FollowHelp}" />
+        <TextBlock Text="MIDI API" />
+        <ComboBox ItemsSource="{Binding Apis}" SelectedItem="{Binding SelectedApi}" DisplayMemberPath="Label" Margin="0,2,0,8" />
+        <TextBlock Text="{x:Static res:Strings.Common_Device}" />
+        <ComboBox ItemsSource="{Binding Inputs}" SelectedItem="{Binding SelectedInput}" DisplayMemberPath="Label" Margin="0,2,0,8" />
+        <CheckBox IsChecked="{Binding FollowStartStop}" Margin="0,0,0,16">
+            <TextBlock Text="{x:Static res:Strings.MidiSync_FollowTransport}" TextWrapping="Wrap" />
+        </CheckBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Width="90" IsDefault="True" Click="OnOk" Margin="0,0,8,0" />
+            <Button Content="{x:Static res:Strings.Common_Cancel}" Width="90" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>
